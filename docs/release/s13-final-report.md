@@ -50,7 +50,7 @@ Evidence in `tmp/s13/` unless indicated. Independent suites overlap. No aggregat
 
 ## I. Deployment
 
-[Protected preview](https://notebook-project-5j7vqbapo-sh1robus-projects.vercel.app) READY at a93685c. Six routes returned SSO redirects. [Production](https://noteboardbymaikhuyen.vercel.app) and [Render](https://noteboard-29bo.onrender.com) both 03aed7f. Readiness HTTP 200. Neon 008 verified, six hours of history. No S13 hosted R2 or live AI test.
+[Protected preview](https://notebook-project-5j7vqbapo-sh1robus-projects.vercel.app) READY at a93685c. Six routes returned SSO redirects. [Production](https://noteboardbymaikhuyen.vercel.app) and [Render](https://noteboard-29bo.onrender.com) both 03aed7f. Initial readiness HTTP 200. Post-push probes returned HTTP 429 on both routes. One further read-only check returned noteboardbymaikhuyen.vercel.app HTTP 429 (text/html; charset=UTF-8) and noteboard-29bo.onrender.com HTTP 429 (text/html; charset=UTF-8). Verify readiness from the authorized service monitor before any rollout. Neon 008 verified, six hours of history. No S13 hosted R2 or live AI test.
 
 ## J. Blockers
 
