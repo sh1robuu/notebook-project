@@ -1,9 +1,9 @@
 /** Central public identity. The existing brand is preserved across site and editor. */
-const name = "Lessonboard";
+const name = "Noteboard";
 export const product = {
   name,
   siteUrl: "https://noteboardbymaikhuyen.vercel.app",
-  title: `${name} — Bảng viết cho mỗi buổi dạy`,
+  title: `${name} — Bảng giảng dạy điện tử cho giáo viên`,
   description:
-    "Viết bài, ghi chú trên PDF, mở tài liệu Word và PowerPoint. Có khung nháp riêng và tự động lưu bài trong trình duyệt.",
+    "Viết trên bảng, vẽ đồ thị và ghi chú lên PDF, Word hoặc PowerPoint. Bảng cá nhân tự lưu trong trình duyệt, không cần đăng nhập.",
 } as const;

@@ -1,189 +1,177 @@
-import { useEffect } from "react";
-import { product } from "../config/product.ts";
+import { classroomEnabled, participationEnabled } from "../config/classroom.ts";
 import { Showcase } from "./Showcase.tsx";
 import { SiteLayout, EditorAction, Arrow } from "./SiteLayout.tsx";
 import { ProductImage } from "./ProductImage.tsx";
 
+const questions = [
+  [
+    "Tôi có cần cài đặt Noteboard?",
+    "Không. Bạn có thể mở bảng cá nhân trong trình duyệt mà không cần đăng nhập.",
+  ],
+  [
+    "Mất mạng có tiếp tục viết được không?",
+    "Có, nếu bảng đã tải và lưu đủ tài nguyên để dùng ngoại tuyến. Hãy mở bảng khi có mạng và kiểm tra trước giờ dạy. Phòng học trực tuyến và dịch vụ AI cần kết nối mạng.",
+  ],
+  [
+    "Bài giảng được lưu ở đâu?",
+    "Bảng cá nhân tự lưu trong hồ sơ trình duyệt trên máy đang dùng. Bài không tự chuyển sang máy hoặc tên miền khác. Hãy tải bản sao trước khi xóa dữ liệu trang web.",
+  ],
+  [
+    "Có thể nhập PDF, Word và PowerPoint không?",
+    "Có. Hãy xem trước PDF, DOCX và PPTX. Một số phông chữ, công thức cũ, hiệu ứng và bố cục Office có thể hiển thị khác bản gốc.",
+  ],
+  [
+    "Học sinh có cần tài khoản không?",
+    "Không cần tài khoản Google. Khi phòng mở, học sinh quét mã QR hoặc nhập mã mời và điền tên hiển thị.",
+  ],
+  [
+    "Ai xem được bài học sinh nộp?",
+    "Bài nộp được gửi lên máy chủ của lớp. Giáo viên có thể xem và chọn bài để trình chiếu hoặc chia sẻ khi tổ chức nhận xét. Hãy tránh đưa thông tin riêng tư vào bài.",
+  ],
+  [
+    "Có cần cấu hình riêng cho AI không?",
+    "Có. Quản trị viên cần bật dịch vụ và cấu hình nhà cung cấp. Giáo viên kiểm tra nội dung và giới hạn sử dụng trước khi mở hoạt động.",
+  ],
+  [
+    "Tôi sao lưu và xuất bài bằng cách nào?",
+    "Tải tệp .teachboard để mở và chỉnh sửa lại trên máy khác. Khi muốn gửi bản chỉ để xem, hãy xuất PDF hoặc PNG.",
+  ],
+];
+const steps = [
+  "Giáo viên đăng nhập Google và mở phòng.",
+  "Học sinh quét mã QR hoặc nhập mã mời.",
+  "Giáo viên giao bài cho lớp.",
+  "Học sinh gửi bài làm từ thiết bị của mình.",
+  "Giáo viên xem, so sánh và chọn bài để trình chiếu.",
+];
+
 export function LandingPage({ editorAvailable }: { editorAvailable: boolean }) {
-  useEffect(() => {
-    if (
-      !("IntersectionObserver" in window) ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries)
-          if (entry.isIntersecting) {
-            entry.target.classList.add("arrived");
-            observer.unobserve(entry.target);
-          }
-      },
-      { threshold: 0.08 },
-    );
-    document
-      .querySelectorAll("[data-arrive]")
-      .forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
   return (
     <SiteLayout available={editorAvailable} home>
       <main id="noi-dung">
-        <section className="hero site-frame" aria-labelledby="hero-title">
-          <div className="hero-heading">
-            <h1 id="hero-title">
-              Bảng viết
-              <br />
-              cho bài giảng.
-            </h1>
-          </div>
+        <section
+          className="hero site-frame"
+          id="san-pham"
+          aria-labelledby="hero-title"
+        >
           <div className="hero-intro">
+            <h1 id="hero-title">
+              Bảng giảng dạy
+              <br />
+              <span>điện tử</span>
+            </h1>
             <p>
-              Viết bài, mở tài liệu và giải thích ngay trên bảng. Có thêm khung
-              nháp bên cạnh khi cần tính toán hoặc thử cách giải khác.
+              Noteboard giúp giáo viên viết bảng, trình bày bài giảng và tương
+              tác với học sinh ngay trong tiết học.
             </p>
             <div className="hero-actions">
               <EditorAction available={editorAvailable} />
               <a className="text-link" href="#tinh-nang">
-                Xem tính năng <Arrow />
+                Khám phá tính năng <Arrow />
               </a>
             </div>
           </div>
           <figure className="hero-picture" data-ui>
-            <div className="product-window">
-              <div className="product-window-bar" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-                <p>{product.name} · Bảng giảng</p>
-              </div>
+            <a
+              href="/product/overview.webp"
+              aria-label="Xem ảnh lớn của bảng giảng"
+            >
               <ProductImage
-                name="overview"
                 hero
-                alt="Bảng Lessonboard với hình tam giác, công thức diện tích và nét viết giải thích."
+                name="overview"
+                alt="Bảng kẻ ngang với đồ thị parabol, lời giải và các nét bút chú thích."
               />
-            </div>
-            <figcaption>
-              Hình vẽ, công thức và nét viết cùng trên một mặt bảng.
-            </figcaption>
+            </a>
           </figure>
         </section>
-
-        <section
-          className="showcase-section site-frame"
-          id="tinh-nang"
-          aria-labelledby="showcase-title"
-        >
-          <div className="section-heading">
-            <h2 id="showcase-title" data-arrive>
-              Các công cụ cho bài giảng.
-            </h2>
-            <p data-arrive>
-              Viết tay, ghi chú tài liệu hoặc trình chiếu slide mà không cần rời
-              bảng.
-            </p>
-          </div>
+        <section className="site-frame showcase-section" id="tinh-nang">
+          <h2>Từ nét bút đến bài giảng</h2>
           <Showcase />
         </section>
-
-        <section className="scratch-section" aria-labelledby="scratch-title">
-          <div className="site-frame scratch-inner">
-            <div className="scratch-copy">
-              <h2 id="scratch-title" data-arrive>
-                Mở thêm
-                <br />
-                bảng nháp.
-              </h2>
-              <p data-arrive>
-                Để bài giảng ở bảng chính, dùng nháp cho phép tính phụ hoặc một
-                cách giải khác.
-              </p>
-              <p className="small-copy" data-arrive>
-                Phóng to, hoàn tác và xóa nháp riêng mà không ảnh hưởng đến bảng
-                chính.
-              </p>
-              <a className="text-link" href="/help#nhap" data-arrive>
-                Cách dùng khung nháp <Arrow />
-              </a>
-            </div>
-            <figure data-ui data-arrive>
-              <ProductImage
-                name="scratchpad"
-                alt="Bảng chính và nháp độc lập được mở cạnh nhau, mỗi bên có nội dung toán học và nét viết riêng."
-              />
-              <figcaption>
-                Đổi trang bài giảng vẫn giữ nguyên phần nháp.
-              </figcaption>
-            </figure>
-          </div>
-        </section>
-
-        <section
-          className="documents-section site-frame"
-          aria-labelledby="documents-title"
-        >
-          <div className="section-heading">
-            <h2 id="documents-title" data-arrive>
-              Dùng ngay tài liệu đã có.
-            </h2>
-            <p data-arrive>
-              Mở PDF, Word hoặc PowerPoint, rồi thêm ghi chú và lời giải của
-              bạn.
-            </p>
-          </div>
-          <div className="document-row">
-            <figure data-ui data-arrive>
-              <ProductImage
-                name="pdf"
-                alt="Tài liệu PDF trong Lessonboard với nét viết chú thích trên trang."
-              />
-            </figure>
-            <div className="document-copy">
-              <h3 data-arrive>Viết trực tiếp trên PDF</h3>
-              <p data-arrive>
-                Đánh dấu đề bài, ghi chú bên lề hoặc viết lời giải lên trang.
-                Bạn có thể sửa phần viết thêm mà không đổi tài liệu gốc.
-              </p>
-              <p className="small-copy" data-arrive>
-                Chọn và sao chép chữ trong PDF có văn bản.
-              </p>
-              <a className="text-link" href="/help#tai-lieu" data-arrive>
-                Xem định dạng hỗ trợ <Arrow />
-              </a>
-            </div>
-          </div>
-          <div className="format-notes">
-            <article data-arrive>
-              <h3>Word & công thức</h3>
-              <p>
-                Sửa văn bản, bảng và công thức trong tài liệu Word. Chia bài
-                thành từng phần để lần lượt hiện khi giảng.
-              </p>
-            </article>
-            <article data-arrive>
-              <h3>PowerPoint từng bước</h3>
-              <p>
-                Chuyển slide, hiện nội dung từng bước và ghi chú ngay khi trình
-                chiếu. Các nét viết được lưu cùng bài giảng.
-              </p>
-            </article>
-          </div>
-        </section>
-
-        <section className="closing-section" aria-labelledby="closing-title">
-          <div className="site-frame closing-inner">
-            <h2 id="closing-title" data-arrive>
-              Mở bảng.
-              <br />
-              Giảng bài.
-            </h2>
+        <section className="workflow-section" id="lop-hoc">
+          <div className="site-frame workflow-inner">
             <div>
-              <p data-arrive>
-                Bài giảng tự động lưu trong trình duyệt. Tải một bản sao để mở
-                lại trên máy khác hoặc xuất PNG, PDF để gửi cho học sinh.
+              <h2>Cùng lớp chữa bài</h2>
+              <p>
+                {classroomEnabled
+                  ? participationEnabled
+                    ? "Mở phòng để học sinh tham gia từ điện thoại."
+                    : "Bạn có thể mở phòng và mời học sinh. Tính năng giao và nhận bài chưa được bật ở đây."
+                  : "Lớp học trực tuyến chưa được bật trên phiên bản này."}
               </p>
-              <EditorAction available={editorAvailable} />
+              <a href="#bat-dau" className="text-link">
+                Cách vào lớp <Arrow />
+              </a>
             </div>
+            <ol className="workflow-list">
+              {steps.map((step, i) => (
+                <li key={step}>
+                  <span aria-hidden="true">{i + 1}</span>
+                  {step}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+        <section className="site-frame ai-section" id="tro-giang">
+          <h2>Ai duyệt phản hồi của AI?</h2>
+          <p>
+            Khi dịch vụ AI được bật, giáo viên đặt mục tiêu và duyệt câu hỏi
+            trước khi học sinh trả lời. AI có thể gợi ý nhận xét. Giáo viên kiểm
+            tra kết quả và quyết định điểm cuối cùng.
+          </p>
+        </section>
+        <section className="site-frame start-section" id="bat-dau">
+          <h2>Bạn muốn bắt đầu từ đâu?</h2>
+          <div>
+            <a href={editorAvailable ? "/app" : "/help"}>
+              Bảng cá nhân <Arrow />
+              <span>Viết ngay trên trình duyệt, không cần tài khoản.</span>
+            </a>
+            {classroomEnabled ? (
+              <>
+                <a href="/classroom">
+                  Giáo viên <Arrow />
+                  <span>Đăng nhập bằng Google để tạo phòng và lấy mã mời.</span>
+                </a>
+                <a href="/join">
+                  Học sinh <Arrow />
+                  <span>
+                    Nhập mã mời của giáo viên hoặc quét mã QR trên bảng.
+                  </span>
+                </a>
+              </>
+            ) : (
+              <p>
+                Giáo viên và học sinh cần dùng phiên bản có bật lớp học để tạo
+                phòng và nhập mã mời.
+              </p>
+            )}
+          </div>
+        </section>
+        <section className="faq-section site-frame" id="hoi-dap">
+          <div className="faq-heading">
+            <h2>Câu hỏi thường gặp</h2>
+            <a className="text-link" href="/help">
+              Hướng dẫn sử dụng <Arrow />
+            </a>
+          </div>
+          <div className="faq-list">
+            {questions.map(([q, a]) => (
+              <details key={q}>
+                <summary>
+                  {q}
+                  <span aria-hidden="true">+</span>
+                </summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+        <section className="closing-section">
+          <div className="site-frame closing-inner">
+            <h2>Viết trang đầu tiên</h2>
+            <EditorAction available={editorAvailable} label="Thử Noteboard" />
           </div>
         </section>
       </main>

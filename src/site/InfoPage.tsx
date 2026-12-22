@@ -8,7 +8,7 @@ const helpSections = [
   {
     id: "mo-bang",
     title: "Mở bảng giảng",
-    text: "Chọn Mở bảng giảng để bắt đầu. Bài đã lưu sẽ mở lại khi bạn dùng cùng trình duyệt và địa chỉ website.",
+    text: "Chọn Mở Noteboard để bắt đầu. Bài đã lưu sẽ mở lại khi bạn dùng cùng trình duyệt và địa chỉ website.",
     items: [
       "Trở lại đúng trình duyệt và địa chỉ đã dùng để tìm bài cũ.",
       "Khi chuyển sang địa chỉ khác, tải tệp .teachboard từ địa chỉ cũ trước rồi khôi phục tại địa chỉ mới.",
@@ -180,20 +180,20 @@ export function InfoPage({
             <header className="info-heading">
               <p className="section-topic">Dữ liệu & quyền riêng tư</p>
               <h1>
-                Bài giảng ở<br />
+                Bảng cá nhân ở<br />
                 thiết bị của bạn.
               </h1>
               <p>
                 Cách {product.name} lưu bài giảng và xử lý tài liệu của bạn.
               </p>
-              <p className="info-date">Cập nhật ngày 8 tháng 11, 2026</p>
+              <p className="info-date">Cập nhật ngày 22 tháng 12, 2026</p>
             </header>
             <div className="privacy-content">
               <Article id="luu-tru" title="Lưu trong trình duyệt">
                 <p>
                   Bài giảng, tài liệu và hình ảnh được lưu trong trình duyệt
-                  trên thiết bị của bạn. Ứng dụng không đồng bộ bài giảng giữa
-                  các máy và không yêu cầu tài khoản.
+                  trên thiết bị của bạn. Bảng cá nhân không đồng bộ bài giảng
+                  giữa các máy và không yêu cầu tài khoản.
                 </p>
                 <p>
                   Dữ liệu thuộc từng địa chỉ website và hồ sơ trình duyệt. Mở
@@ -213,6 +213,14 @@ export function InfoPage({
                   .teachboard. PNG/PDF xuất ra và tệp bài giảng tải xuống không
                   được mã hóa bởi ứng dụng. Hãy kiểm tra nội dung trước khi chia
                   sẻ.
+                </p>
+              </Article>
+              <Article id="lop-hoc" title="Khi tham gia lớp học">
+                <p>
+                  Tên hiển thị và bài nộp được gửi lên máy chủ lớp học. Giáo
+                  viên có thể chọn bài để cả lớp xem. Nếu bật AI, nội dung cần
+                  xử lý có thể được gửi tới nhà cung cấp. Tránh đưa thông tin
+                  riêng tư vào bài.
                 </p>
               </Article>
               <Article id="ket-noi" title="Những kết nối vẫn có thể xảy ra">

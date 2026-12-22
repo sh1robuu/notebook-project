@@ -10,17 +10,17 @@ export const pageContent = {
   "/updates": {
     title: `Cập nhật — ${product.name}`,
     description:
-      "Các tính năng mới của Lessonboard cho việc soạn bài và giảng dạy.",
+      "Các tính năng mới của Noteboard cho việc soạn bài và giảng dạy.",
   },
   "/help": {
     title: `Bắt đầu sử dụng — ${product.name}`,
     description:
-      "Hướng dẫn viết, mở nháp, nhập tài liệu, sao lưu và khôi phục bài giảng trong Lessonboard.",
+      "Hướng dẫn viết, mở nháp, nhập tài liệu, sao lưu và khôi phục bài giảng trong Noteboard.",
   },
   "/privacy": {
     title: `Dữ liệu & quyền riêng tư — ${product.name}`,
     description:
-      "Cách Lessonboard lưu bài giảng trong trình duyệt, xử lý tài liệu và sử dụng tài nguyên bên thứ ba.",
+      "Cách Noteboard lưu bài giảng trong trình duyệt, xử lý tài liệu và sử dụng tài nguyên bên thứ ba.",
   },
 } satisfies Record<PublicPath, { title: string; description: string }>;
 

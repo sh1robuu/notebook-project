@@ -1,7 +1,7 @@
 {
   "id": "/app",
-  "name": "Lessonboard",
-  "short_name": "Lessonboard",
+  "name": "Noteboard",
+  "short_name": "Noteboard",
   "description": "Bảng giảng cá nhân để viết bài, mở tài liệu và lưu trên thiết bị.",
   "start_url": "/app",
   "scope": "/app",

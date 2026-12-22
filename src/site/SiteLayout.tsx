@@ -21,16 +21,18 @@ export function Arrow() {
 export function EditorAction({
   available,
   small = false,
+  label = "Mở Noteboard",
 }: {
   available: boolean;
   small?: boolean;
+  label?: string;
 }) {
   return (
     <a
       className={small ? "site-button small-button" : "site-button"}
       href="/app"
     >
-      {available ? "Mở bảng giảng" : "Xem trạng thái bảng giảng"} <Arrow />
+      {available ? label : "Xem trạng thái bảng giảng"} <Arrow />
     </a>
   );
 }
@@ -99,12 +101,17 @@ export function SiteLayout({
           className={menuOpen ? "site-nav is-open" : "site-nav"}
           aria-label="Điều hướng chính"
         >
-          <a href="/#tinh-nang" onClick={() => setMenuOpen(false)}>
-            Tính năng
-          </a>
-          <a href="/help" onClick={() => setMenuOpen(false)}>
-            Cách sử dụng
-          </a>
+          {[
+            ["san-pham", "Sản phẩm"],
+            ["tinh-nang", "Tính năng"],
+            ["lop-hoc", "Lớp học"],
+            ["bat-dau", "Cách bắt đầu"],
+            ["hoi-dap", "Hỏi đáp"],
+          ].map(([id, title]) => (
+            <a key={id} href={`/#${id}`} onClick={() => setMenuOpen(false)}>
+              {title}
+            </a>
+          ))}{" "}
           <EditorAction available={available} small />
         </nav>
       </header>
@@ -119,7 +126,7 @@ export function SiteLayout({
             <p>Bảng viết, tài liệu và nháp cho mỗi buổi dạy.</p>
           </div>
           <nav aria-label="Liên kết cuối trang">
-            <a href="/#tinh-nang">Tính năng</a>
+            <a href="/updates">Cập nhật</a>
             <a href="/help">Bắt đầu sử dụng</a>
             <a href="/privacy">Dữ liệu & quyền riêng tư</a>
           </nav>

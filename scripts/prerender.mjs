@@ -23,6 +23,7 @@ const server = await createServer({
   configFile: false,
   plugins: [react()],
   mode: "production",
+  define: { "import.meta.env.DEV": "false" },
   server: { middlewareMode: true },
   appType: "custom",
 });
@@ -55,7 +56,7 @@ try {
   const origin = siteOrigin(env.VITE_SITE_URL || product.siteUrl);
   if (env.VITE_CLASSROOM_ENABLED === "true") {
     const classroom = template
-      .replace(/<title>.*?<\/title>/, "<title>GroupHub — Lessonboard</title>")
+      .replace(/<title>.*?<\/title>/, "<title>GroupHub — Noteboard</title>")
       .replace(/^\s*<link[^>]+rel="(?:manifest|apple-touch-icon)"[^>]*>\r?\n/gm, "")
       .replace(/(<meta\s+name="robots"\s+content=")[^"]*(")/s, "$1noindex, nofollow, noarchive$2")
       .replace(/<div id="root">.*?<\/div>/s, '<div id="root"><main>Đang mở lớp học…</main></div>');

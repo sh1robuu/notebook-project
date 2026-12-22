@@ -6,10 +6,10 @@ const views = [
   {
     id: "viet-tay",
     label: "Viết tay",
-    image: "overview",
+    image: "geometry",
     title: "Viết và vẽ ngay trên bảng",
-    text: "Thêm nét viết, hình vẽ, văn bản và công thức. Chọn từng phần để di chuyển, đổi kích thước hoặc chỉnh sửa.",
-    alt: "Bảng giảng với tam giác, công thức diện tích và nét chú thích màu xanh.",
+    text: "Đổi màu, độ dày của bút và viết tay trên trang vở. Thêm hình vẽ, văn bản rồi chuyển trang bằng hình thu nhỏ khi trình chiếu.",
+    alt: "Tam giác có chú thích và công thức tính diện tích.",
   },
   {
     id: "nhap",
@@ -41,7 +41,15 @@ const views = [
     image: "pptx",
     title: "Trình chiếu và viết trên slide",
     text: "Mở tệp PPTX, chuyển slide và hiện nội dung từng bước. Viết lời giải hoặc đánh dấu trực tiếp trên slide.",
-    alt: "Slide PowerPoint trong Lessonboard với nút chuyển nội dung và phần chú thích.",
+    alt: "Slide PowerPoint trong Noteboard với nút chuyển nội dung và phần chú thích.",
+  },
+  {
+    id: "toan",
+    label: "Toán học",
+    image: "overview",
+    title: "Từ hàm số đến đồ thị",
+    text: "Nhập biểu thức, vẽ đồ thị, tính bằng máy tính khoa học và lập bảng biến thiên.",
+    alt: "Đồ thị hàm bậc hai cùng tọa độ đỉnh và giao điểm với trục hoành.",
   },
 ] as const;
 
@@ -96,7 +104,7 @@ export function Showcase() {
             }}
             role="tab"
             id={`tab-${view.id}`}
-            aria-controls={`view-${view.id}`}
+            aria-controls="view-panel"
             aria-selected={index === selected}
             tabIndex={index === selected ? 0 : -1}
             onClick={() => select(index)}
@@ -108,17 +116,24 @@ export function Showcase() {
       </div>
       <div
         role="tabpanel"
-        id={`view-${view.id}`}
+        id="view-panel"
         aria-labelledby={`tab-${view.id}`}
         tabIndex={0}
         className="showcase-panel"
       >
-        <figure data-ui>
+        <figure data-ui data-image={view.image}>
           <ProductImage key={view.image} name={view.image} alt={view.alt} />
         </figure>
         <div className="showcase-caption" aria-live="polite">
           <h3>{view.title}</h3>
           <p>{view.text}</p>
+          <p className="compatibility">
+            {view.id === "toan"
+              ? "Chỉ một số học liệu tương tác được hỗ trợ. Hãy kiểm tra bản xem trước GeoGebra và HTML trước khi dạy."
+              : ["word", "pptx", "pdf"].includes(view.id)
+                ? "Hãy kiểm tra bản xem trước DOCX và PPTX. Bố cục, công thức và hiệu ứng có thể khác bản gốc."
+                : null}
+          </p>
         </div>
       </div>
     </div>
