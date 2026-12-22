@@ -2,7 +2,7 @@
 
 V means verified reference behavior, D documented, I inferred and U unknown. E numbers follow the [matrix](../feature-parity-matrix.md). Owners are under `src/modules`. Tests identify coverage by filename stem or directory. S11 indicates the production baseline only. No S13 promotion or full parity acceptance.
 
-Seven local parity-release cases passed, including archive recovery, isolation, review, grading, quiz reconnect and revocation. The renderer crash check passed. N06 failed at 20 rooms of 60. The initial security run passed 36 of 37 with a legacy room-end failure.
+Seven local parity-release cases passed, including archive recovery, isolation, review, grading, quiz reconnect and revocation. The renderer crash check passed. N06 failed at 20 rooms of 60. The initial security run passed 36 of 37 with a legacy room-end failure. After checking migration 011, the corrected revocation and reopen assertions passed with the full 37 of 37.
 
 F41 remains undecided. The classroom submission and quiz flows exchange products and receipts. Writer fencing protects local saves. Neither establishes shared board edits. Keep coauthoring unimplemented pending reference evidence and a product decision.
 

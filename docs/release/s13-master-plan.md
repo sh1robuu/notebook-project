@@ -16,12 +16,12 @@ The public split headline, product window and tabs omit critical onboarding and 
 
 ## Ordered execution and exit checks
 
-- [ ] A P0 audit remote metadata, roles, migration ledger, build flags and S12 boundaries. Preserve initial state, progress and evidence under docs/release. No hosted mutation during discovery.
+- [x] A P0 audit remote metadata, roles, migration ledger, build flags and S12 boundaries. Preserve initial state, progress and evidence under docs/release. No hosted mutation during discovery.
 - [ ] B P0 after A run tests/s12/disposable-db.mjs and unit suites. Reproduce defects with targeted red tests. Fix private projection, durable writes, scoring or job issues where demonstrated. Verify deletion, stale access, rollback and retry with synthetic actors only.
 - [ ] C P1 after A extend tests/e2e/parity-release.spec.ts across recovery, import, maths, isolated resources and gated classroom flows. Check real state and denial. Exercise existing S08–12 suites. No fixture claims about Google, R2 or model quality.
-- [ ] D P1 after A improve src/site/classroom/s12. Bind approval to current content, present provider and limits honestly, support accessible math, verified photo text and teacher release. Run provider-off and fixture browser modes, check phone and desktop.
+- [x] D P1 after A improve src/site/classroom/s12. Bind approval to current content, present provider and limits honestly, support accessible math, verified photo text and teacher release. Run provider-off and fixture browser modes, check phone and desktop.
 - [ ] E P2 after A–B refine src/app/Toolbar.tsx and existing styles. Verify page rail, compact icons, keyboard, scratch isolation and overflow at 390/768/1024/1280/1440/1920. Review screenshots with stored S09.5 specifications.
-- [ ] F P2 after A–B redesign src/site/LandingPage.tsx, header, showcase styles and metadata. Show actual board, documents, maths, QR workflow and limitations. Check /app, /classroom, missing route, menu, FAQ, reduced motion, responsive screenshots and axe. Keep editor out of public JS.
+- [x] F P2 after A–B redesign src/site/LandingPage.tsx, header, showcase styles and metadata. Show actual board, documents, maths, QR workflow and limitations. Check /app, /classroom, missing route, menu, FAQ, reduced motion, responsive screenshots and axe. Keep editor out of public JS.
 - [ ] G P3 after C–F measure production build, N01–08 and tests/performance/classroom.ts against safe local resources. Check npm audit, license boundaries, typechecks, offline recovery and privacy. Record gaps, avoid hosted load.
 - [ ] H after G reconcile all 42 IDs in parity-evidence.md, roadmap and status. Use git diff --cached --check and inspect staged content before small commits. Preserve historical ignored docs and fixtures. Publish only through an authorized compatible path.
 
