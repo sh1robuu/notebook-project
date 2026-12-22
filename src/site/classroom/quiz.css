@@ -1,0 +1,228 @@
+.s11-activity {
+  padding: 16px 0;
+  min-width: 0;
+  color: var(--classroom-ink, #202322);
+}
+.s11-activity h3 {
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+.s11-activity h4 {
+  font-size: 16px;
+  margin: 8px 0;
+}
+.s11-activity button,
+.s11-activity input,
+.s11-activity select,
+.s11-activity textarea {
+  font: inherit;
+}
+.s11-activity label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.s11-activity input,
+.s11-activity textarea,
+.s11-activity select {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.quiz-library {
+  border-block: 1px solid #dcd9d7;
+  padding: 12px 0;
+  margin: 16px 0;
+}
+.quiz-library summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.quiz-library-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+}
+.quiz-library-list > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e5e2df;
+}
+.quiz-library-list > li > div:first-child {
+  display: grid;
+  gap: 4px;
+}
+.quiz-library-list span {
+  font-size: 13px;
+  color: #625f5b;
+}
+.quiz-report-wrap,
+.prediction-counts {
+  overflow: auto;
+  max-width: 100%;
+}
+.quiz-report-wrap table,
+.prediction-counts table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+}
+.quiz-report-wrap th,
+.quiz-report-wrap td,
+.prediction-counts th,
+.prediction-counts td {
+  padding: 10px 8px;
+  border-bottom: 1px solid #dfdcda;
+}
+.quiz-report-wrap td:not(:first-child),
+.quiz-report-wrap th:not(:first-child),
+.prediction-counts td {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.quiz-answer-review {
+  border-bottom: 1px solid #dcd9d7;
+  padding: 12px 0;
+}
+.quiz-grade-form {
+  max-width: 560px;
+}
+.quiz-question-preview {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  margin: 16px 0;
+}
+.quiz-countdown {
+  font-variant-numeric: tabular-nums;
+  font-size: 22px;
+  display: inline-block;
+  min-width: 70px;
+  margin-left: 10px;
+  color: #7d1f29;
+}
+.quiz-student-question {
+  padding: 20px 0;
+  border-block-end: 1px solid #dcd9d7;
+}
+.quiz-student-question > fieldset,
+.prediction-manual fieldset {
+  border: 0;
+  padding: 0;
+  margin: 12px 0;
+}
+.s11-activity label.quiz-answer-choice {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+.quiz-answer-choice input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: #7d1f29;
+}
+.quiz-receipt,
+.quiz-own-grade {
+  color: #27614c;
+  font-size: 14px;
+}
+.quiz-boolean-item {
+  margin: 12px 0;
+  display: flex;
+  gap: 18px;
+}
+.quiz-boolean-item label {
+  flex-direction: row;
+  min-height: 44px;
+  align-items: center;
+}
+.prediction-manual {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 10px 0;
+}
+.quiz-projection {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: #fff;
+  color: #202322;
+  padding: 24px 5vw;
+  overflow: auto;
+  font-size: clamp(22px, 3vw, 42px);
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  border: 0;
+  margin: 0;
+}
+.quiz-projection header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 16px;
+  margin-bottom: 24px;
+}
+.quiz-projection button {
+  font: inherit;
+  padding: 10px 16px;
+}
+.quiz-projection .classroom-muted {
+  font-size: 14px;
+}
+.quiz-projection .prediction-counts {
+  font-size: clamp(18px, 2vw, 30px);
+}
+@media (max-width: 640px) {
+  .s11-activity {
+    padding: 12px 0;
+  }
+  .s11-activity .participation-heading {
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .quiz-library-list > li {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .quiz-library-list .classroom-actions {
+    flex-wrap: wrap;
+  }
+  .s11-activity input:not([type="radio"]):not([type="checkbox"]),
+  .s11-activity select,
+  .s11-activity textarea {
+    width: 100%;
+    min-height: 44px;
+  }
+  .s11-activity button {
+    min-height: 44px;
+  }
+  .quiz-question-preview {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .quiz-countdown {
+    font-size: 20px;
+  }
+  .quiz-report-wrap table {
+    font-size: 14px;
+    min-width: 520px;
+  }
+  .quiz-projection {
+    padding: 16px;
+  }
+  .quiz-projection header {
+    gap: 16px;
+  }
+}

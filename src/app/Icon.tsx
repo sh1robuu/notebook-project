@@ -1,4 +1,6 @@
 const paths = {
+  quiz: "M5 3h14v18H5V3Zm4 5h6m-6 4h6m-6 4h3M3 6h4m-4 5h4m-4 5h4",
+  prediction: "M3 20h18M5 20v-6h3v6m3 0V9h3v11m3 0V4h3v16",
   select: "M5 3v17l5-5 4 7 3-2-4-7h7L5 3Z",
   shapes: "M3 4h8v8H3V4Zm12 8 5 8H10l5-8ZM20 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
   text: "M4 5h16M12 5v15M8 20h8",
@@ -45,7 +47,8 @@ const paths = {
   stop: "M6 6h12v12H6Z",
   people:
     "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-4m-6-6a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm4-4a4 4 0 0 1 0 8",
-  caller: "M5 18v-1a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v1M13 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm5 1 1 2 2 .5-1.5 1.5.3 2-1.8-.9-1.8.9.3-2L15 10.5l2-.5Z",
+  caller:
+    "M5 18v-1a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v1M13 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm5 1 1 2 2 .5-1.5 1.5.3 2-1.8-.9-1.8.9.3-2L15 10.5l2-.5Z",
   settings: "M4 6h7m4 0h5M4 12h3m4 0h9M4 18h10m4 0h2M11 4v4m-4 2v4m7 2v4",
   more: "M5 12h.01m7 0h.01m7 0h.01",
   chevron: "m7 10 5 5 5-5",

@@ -7,7 +7,7 @@ import {
   useState,
 } from "react";
 import type { FormEvent } from "react";
-import { participationEnabled } from "../../config/classroom.ts";
+import { participationEnabled, quizEnabled } from "../../config/classroom.ts";
 import {
   ClassroomError,
   classroomApi,
@@ -29,6 +29,7 @@ import {
 } from "./ClassroomFrame.tsx";
 
 const StudentParticipation = lazy(() => import("./StudentParticipation.tsx"));
+const StudentActivities = lazy(() => import("./StudentActivities.tsx"));
 
 type State =
   | { kind: "checking" }
@@ -254,6 +255,15 @@ function StudentRoom({
           <dd>{room.self.group?.name ?? "Chưa vào nhóm"}</dd>
         </div>
       </dl>
+      {quizEnabled && (
+        <Suspense fallback={null}>
+          <StudentActivities
+            key={"s11:" + room.id + ":" + room.self.id}
+            room={room}
+            onDenied={expired}
+          />
+        </Suspense>
+      )}
       {participationEnabled && (
         <Suspense fallback={null}>
           <StudentParticipation

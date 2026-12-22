@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import type { BoardEngine } from "../../modules/board/engine.ts";
 import type { ParticipationSection } from "../../site/classroom/TeacherParticipation.tsx";
 import { Icon } from "../Icon.tsx";
+import { quizEnabled } from "../../config/classroom.ts";
 
 const ClassroomDialog = lazy(() => import("./ClassroomDialog.tsx"));
 type Opening = { section: ParticipationSection; roomId?: string };
@@ -11,7 +12,17 @@ function classroomLink(): Opening | undefined {
   const roomId = query.get("classroom");
   const panel = query.get("panel");
   if (roomId && /^[a-f0-9-]{36}$/i.test(roomId))
-    return { roomId, section: panel === "capture" ? "capture" : "gallery" };
+    return {
+      roomId,
+      section:
+        panel === "capture"
+          ? "capture"
+          : quizEnabled && panel === "quiz"
+            ? "quiz"
+            : quizEnabled && panel === "prediction"
+              ? "prediction"
+              : "gallery",
+    };
 }
 
 export function BoardClassroom({ engine }: { engine: BoardEngine }) {
@@ -44,6 +55,28 @@ export function BoardClassroom({ engine }: { engine: BoardEngine }) {
       >
         <Icon name="camera" />
       </button>
+      {quizEnabled && (
+        <>
+          <button
+            type="button"
+            className="chrome-control"
+            aria-label="Live Quiz"
+            title="Live Quiz"
+            onClick={() => setOpening({ section: "quiz" })}
+          >
+            <Icon name="quiz" />
+          </button>
+          <button
+            type="button"
+            className="chrome-control"
+            aria-label="Dự đoán qua điện thoại"
+            title="Dự đoán qua điện thoại"
+            onClick={() => setOpening({ section: "prediction" })}
+          >
+            <Icon name="prediction" />
+          </button>
+        </>
+      )}
       {opening && (
         <Suspense
           fallback={

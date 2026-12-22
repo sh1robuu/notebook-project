@@ -21,6 +21,7 @@ export type ClassroomConfig = {
   roomSecret: string;
   serveDist: boolean;
   s10Enabled?: boolean;
+  s11Enabled?: boolean;
   trustedProxies: string[];
 };
 
@@ -65,6 +66,8 @@ export function loadClassroomConfig(env: NodeJS.ProcessEnv = process.env): Class
   if (!["true", "false"].includes(serveDist)) throw new Error("CLASSROOM_SERVE_DIST must be true or false.");
   const s10Enabled = env.CLASSROOM_S10_ENABLED ?? "false";
   if (!["true", "false"].includes(s10Enabled)) throw new Error("CLASSROOM_S10_ENABLED must be true or false.");
+  const s11Enabled = env.CLASSROOM_S11_ENABLED ?? "false";
+  if (!["true", "false"].includes(s11Enabled)) throw new Error("CLASSROOM_S11_ENABLED must be true or false.");
   const proxySetting = env.CLASSROOM_TRUST_PROXIES?.trim();
   const trustedProxies = proxySetting ? proxySetting.split(",").map((ip) => ip.trim()) : [];
   if (trustedProxies.some((ip) => !isIP(ip))) throw new Error("CLASSROOM_TRUST_PROXIES must list exact proxy IP addresses.");
@@ -77,6 +80,7 @@ export function loadClassroomConfig(env: NodeJS.ProcessEnv = process.env): Class
     roomSecret,
     serveDist: serveDist === "true",
     s10Enabled: s10Enabled === "true",
+    s11Enabled: s11Enabled === "true",
     trustedProxies,
     google: {
       clientId: value(env, "CLASSROOM_GOOGLE_CLIENT_ID"),

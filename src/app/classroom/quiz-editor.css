@@ -1,0 +1,222 @@
+.quiz-editor {
+  display: grid;
+  gap: 16px;
+  color: var(--classroom-ink, #28262a);
+}
+.quiz-editor-header,
+.quiz-editor-actions,
+.quiz-editor-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.quiz-editor-header h3 {
+  flex: 1;
+  margin: 0;
+}
+.quiz-editor :where(fieldset) {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.quiz-editor legend {
+  font-weight: 650;
+  padding: 0 0 8px;
+}
+.quiz-editor label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+}
+.quiz-editor
+  :where(input:not([type="checkbox"]):not([type="radio"]), textarea, select) {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid #918a92;
+  border-radius: 5px;
+  padding: 8px;
+  background: #fff;
+  font: inherit;
+  color: inherit;
+}
+.quiz-editor textarea {
+  resize: vertical;
+}
+.quiz-editor small {
+  font-size: 12px;
+  color: #625d65;
+}
+.quiz-editor-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(100px, 1fr);
+  gap: 12px;
+}
+.quiz-editor-workspace {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  border-top: 1px solid #e6e2e5;
+  border-bottom: 1px solid #e6e2e5;
+}
+.quiz-editor-workspace nav {
+  border-right: 1px solid #e6e2e5;
+  padding: 12px 10px 12px 0;
+}
+.quiz-editor-workspace nav ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+.quiz-editor-workspace nav button {
+  display: flex;
+  align-items: start;
+  flex-direction: column;
+  width: 100%;
+  text-align: left;
+  border-color: transparent;
+}
+.quiz-editor-workspace nav button[aria-current] {
+  background: #f2eff1;
+  border-color: #b9b2b7;
+}
+.quiz-editor-workspace nav span {
+  font-size: 11px;
+  color: #625d65;
+}
+.quiz-question-editor {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  min-width: 0;
+}
+.quiz-option-editor {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 30px;
+  gap: 8px;
+  align-items: center;
+}
+.quiz-option-editor label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.quiz-subitem-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 130px auto;
+  gap: 10px;
+  align-items: end;
+}
+.quiz-editor .quiz-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+}
+.quiz-import-candidate,
+.quiz-close-confirm {
+  border: 1px solid #b9b2b7;
+  background: #f8f6f6;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+}
+.quiz-import-candidate ul {
+  padding-left: 20px;
+  max-height: 180px;
+  overflow: auto;
+}
+.quiz-editor pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 240px;
+  overflow: auto;
+  font:
+    12px/1.5 system-ui,
+    sans-serif;
+}
+.quiz-editor-footer {
+  padding-top: 3px;
+}
+.quiz-editor-footer span {
+  margin-right: auto;
+  color: #625d65;
+}
+.quiz-editor-error {
+  color: #96231d;
+}
+.quiz-content {
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.quiz-content-text {
+  white-space: pre-wrap;
+}
+.quiz-content img {
+  max-width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+  justify-self: start;
+}
+.quiz-content .quiz-table-wrap {
+  max-width: 100%;
+  overflow: auto;
+}
+.quiz-content table {
+  border-collapse: collapse;
+  font-size: inherit;
+}
+.quiz-content td {
+  border: 1px solid #aaa3a8;
+  padding: 7px 10px;
+  white-space: pre-wrap;
+}
+.quiz-math {
+  display: inline-block;
+  vertical-align: middle;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.quiz-math .katex-display {
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .quiz-editor-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .quiz-editor-workspace nav {
+    border-right: 0;
+    border-bottom: 1px solid #e6e2e5;
+    padding: 8px 0;
+    overflow: auto;
+  }
+  .quiz-editor-workspace nav ol {
+    display: flex;
+  }
+  .quiz-editor-workspace nav button {
+    min-width: 100px;
+  }
+  .quiz-question-editor {
+    padding: 12px 0;
+  }
+  .quiz-editor :where(button, input, select) {
+    min-height: 44px;
+  }
+  .quiz-editor :where(input[type="checkbox"], input[type="radio"]) {
+    min-height: 20px;
+    width: 20px;
+    height: 20px;
+  }
+  .quiz-subitem-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .quiz-editor-footer {
+    position: static;
+  }
+}

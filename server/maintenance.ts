@@ -45,6 +45,17 @@ export async function pruneClassroomData(
     `, [eligibleRooms, options.retentionDays]);
     const ids = rows.map((row) => row.id);
     if (ids.length) {
+      const {rows:[quizSchema]}=await db.query<{available:boolean}>("SELECT to_regclass('public.classroom_quiz_drafts') IS NOT NULL AS available");
+      if(quizSchema.available) {
+        // S11 history has restrictive FKs so ordinary roster/group edits cannot
+        // cascade away assessed work. Only this bounded privileged retention path purges it.
+        for(const table of [
+          'classroom_quiz_grade_audit','classroom_quiz_grades','classroom_quiz_answers',
+          'classroom_quiz_attempts','classroom_quiz_sessions','classroom_quiz_version_keys',
+          'classroom_quiz_versions','classroom_quiz_drafts','classroom_prediction_results',
+          'classroom_prediction_manual','classroom_prediction_votes','classroom_predictions',
+        ]) await db.query('DELETE FROM public.'+table+' WHERE room_id=ANY($1::uuid[])',[ids]);
+      }
       if (mediaSchema) {
         // Products and capture grants cascade to the media references and insertion receipts.
         await db.query("DELETE FROM public.classroom_products WHERE room_id=ANY($1::uuid[])", [ids]);

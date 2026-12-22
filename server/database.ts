@@ -74,3 +74,11 @@ export async function assertParticipationSchema(pool: Pool) {
   `);
   if (row?.ready !== true) throw new Error("Classroom participation migrations are missing.");
 }
+
+export async function assertQuizSchema(pool: Pool) {
+  const {rows:[row]}=await pool.query<{ready:boolean}>(`SELECT to_regclass('public.classroom_quiz_version_keys') IS NOT NULL
+    AND to_regclass('public.classroom_prediction_results') IS NOT NULL
+    AND EXISTS(SELECT 1 FROM pg_attribute WHERE attrelid=to_regclass('public.classroom_prediction_results') AND attname='observation' AND NOT attisdropped)
+    AND NOT EXISTS(SELECT 1 FROM pg_attribute WHERE attrelid=to_regclass('public.classroom_predictions') AND attname='observation' AND NOT attisdropped) AS ready`);
+  if(row?.ready!==true) throw new Error('Classroom quiz migrations are missing.');
+}

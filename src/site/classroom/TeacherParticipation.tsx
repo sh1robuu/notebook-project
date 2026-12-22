@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import { ClassroomError } from "../../modules/classroom/api.ts";
+import { quizEnabled } from "../../config/classroom.ts";
 import type { Room } from "../../modules/classroom/api.ts";
 import {
   participationApi,
@@ -28,11 +29,15 @@ import { TaskControls, TaskEditor, TaskSummary } from "./ParticipationTask.tsx";
 import "./participation.css";
 
 const Gallery = lazy(() => import("./ProductGallery.tsx"));
+const TeacherQuiz = lazy(() => import("./TeacherQuiz.tsx"));
+const TeacherPrediction = lazy(() => import("./TeacherPrediction.tsx"));
 const sections = [
   ["tasks", "Bài tập"],
   ["gallery", "Bài làm"],
   ["help", "Trợ giúp"],
   ["capture", "Chụp ảnh"],
+  ["quiz", "Live Quiz"],
+  ["prediction", "Dự đoán"],
 ] as const;
 export type ParticipationSection = (typeof sections)[number][0];
 export type BoardDestination = {
@@ -180,23 +185,41 @@ export default function TeacherParticipation({
       aria-label="Hoạt động lớp học"
     >
       <nav className="participation-sections" aria-label="Hoạt động lớp học">
-        {sections.map(([id, label]) => (
-          <button
-            type="button"
-            key={id}
-            aria-current={section === id ? "true" : undefined}
-            disabled={busy}
-            onClick={() => setSection(id)}
-          >
-            {label}
-            {id === "help" &&
-              !!view?.help.some((item) => item.state === "pending") &&
-              " (" +
-                view.help.filter((item) => item.state === "pending").length +
-                ")"}
-          </button>
-        ))}
+        {sections
+          .filter(
+            ([id]) => quizEnabled || (id !== "quiz" && id !== "prediction"),
+          )
+          .map(([id, label]) => (
+            <button
+              type="button"
+              key={id}
+              aria-current={section === id ? "true" : undefined}
+              disabled={busy}
+              onClick={() => setSection(id)}
+            >
+              {label}
+              {id === "help" &&
+                !!view?.help.some((item) => item.state === "pending") &&
+                " (" +
+                  view.help.filter((item) => item.state === "pending").length +
+                  ")"}
+            </button>
+          ))}
       </nav>
+      {quizEnabled && section === "quiz" && (
+        <Suspense fallback={<p role="status">Đang mở Live Quiz…</p>}>
+          <TeacherQuiz room={room} csrfToken={csrfToken} onDenied={onDenied} />
+        </Suspense>
+      )}
+      {quizEnabled && section === "prediction" && (
+        <Suspense fallback={<p role="status">Đang mở dự đoán…</p>}>
+          <TeacherPrediction
+            room={room}
+            csrfToken={csrfToken}
+            onDenied={onDenied}
+          />
+        </Suspense>
+      )}
       {!view && !live.error && <p role="status">Đang tải hoạt động lớp học…</p>}
       {live.error && (
         <div className="classroom-notice">

@@ -8,7 +8,7 @@ import { registerRoomRoutes } from "./rooms/index.ts";
 import type { MediaStore } from "./media/store.ts";
 import { isClassroomMutation, isClassroomRequest } from "./config.ts";
 import type { ClassroomConfig } from "./config.ts";
-import { assertClassroomDatabase, assertParticipationSchema } from "./database.ts";
+import { assertClassroomDatabase, assertParticipationSchema, assertQuizSchema } from "./database.ts";
 import { registerClassroomSite } from "./site.ts";
 
 export async function buildClassroomApp(
@@ -60,6 +60,7 @@ export async function buildClassroomApp(
       try {
         await assertClassroomDatabase(dependencies.pool);
         if (config.s10Enabled) await assertParticipationSchema(dependencies.pool);
+        if (config.s11Enabled) await assertQuizSchema(dependencies.pool);
         return { status: "ready" };
       } catch {
         return reply.code(503).send({ status: "unavailable" });
@@ -94,6 +95,11 @@ export async function buildClassroomApp(
         origin: config.origin,
         store: dependencies.mediaStore ?? createMediaStore(loadMediaConfig()),
       });
+    }
+    if(config.s11Enabled) {
+      await assertQuizSchema(dependencies.pool);
+      const {registerQuizRoutes}=await import('./quiz/routes.ts');
+      registerQuizRoutes(app,{pool:dependencies.pool,origin:config.origin});
     }
     if (config.serveDist) await registerClassroomSite(app, dependencies.dist ?? "dist", config.s10Enabled);
     return app;
