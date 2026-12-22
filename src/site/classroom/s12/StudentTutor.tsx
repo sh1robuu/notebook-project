@@ -20,7 +20,7 @@ export default function StudentTutor({ room, onDenied }: { room: ParticipantRoom
   const session = view?.session;
   const accepting = studentRoomReady(room) && !!view?.enabled;
   const pending = view?.answerJobs.find(isPending);
-  const awaitingReview = view?.answerJobs.some((job) => job.kind === "assess" && job.questionId === session?.question?.id && job.state === "COMPLETED" && !job.released);
+  const awaitingReview = view?.answerJobs.some((job) => job.kind === "assess" && job.questionId === session?.question?.id && job.state !== "CANCELLED" && !job.released);
   const refreshRef = useRef(state.refresh);
   refreshRef.current = state.refresh;
   useEffect(() => {
@@ -36,14 +36,14 @@ export default function StudentTutor({ room, onDenied }: { room: ParticipantRoom
     {view && !view.activity && <p>Giáo viên chưa có hoạt động gia sư.</p>}
     {view?.activity && <>
       <p><strong>{view.activity.title}</strong> · {view.activity.topic}</p>
-      <p className="study-prose"><QuizText text={view.activity.objective} /></p>
+      <p className="study-prose">Mục tiêu · <QuizText text={view.activity.objective} /></p>
       {!accepting && <p>Gia sư hiện không nhận câu trả lời.</p>}
-      {session && <p>Lần {session.attempt}/{view.activity.maxAttempts} · {sessionState[session.status]}</p>}
+      {session && <p className="study-badge">Lần {session.attempt}/{view.activity.maxAttempts} · Tối đa {view.activity.maxQuestions} câu · {sessionState[session.status]}</p>}
       {accepting && view.canStart && <div className="study-flow"><button type="button" className="classroom-primary" disabled={state.action.busy} onClick={() => state.action.act({ type: "start", activityId: view.activity!.id })}>Bắt đầu lượt học</button></div>}
       {session?.question && session.status === "ACTIVE" && <>
         <div className="study-job"><span className="study-badge">{levels[session.question.level]}</span><h4 className="study-prose"><QuizText text={session.question.prompt} /></h4></div>
         {awaitingReview && <p>Giáo viên đang xem câu trả lời. Phản hồi chỉ hiện khi được công bố.</p>}
-        <AnswerForm key={`${session.id}:${session.question.id}`} activity={view.activity} session={session} jobs={view.answerJobs} actionsBusy={state.action.busy || !!pending} disabled={!accepting || !!awaitingReview} token={state.csrfToken} send={async (command) => { await state.action.run(command); }} />
+        <AnswerForm key={`${session.id}:${session.revision}:${session.question.id}`} activity={view.activity} session={session} jobs={view.answerJobs} actionsBusy={state.action.busy || !!pending} disabled={!accepting || !!awaitingReview} token={state.csrfToken} send={async (command) => { await state.action.run(command); }} />
       </>}
       {pending && <div className="study-flow"><p role="status">{jobStates[pending.state]}…</p><button type="button" disabled={state.separate.busy} onClick={() => state.separate.act({ type: "cancel", jobId: pending.id })}>Hủy tác vụ</button></div>}
       {view.answerJobs.some((job) => job.released || job.failure) && <div className="study-block"><h4>Phản hồi đã nhận</h4><ul className="study-list">{view.answerJobs.filter((job) => job.released || job.failure).map((job) => <li key={job.id}>
@@ -81,14 +81,23 @@ function AnswerForm({ activity, session, jobs, actionsBusy, disabled, token, sen
     setLocalPreview(url);
     return () => URL.revokeObjectURL(url);
   }, [image]);
-  const transcription = jobs.find((job) => job.questionId === question.id && job.transcription);
+  const [prior, setPrior] = useState<string[]>([]);
+  const transcription = image && uploaded?.requestId === image.requestId ? jobs.find(job => job.questionId === question.id && job.kind === "transcribe" && !prior.includes(job.id)) : undefined;
   const edited = transcriptionEdit?.id === transcription?.id ? transcriptionEdit?.text ?? "" : transcription?.transcription?.text ?? "";
   const busy = actionsBusy || progress !== undefined;
   function chooseImage(input: HTMLInputElement) {
     setError("");
-    try { setImage(classroomImages(Array.from(input.files ?? []))[0]); }
+    setImage(undefined);
+    setPrior(jobs.map(job => job.id));
+    setTranscriptionEdit(undefined);
+    try {
+      if(!input.files?.length) return;
+      const next = classroomImages(Array.from(input.files ?? []))[0];
+      if (next.file.size > 2_000_000) throw new Error("Ảnh vượt 2 MB. Hãy cắt gọn trước khi gửi.");
+      setImage(next);
+    }
     catch (failure) { setError(participationError(failure)); }
-    input.value = "";
+
   }
   function transcribe() {
     if (!image || !token || upload.current) return;
@@ -107,27 +116,27 @@ function AnswerForm({ activity, session, jobs, actionsBusy, disabled, token, sen
   return <form className="study-form" onSubmit={(event) => {
     event.preventDefault();
     const value = kind === "image" ? edited : text;
-    if (!value.trim() || (kind === "image" && !transcription)) return;
-    void send({ type: "answer", sessionId: session.id, questionId: question.id, kind: kind === "math" ? "math" : "text", text: value, ...(kind === "image" && transcription ? { transcriptionJobId: transcription.id } : {}) }).catch(() => {});
+    if (!value.trim() || (kind === "image" && !transcription?.transcription)) return;
+    void send({ type: "answer", sessionId: session.id, questionId: question.id, kind: kind === "math" || (kind === "image" && !activity.inputs.includes("text")) ? "math" : "text", text: value, ...(kind === "image" && transcription ? { transcriptionJobId: transcription.id } : {}) }).catch(() => {});
   }}>
     <fieldset disabled={busy || disabled}>
       <legend>Trả lời</legend>
       <label>Dạng câu trả lời<select value={kind} onChange={(event) => setKind(event.target.value as typeof kind)}>{activity.inputs.map((item) => <option value={item} key={item}>{{ text: "Văn bản", math: "Công thức", image: "Ảnh" }[item]}</option>)}</select></label>
       {kind !== "image" ? <>
-        <label>Câu trả lời<textarea rows={3} value={text} onChange={(event) => setText(event.target.value)} required maxLength={2500} /></label>
-        {kind === "math" && <><p className="classroom-muted">Nhập công thức LaTeX, ví dụ x^2+1. Bản xem trước chỉ kiểm tra cách hiển thị.</p>{text.trim() && <p className="study-prose" aria-label="Xem trước công thức"><QuizText text={text.includes("$") ? text : `$${text}$`} /></p>}</>}
+        <label>Câu trả lời<textarea rows={3} value={text} onChange={(event) => setText(event.target.value)} required maxLength={1200} /></label>
+        {kind === "math" && <><p className="classroom-muted">Nhập công thức LaTeX, ví dụ x^2+1. Bản xem trước chỉ kiểm tra cách hiển thị.</p>{text.trim() && <p className="study-prose" aria-label="Xem trước công thức"><QuizText text={text.split("\n").map(line => line.includes("$") || !line.trim() ? line : `$${line}$`).join("\n")} /></p>}</>}
       </> : <>
-        <label>Ảnh lời giải<input type="file" accept="image/jpeg,image/png,image/webp" disabled={storage !== true} onChange={(event) => chooseImage(event.currentTarget)} /></label>
+        <p>Chỉ gửi phần lời giải, tối đa 2 MB. Mô hình có thể đọc sai. So sánh với ảnh gốc và sửa trước khi xác nhận.</p><label>Ảnh lời giải<input type="file" accept="image/jpeg,image/png,image/webp" disabled={storage !== true} onChange={(event) => chooseImage(event.currentTarget)} /></label>
         {storage === false && <p>Kho ảnh chưa dùng được. Có thể gửi văn bản nếu giáo viên cho phép.</p>}
-        {localPreview && <><img className="study-preview" alt="Xem trước ảnh bạn đã chọn" src={localPreview} /><div className="study-flow"><button type="button" onClick={transcribe}>Dùng ảnh này để nhận dạng</button></div></>}
+        {localPreview && <><img className="study-preview" alt="Xem trước ảnh bạn đã chọn" src={localPreview} /><div className="study-flow"><button type="button" disabled={!token || !!transcription?.transcription} onClick={transcribe}>Dùng ảnh này để nhận dạng</button></div></>}
         {transcription?.transcription && <div className="study-job">
           <strong>Nội dung nhận dạng</strong>
           {transcription.transcription.uncertain && <p>Ảnh chưa rõ. Hãy sửa chỗ còn thiếu hoặc chọn ảnh khác.</p>}
-          <label>Sửa nội dung đã nhận dạng<textarea rows={4} required maxLength={2500} value={edited} onChange={(event) => setTranscriptionEdit({ id: transcription.id, text: event.target.value })} /></label>
+          <label>Sửa nội dung đã nhận dạng<textarea rows={4} required maxLength={1200} value={edited} onChange={(event) => setTranscriptionEdit({ id: transcription.id, text: event.target.value })} /></label>
           {edited && <p className="study-prose"><QuizText text={edited} /></p>}
         </div>}
       </>}
-      <div className="study-flow"><button type="submit" className="classroom-primary" disabled={kind === "image" && (!transcription || !edited.trim())}>{kind === "image" ? "Xác nhận và gửi nội dung" : "Gửi câu trả lời"}</button></div>
+      <div className="study-flow"><button type="submit" className="classroom-primary" disabled={kind === "image" ? !transcription?.transcription || !edited.trim() : !text.trim()}>{kind === "image" ? "Xác nhận và gửi nội dung" : "Gửi câu trả lời"}</button></div>
     </fieldset>
     {progress !== undefined && <p role="status">Đang tải ảnh… <progress aria-label="Tiến độ tải ảnh" value={progress} max={1} /></p>}
     {error && <p role="alert">{error}</p>}

@@ -39,8 +39,8 @@ function ReviewForm({ review, busy, send }: { review: StudentReviewAssignment; b
     {link && <div><a href={link} target="_blank" rel="noopener noreferrer">Mở liên kết bài làm được giao</a></div>}
     {review.product?.media.map((media, i) => { const url = privateMediaUrl(media.url); return url && <img key={media.id} className="study-preview" loading="lazy" src={url} alt={`Ảnh ${i + 1} của bài làm được giao`} />; })}
     {mayWrite ? <form className="study-form" onSubmit={(event) => { event.preventDefault(); send({ type: "submitReview", assignmentId: review.id, expectedRevision: review.revision, scores: criterionScores(review.rubric, values), feedback }); }}>
-      <fieldset disabled={busy}><legend>Viết nhận xét</legend><CriterionFields rubric={review.rubric} values={values} change={(id, value) => setValues((old) => ({ ...old, [id]: value }))} />
-        <label>Phản hồi cho bạn học<textarea rows={3} required maxLength={2000} value={feedback} onChange={(event) => setFeedback(event.target.value)} /></label>
+      <fieldset disabled={busy}><legend>Viết nhận xét</legend><p>Giáo viên duyệt trước khi công bố. Không ghi tên hoặc thông tin riêng tư.</p><CriterionFields rubric={review.rubric} values={values} change={(id, value) => setValues((old) => ({ ...old, [id]: value }))} />
+        <label>Phản hồi cho bạn học<textarea rows={3} required maxLength={1500} value={feedback} onChange={(event) => setFeedback(event.target.value)} /></label>
         <div className="study-flow"><button type="submit" className="classroom-primary">Gửi nhận xét để giáo viên duyệt</button></div>
       </fieldset>
     </form> : review.feedback && <p className="study-prose">{review.feedback}</p>}

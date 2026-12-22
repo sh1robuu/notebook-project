@@ -22,3 +22,25 @@
   .study-panel :is(button, select, input:not([type="checkbox"]), textarea) { min-block-size: 40px; }
   .study-panel input[type="file"] { inline-size: 100%; }
 }
+.study-panel, .study-panel :is(form, fieldset, .study-job, .study-status, .study-block) { grid-template-columns: minmax(0, 1fr); }
+.study-panel :is(label, form, select, textarea, input, .study-job, summary, progress) { min-inline-size: 0; max-inline-size: 100%; }
+.study-panel textarea { width:100%; color:inherit; line-height:1.5; padding:8px 10px; border:1px solid var(--classroom-control); border-radius:6px; background:var(--classroom-paper); }
+.study-panel :is(button, input, textarea, select, progress) { accent-color:var(--classroom-accent); }
+.study-panel textarea:focus-visible { outline:2px solid var(--classroom-accent); outline-offset:2px; }
+.study-panel legend { padding:0 10px 0 0; font-weight:650; color:var(--classroom-accent); }
+.study-panel nav button[aria-current] { color:var(--classroom-accent); border-color:currentColor; background:var(--classroom-active); }
+.study-panel .study-status { display:grid; gap:8px; background:var(--classroom-ground); padding:12px; border-radius:8px; }
+.study-panel .study-status progress { width:100%; height:9px; }
+.study-panel .study-job { border-color:#397168; background:#f0f7f5; border-radius:4px; }
+.study-panel .study-prose { line-height:1.6; padding-block:3px; }
+.study-panel .study-prose .katex-display { text-align:left; margin:.3em 0; }
+.study-panel .study-prose .katex-display > .katex { text-align:left; }
+.study-panel :is([role=status], [role=alert]):empty { display:none; }
+.study-panel details[open] > summary { font-weight:650; }
+.study-panel details[open] > * + * { margin-block-start:10px; }
+.study-panel .study-flow strong { overflow-wrap:anywhere; }
+@media (max-width:560px) {
+  .study-panel :is(button, select, input:not([type=checkbox]), textarea, summary) { min-block-size:44px; }
+  .study-panel :is(input, textarea, select) { font-size:16px; }
+  .study-panel .study-choice { min-height:36px; align-items:center; }
+}

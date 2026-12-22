@@ -37,12 +37,12 @@ export default function TeacherAssessment({ room, tasks, products, csrfToken, on
         <a className="classroom-button" href={downloadGradesPath(room.id)} download>Xuất bảng điểm XLSX</a>
       </nav>
       {tab === "rubrics" && <>
-        <div className="study-flow"><button type="button" className="classroom-primary" disabled={busy} onClick={() => setEditing(emptyDraft())}>Tạo tiêu chí chấm</button></div>
+        <div className="study-flow"><button type="button" className="classroom-primary" disabled={busy || !!editing} onClick={() => setEditing(emptyDraft())}>Tạo tiêu chí chấm</button></div>
         {editing && <RubricForm key={`${editing.id}:${editing.revision}`} draft={editing} busy={busy} run={run} close={() => setEditing(undefined)} />}
         {view.drafts.length > 0 && <div className="study-block"><h4>Bản nháp</h4><ul className="study-list">{view.drafts.map((draft) => <li key={draft.id}>
           <div className="study-flow"><strong>{draft.title}</strong>
-            <button type="button" disabled={busy} onClick={() => setEditing(draft)}>Sửa bản nháp</button>
-            <button type="button" disabled={busy} onClick={() => state.action.act({ type: "publishRubric", rubricId: draft.id, expectedRevision: draft.revision })}>Xuất bản tiêu chí</button>
+            <button type="button" disabled={busy || !!editing} onClick={() => setEditing(draft)}>Sửa bản nháp</button>
+            <button type="button" disabled={busy || !!editing} onClick={() => state.action.act({ type: "publishRubric", rubricId: draft.id, expectedRevision: draft.revision })}>Xuất bản tiêu chí</button>
           </div>
         </li>)}</ul></div>}
         {view.versions.length > 0 && <div className="study-block"><h4>Phiên bản đã xuất bản</h4>{view.versions.map((version) => <details key={version.id}>
@@ -78,12 +78,12 @@ function RubricForm({ draft, busy, run, close }: { draft: RubricDraft; busy: boo
   const [criteria, setCriteria] = useState(draft.criteria);
   function edit(id: string, update: Partial<RubricCriterion>) { setCriteria((items) => items.map((item) => item.id === id ? { ...item, ...update } : item)); }
   return <form className="study-form" onSubmit={(event) => { event.preventDefault(); void run({ type: "saveRubric", rubricId: draft.id, expectedRevision: draft.revision, title, criteria }).then(close, () => {}); }}>
-    <fieldset disabled={busy}><legend>Soạn tiêu chí chấm</legend>
+    <fieldset disabled={busy}><legend>Soạn tiêu chí chấm</legend><p className="classroom-muted">Chọn 3–5 tiêu chí. Lưu nháp, kiểm tra rồi xuất bản để gán cho bài tập.</p>
       <label>Tên bộ tiêu chí<input value={title} maxLength={120} required onChange={(event) => setTitle(event.target.value)} /></label>
       {criteria.map((criterion, index) => <fieldset key={criterion.id}><legend>Tiêu chí {index + 1}</legend>
-        <div className="study-pair"><label>Tên tiêu chí {index + 1}<input required maxLength={120} value={criterion.name} onChange={(event) => edit(criterion.id, { name: event.target.value })} /></label>
+        <div className="study-pair"><label>Tên tiêu chí {index + 1}<input required maxLength={80} value={criterion.name} onChange={(event) => edit(criterion.id, { name: event.target.value })} /></label>
         <label>Điểm tối đa {index + 1}<input type="number" min={0.01} max={100} step="0.01" required value={criterion.maxPoints || ""} onChange={(event) => edit(criterion.id, { maxPoints: Number(event.target.value) })} /></label></div>
-        <label>Mô tả tiêu chí {index + 1}<textarea rows={2} maxLength={700} required value={criterion.description} onChange={(event) => edit(criterion.id, { description: event.target.value })} /></label>
+        <label>Mô tả tiêu chí {index + 1}<textarea rows={2} maxLength={1000} value={criterion.description} onChange={(event) => edit(criterion.id, { description: event.target.value })} /></label>
         {criteria.length > 3 && <div className="study-flow"><button type="button" onClick={() => setCriteria((items) => items.filter((item) => item.id !== criterion.id))}>Bỏ tiêu chí {index + 1}</button></div>}
       </fieldset>)}
       <p>Tổng tối đa: {Number(criteria.reduce((sum, criterion) => sum + criterion.maxPoints, 0).toFixed(2))} điểm.</p>
@@ -128,8 +128,8 @@ function Moderate({ review, product, reviewer, busy, send }: { review: ReviewAss
   return <details className="study-block"><summary>{reviewer} · {product} · {reviewStates[review.state]}</summary>
     {review.feedback && <p className="study-prose">{review.feedback}</p>}
     {review.note && <p className="classroom-muted">{review.note}</p>}
-    {review.state === "pending" && <><label>Ghi chú duyệt<textarea value={note} rows={2} maxLength={1000} onChange={(event) => setNote(event.target.value)} /></label><div className="study-flow">
-      <button type="button" disabled={busy} onClick={() => moderate("approved")}>Công bố nhận xét</button><button type="button" disabled={busy} onClick={() => moderate("changes")}>Yêu cầu sửa</button><button type="button" disabled={busy} onClick={() => moderate("rejected")}>Từ chối nhận xét</button>
+    {review.state === "pending" && <><label>Ghi chú duyệt (bắt buộc khi yêu cầu sửa)<textarea value={note} rows={2} maxLength={800} onChange={(event) => setNote(event.target.value)} /></label><div className="study-flow">
+      <button type="button" disabled={busy} onClick={() => moderate("approved")}>Công bố nhận xét</button><button type="button" disabled={busy || !note.trim()} onClick={() => moderate("changes")}>Yêu cầu sửa</button><button type="button" disabled={busy} onClick={() => moderate("rejected")}>Từ chối nhận xét</button>
     </div></>}
     {["assigned", "pending", "changes"].includes(review.state) && <div className="study-flow"><button type="button" disabled={busy} onClick={() => moderate("revoked")}>Thu hồi lượt nhận xét</button></div>}
   </details>;
