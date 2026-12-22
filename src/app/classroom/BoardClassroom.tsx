@@ -15,15 +15,16 @@ function classroomLink(): Opening | undefined {
     return {
       roomId,
       section:
-        s12Enabled && (panel === "tutor" || panel === "assessment" || panel === "data")
+        s12Enabled &&
+        (panel === "tutor" || panel === "assessment" || panel === "data")
           ? panel
           : panel === "capture"
-          ? "capture"
-          : quizEnabled && panel === "quiz"
-            ? "quiz"
-            : quizEnabled && panel === "prediction"
-              ? "prediction"
-              : "gallery",
+            ? "capture"
+            : quizEnabled && panel === "quiz"
+              ? "quiz"
+              : quizEnabled && panel === "prediction"
+                ? "prediction"
+                : "gallery",
     };
 }
 
@@ -40,6 +41,7 @@ export function BoardClassroom({ engine }: { engine: BoardEngine }) {
   return (
     <>
       <button
+        aria-haspopup="dialog"
         className="chrome-control"
         type="button"
         title="Bài làm của lớp"
@@ -49,6 +51,7 @@ export function BoardClassroom({ engine }: { engine: BoardEngine }) {
         <Icon name="image" />
       </button>
       <button
+        aria-haspopup="dialog"
         className="chrome-control"
         type="button"
         title="Chụp ảnh từ điện thoại"
@@ -61,6 +64,7 @@ export function BoardClassroom({ engine }: { engine: BoardEngine }) {
         <>
           <button
             type="button"
+            aria-haspopup="dialog"
             className="chrome-control"
             aria-label="Live Quiz"
             title="Live Quiz"
@@ -70,6 +74,7 @@ export function BoardClassroom({ engine }: { engine: BoardEngine }) {
           </button>
           <button
             type="button"
+            aria-haspopup="dialog"
             className="chrome-control"
             aria-label="Dự đoán qua điện thoại"
             title="Dự đoán qua điện thoại"
@@ -80,9 +85,15 @@ export function BoardClassroom({ engine }: { engine: BoardEngine }) {
         </>
       )}
       {s12Enabled && (
-        <button type="button" className="chrome-control" aria-label="Hỗ trợ học tập và đánh giá"
-          title="Hỗ trợ học tập và đánh giá" onClick={() => setOpening({section:"tutor"})}>
-          <Icon name="settings" />
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          className="chrome-control"
+          aria-label="Hỗ trợ học tập và đánh giá"
+          title="Hỗ trợ học tập và đánh giá"
+          onClick={() => setOpening({ section: "tutor" })}
+        >
+          <Icon name="tutor" />
         </button>
       )}
       {opening && (

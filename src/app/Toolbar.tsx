@@ -78,6 +78,7 @@ export function Toolbar({ engine }: { engine: BoardEngine }) {
             type="button"
             aria-label={label}
             title={label + " (" + key + ")"}
+            aria-keyshortcuts={key}
             aria-pressed={tool === id}
             disabled={readOnly && id !== "hand" && id !== "select"}
             onClick={() => engine.setTool(id)}
@@ -86,8 +87,11 @@ export function Toolbar({ engine }: { engine: BoardEngine }) {
           </button>
         ))}
       </div>
-      <AdaptiveTools label="Ink and teaching tools" className="drawing-extra">
-        <InkControls engine={engine} readOnly={readOnly} />
+      <AdaptiveTools
+        label="Ink and teaching tools"
+        className="drawing-extra"
+        leading={<InkControls engine={engine} readOnly={readOnly} />}
+      >
         <div
           className="draw-group teaching-tools"
           role="group"
@@ -189,6 +193,12 @@ function Shapes({
   readOnly: boolean;
 }) {
   const disclosure = useRef<HTMLDetailsElement>(null);
+  function finishChoice() {
+    const menu = disclosure.current;
+    if (!menu) return;
+    menu.open = false;
+    menu.querySelector("summary")?.focus();
+  }
   return (
     <details
       className="tool-disclosure shapes-disclosure"
@@ -199,7 +209,8 @@ function Shapes({
         role="button"
         aria-label="Shapes"
         className="chrome-control"
-        title="Shapes"
+        title="Shapes (R)"
+        aria-keyshortcuts="R"
         aria-pressed={["geo", "line", "arrow"].includes(tool)}
         onClick={() => {
           if (
@@ -225,7 +236,7 @@ function Shapes({
             disabled={readOnly}
             onClick={() => {
               engine.editing.geo(shape);
-              if (disclosure.current) disclosure.current.open = false;
+              finishChoice();
             }}
           >
             {shape[0].toUpperCase() + shape.slice(1)}
@@ -238,7 +249,7 @@ function Shapes({
             disabled={readOnly}
             onClick={() => {
               engine.setTool(kind);
-              if (disclosure.current) disclosure.current.open = false;
+              finishChoice();
             }}
           >
             {kind[0].toUpperCase() + kind.slice(1)}

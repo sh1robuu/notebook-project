@@ -235,6 +235,7 @@
 .workspace :is(.command-bar, .drawing-bar) .adaptive-tools > .adaptive-trigger {
   display: none;
 }
+.adaptive-secondary,
 .adaptive-content {
   display: contents;
 }
@@ -540,13 +541,10 @@
   }
 }
 @media (max-width: 1180px) {
-  .drawing-bar .drawing-extra {
-    display: block;
-  }
   .workspace .drawing-bar .drawing-extra .adaptive-trigger {
     display: inline-flex;
   }
-  .drawing-extra .adaptive-content {
+  .drawing-extra .adaptive-secondary {
     display: none;
     position: absolute;
     top: calc(100% + 5px);
@@ -562,7 +560,7 @@
     background: var(--app-toolbar);
     box-shadow: var(--app-flyout-shadow);
   }
-  .drawing-extra[data-open="true"] .adaptive-content {
+  .drawing-extra[data-open="true"] .adaptive-secondary {
     display: flex;
   }
   .drawing-extra .adaptive-content :is(.draw-group, .drawing-settings) {
@@ -612,6 +610,8 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
+}
+@media (max-width: 900px) {
   .command-bar .command-extra {
     display: block;
   }
@@ -640,6 +640,8 @@
     border: 0;
     flex-wrap: wrap;
   }
+}
+@media (max-width: 755px) {
   .workspace .draw-group {
     gap: 0;
   }
@@ -649,11 +651,23 @@
   }
   .workspace .drawing-extra .adaptive-content {
     display: none;
-    width: min(330px, calc(100vw - 16px));
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 8px;
+    flex-wrap: wrap;
+    background: var(--app-toolbar);
+    border: 1px solid var(--app-edge);
+    border-radius: 6px;
+    padding: 7px;
+    box-shadow: var(--app-flyout-shadow);
+    width: min(370px, calc(100vw - 16px));
     gap: 6px;
   }
   .workspace .drawing-extra[data-open="true"] .adaptive-content {
     display: flex;
+  }
+  .workspace .drawing-extra .adaptive-secondary {
+    display: contents;
   }
   .drawing-extra .ink-controls {
     flex-wrap: wrap;
@@ -723,5 +737,72 @@
   }
   .workspace .drawing-bar :is(.ink-palette, .ink-sizes) button {
     min-width: 28px;
+  }
+}
+.workspace .drawing-bar .math-tools summary > span,
+.workspace .drawing-bar button.interactive-launch span {
+  display: none;
+}
+.workspace .drawing-bar .drawing-settings .tool-flyout {
+  left: auto;
+  right: 0;
+}
+.workspace
+  .drawing-bar
+  .draw-group[aria-label="Drawing tools"]
+  button[aria-pressed="true"] {
+  background: var(--app-accent);
+  color: white;
+  border-color: var(--app-accent);
+}
+.workspace .drawing-bar .ink-swatch[aria-pressed="true"] > span {
+  outline: 1px solid var(--app-ink);
+  outline-offset: 2px;
+}
+.workspace .drawing-bar .ink-swatch > span {
+  width: 13px;
+  height: 13px;
+}
+.workspace .drawing-bar > button[aria-label="Show object properties"] {
+  position: absolute;
+  right: 8px;
+  top: calc(100% + 7px);
+  min-height: 36px;
+}
+@media (max-width: 900px) {
+  .command-extra .command-group {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .command-extra .documents-disclosure,
+  .command-extra .view-disclosure {
+    position: static;
+  }
+  .command-extra .documents-disclosure .tool-flyout,
+  .command-extra .view-disclosure .tool-flyout {
+    right: 0;
+  }
+}
+@media (max-width: 755px) {
+  .workspace .drawing-extra .adaptive-content {
+    justify-content: space-between;
+  }
+  .workspace .drawing-extra .ink-sizes {
+    width: 100%;
+    justify-content: space-around;
+  }
+  .workspace .drawing-extra .ink-palette {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .workspace .drawing-extra .drawing-settings {
+    position: static;
+  }
+  .workspace .drawing-extra .drawing-settings .tool-flyout {
+    left: 0;
+    right: auto;
+  }
+  .workspace .board-footer {
+    padding-bottom: env(safe-area-inset-bottom);
   }
 }

@@ -1,4 +1,5 @@
 const paths = {
+  tutor: "M12 7C9 5 6 5 2 5v13c4 0 7 0 10 2 3-2 6-2 10-2v-7M12 7v13M18 2l1.1 3L22 6l-2.9 1-1.1 3-1.1-3L14 6l2.9-1L18 2Z",
   quiz: "M5 3h14v18H5V3Zm4 5h6m-6 4h6m-6 4h3M3 6h4m-4 5h4m-4 5h4",
   prediction: "M3 20h18M5 20v-6h3v6m3 0V9h3v11m3 0V4h3v16",
   select: "M5 3v17l5-5 4 7 3-2-4-7h7L5 3Z",

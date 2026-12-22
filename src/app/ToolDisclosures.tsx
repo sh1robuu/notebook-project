@@ -6,11 +6,13 @@ import { Icon } from "./Icon.tsx";
 export function AdaptiveTools({
   label,
   children,
+  leading,
   className,
   icon = "more",
 }: {
   label: string;
   children: ReactNode;
+  leading?: ReactNode;
   className: string;
   icon?: "more" | "settings";
 }) {
@@ -20,7 +22,7 @@ export function AdaptiveTools({
   const id = useId();
   useEffect(() => {
     if (!open) return;
-    const outside = (event: PointerEvent) => {
+    const outside = (event: PointerEvent | FocusEvent) => {
       const target = event.target;
       if (
         target instanceof Element &&
@@ -42,9 +44,11 @@ export function AdaptiveTools({
       trigger.current.focus();
       event.preventDefault();
     };
+    document.addEventListener("focusin", outside);
     document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", escape);
     return () => {
+      document.removeEventListener("focusin", outside);
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("keydown", escape);
     };
@@ -69,7 +73,12 @@ export function AdaptiveTools({
         <Icon name={icon} />
       </button>
       <div id={id} className="adaptive-content">
-        {children}
+        {leading}
+        {leading ? (
+          <div className="adaptive-secondary">{children}</div>
+        ) : (
+          children
+        )}
       </div>
     </div>
   );
@@ -81,7 +90,7 @@ export function closeToolDisclosures(workspace: HTMLElement) {
       "details[data-tool-disclosure][open]",
     ),
   ];
-  const outside = (event: PointerEvent) => {
+  const outside = (event: PointerEvent | FocusEvent) => {
     const target = event.target;
     if (!(target instanceof Element) || target.closest("dialog[open]")) return;
     for (const open of disclosures())
@@ -104,9 +113,11 @@ export function closeToolDisclosures(workspace: HTMLElement) {
     open.querySelector("summary")?.focus();
     event.preventDefault();
   };
+  document.addEventListener("focusin", outside);
   document.addEventListener("pointerdown", outside);
   document.addEventListener("keydown", escape, true);
   return () => {
+    document.removeEventListener("focusin", outside);
     document.removeEventListener("pointerdown", outside);
     document.removeEventListener("keydown", escape, true);
   };
