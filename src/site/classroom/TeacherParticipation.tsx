@@ -6,8 +6,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { ClassroomError } from "../../modules/classroom/api.ts";
-import { quizEnabled } from "../../config/classroom.ts";
+import { ClassroomError, classroomRequest, roomPath } from "../../modules/classroom/api.ts";
+import { quizEnabled, s12Enabled } from "../../config/classroom.ts";
 import type { Room } from "../../modules/classroom/api.ts";
 import {
   participationApi,
@@ -31,6 +31,9 @@ import "./participation.css";
 const Gallery = lazy(() => import("./ProductGallery.tsx"));
 const TeacherQuiz = lazy(() => import("./TeacherQuiz.tsx"));
 const TeacherPrediction = lazy(() => import("./TeacherPrediction.tsx"));
+const TeacherTutor = lazy(() => import("./s12/TeacherTutor.tsx"));
+const TeacherAssessment = lazy(() => import("./s12/TeacherAssessment.tsx"));
+const DataControls = lazy(() => import("./s12/DataControls.tsx"));
 const sections = [
   ["tasks", "Bài tập"],
   ["gallery", "Bài làm"],
@@ -38,6 +41,9 @@ const sections = [
   ["capture", "Chụp ảnh"],
   ["quiz", "Live Quiz"],
   ["prediction", "Dự đoán"],
+  ["tutor", "Gia sư AI"],
+  ["assessment", "Chấm & nhận xét"],
+  ["data", "Dữ liệu lớp"],
 ] as const;
 export type ParticipationSection = (typeof sections)[number][0];
 export type BoardDestination = {
@@ -79,6 +85,19 @@ export default function TeacherParticipation({
   const live = useParticipation(read, room.revision, onDenied);
   const view = live.data?.participation;
   const roomActive = room.state === "open" || room.state === "locked";
+
+  useEffect(() => {
+    if (!s12Enabled || !roomActive) return;
+    const controller = new AbortController();
+    const heartbeat = () => {
+      if (document.visibilityState === "visible")
+        void classroomRequest(roomPath(room.id) + "/data/heartbeat", { body: {}, csrfToken, signal: controller.signal }).catch(() => {});
+    };
+    heartbeat();
+    const timer = window.setInterval(heartbeat, 4 * 60_000);
+    document.addEventListener("visibilitychange", heartbeat);
+    return () => { controller.abort(); window.clearInterval(timer); document.removeEventListener("visibilitychange", heartbeat); };
+  }, [room.id, roomActive, csrfToken]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -189,6 +208,7 @@ export default function TeacherParticipation({
           .filter(
             ([id]) => quizEnabled || (id !== "quiz" && id !== "prediction"),
           )
+          .filter(([id]) => s12Enabled || (id !== "tutor" && id !== "assessment" && id !== "data"))
           .map(([id, label]) => (
             <button
               type="button"
@@ -220,6 +240,15 @@ export default function TeacherParticipation({
           />
         </Suspense>
       )}
+      {s12Enabled && section === "tutor" && <Suspense fallback={<p role="status">Đang mở gia sư…</p>}>
+        <TeacherTutor key={room.id} room={room} csrfToken={csrfToken} onDenied={onDenied} />
+      </Suspense>}
+      {s12Enabled && section === "assessment" && <Suspense fallback={<p role="status">Đang mở phần chấm…</p>}>
+        <TeacherAssessment key={room.id} room={room} tasks={view?.tasks ?? []} products={view?.products ?? []} csrfToken={csrfToken} onDenied={onDenied} />
+      </Suspense>}
+      {s12Enabled && section === "data" && <Suspense fallback={<p role="status">Đang mở dữ liệu lớp…</p>}>
+        <DataControls key={room.id} room={room} tasks={view?.tasks ?? []} csrfToken={csrfToken} onDenied={onDenied} />
+      </Suspense>}
       {!view && !live.error && <p role="status">Đang tải hoạt động lớp học…</p>}
       {live.error && (
         <div className="classroom-notice">

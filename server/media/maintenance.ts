@@ -44,9 +44,19 @@ export async function pruneStoredMedia(
 
   const completed: Deletion[] = [];
   for (const row of rows) {
-    const keys = [row.object_key, row.thumbnail_key].filter(
+    const candidateKeys = [row.object_key, row.thumbnail_key].filter(
       (key): key is string => key !== null,
     );
+    // This second statement sees the already-marked batch, so it does not
+    // mistake another row in the same batch for a live shared reference.
+    const { rows: live } = await pool.query<{ key: string }>(
+      `SELECT key FROM unnest($1::text[]) AS key
+      WHERE EXISTS(SELECT 1 FROM public.classroom_media other
+        WHERE other.state NOT IN ('deleted','deleting') AND key IN (other.object_key,other.thumbnail_key))`,
+      [candidateKeys],
+    );
+    const shared = new Set(live.map((item) => item.key));
+    const keys = [...new Set(candidateKeys.filter((key) => !shared.has(key)))];
     if (keys.length) {
       const results = await Promise.allSettled(
         keys.map((key) => store!.delete(key)),

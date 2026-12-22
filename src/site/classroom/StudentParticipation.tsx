@@ -30,6 +30,7 @@ const emptyDraft = (): SubmissionDraft => ({
   taskId: "",
   caption: "",
   link: "",
+  sourceNote: "",
   images: [],
 });
 const helpState = {
@@ -121,6 +122,7 @@ export default function StudentParticipation({
     const next = {
       ...draft,
       taskId: task?.id ?? "",
+      ...(value.taskId && value.taskId !== draft.taskId ? { sourceNote: "" } : {}),
       ...value,
       attempt: undefined,
       attemptKey: undefined,
@@ -198,6 +200,8 @@ export default function StudentParticipation({
       if (!body) {
         if (!task.submissionOpen || !allowed)
           throw new Error("Bài tập hiện không nhận định dạng này.");
+        if (task.sourcesRequired && !draft.sourceNote?.trim())
+          throw new Error("Giáo viên yêu cầu ghi nguồn cho bài làm này.");
         const link =
           kind === "link"
             ? externalSubmissionUrl(draft.link.trim())
@@ -235,6 +239,7 @@ export default function StudentParticipation({
           caption: draft.caption.trim(),
           link: link ?? null,
           mediaIds,
+          ...(draft.sourceNote?.trim() ? { sourceNote: draft.sourceNote.trim() } : {}),
         };
       }
       const awaiting = {
@@ -416,6 +421,10 @@ export default function StudentParticipation({
                   onChange={(event) => update({ caption: event.target.value })}
                 />
               </label>
+              {task.sourcesRequired && <label>
+                Nguồn bài làm (bắt buộc)
+                <textarea rows={2} maxLength={1000} required value={draft.sourceNote ?? ""} readOnly={!!draft.attempt} placeholder="Liên kết, sách hoặc ghi chú nguồn" onChange={(event) => update({ sourceNote: event.target.value })} />
+              </label>}
               {kind === "images" && imagesAvailable === false && (
                 <p className="classroom-muted">
                   Kho ảnh chưa sẵn sàng. Bạn có thể lưu ảnh vào bản nháp.
@@ -616,6 +625,9 @@ export function ProductSummary({
       </time>
       {!product.removedAt && (
         <>
+          {product.sourceNote && (
+            <p className="participation-prose">Nguồn: {product.sourceNote}</p>
+          )}
           {link && (
             <a href={link} target="_blank" rel="noopener noreferrer">
               Mở liên kết bên ngoài

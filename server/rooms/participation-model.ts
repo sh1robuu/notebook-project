@@ -231,6 +231,7 @@ export function parseStudentParticipation(
     type = input.type;
   switch (type) {
     case "submitProduct": {
+      const hasSource = Object.hasOwn(input, "sourceNote");
       fields(input, [
         "type",
         "taskId",
@@ -239,6 +240,7 @@ export function parseStudentParticipation(
         "caption",
         "link",
         "mediaIds",
+        ...(hasSource ? ["sourceNote"] : []),
       ]);
       const kind = input.kind,
         mediaIds = uniqueIds(input.mediaIds, 4);
@@ -256,6 +258,7 @@ export function parseStudentParticipation(
         caption: text(input.caption, 400),
         link: kind === "link" ? safeLink(input.link) : null,
         mediaIds,
+        ...(hasSource ? {sourceNote:text(input.sourceNote,1000,false,true)} : {}),
       };
     }
     case "requestHelp":

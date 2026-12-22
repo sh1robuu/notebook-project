@@ -14,12 +14,15 @@ export function classroomVercelConfig(env: NodeJS.ProcessEnv) {
   const participationEnabled =
     env.VITE_S10_ENABLED ?? (production || review ? "true" : "false");
   const quizEnabled = env.VITE_S11_ENABLED ?? (review ? "true" : "false");
+  const s12Enabled=env.VITE_S12_ENABLED??"false";
   if (!["true", "false"].includes(enabled))
     throw new Error("VITE_CLASSROOM_ENABLED must be true or false.");
   if (!["true", "false"].includes(participationEnabled))
     throw new Error("VITE_S10_ENABLED must be true or false.");
   if (!["true", "false"].includes(quizEnabled))
     throw new Error("VITE_S11_ENABLED must be true or false.");
+  if(!["true","false"].includes(s12Enabled))throw new Error("VITE_S12_ENABLED must be true or false.");
+  if(s12Enabled==="true"&&quizEnabled!=="true")throw new Error("S12 requires S11 activation.");
   if (
     quizEnabled === "true" &&
     (enabled !== "true" || participationEnabled !== "true")
@@ -58,7 +61,7 @@ export function classroomVercelConfig(env: NodeJS.ProcessEnv) {
   ];
   return {
     ...baseline,
-    buildCommand: `VITE_CLASSROOM_ENABLED=true VITE_S10_ENABLED=${participationEnabled} VITE_S11_ENABLED=${quizEnabled} npm run build`,
+    buildCommand: `VITE_CLASSROOM_ENABLED=true VITE_S10_ENABLED=${participationEnabled} VITE_S11_ENABLED=${quizEnabled}${s12Enabled==="true"?" VITE_S12_ENABLED=true":""} npm run build`,
     rewrites: [
       {
         source: "/api/classroom/:path*",

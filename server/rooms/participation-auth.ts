@@ -80,7 +80,7 @@ export async function authorizeParticipation(
       );
     await setScope(db, { actor: "teacher", actorId: session.id, roomId });
     const room = await roomRow(db, roomId);
-    if (!room || room.owner_id !== session.id) return missingRoom();
+    if (!room || room.owner_id !== session.id || room.s12_deletion_requested_at) return missingRoom();
     actor = {
       kind: "teacher",
       id: session.id,

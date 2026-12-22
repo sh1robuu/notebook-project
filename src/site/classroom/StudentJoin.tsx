@@ -7,7 +7,7 @@ import {
   useState,
 } from "react";
 import type { FormEvent } from "react";
-import { participationEnabled, quizEnabled } from "../../config/classroom.ts";
+import { participationEnabled, quizEnabled, s12Enabled } from "../../config/classroom.ts";
 import {
   ClassroomError,
   classroomApi,
@@ -30,6 +30,8 @@ import {
 
 const StudentParticipation = lazy(() => import("./StudentParticipation.tsx"));
 const StudentActivities = lazy(() => import("./StudentActivities.tsx"));
+const StudentTutor = lazy(() => import("./s12/StudentTutor.tsx"));
+const StudentAssessment = lazy(() => import("./s12/StudentAssessment.tsx"));
 
 type State =
   | { kind: "checking" }
@@ -273,6 +275,10 @@ function StudentRoom({
           />
         </Suspense>
       )}
+      {s12Enabled && <Suspense fallback={null}>
+        <StudentTutor key={`s12:tutor:${room.id}:${room.self.id}`} room={room} onDenied={expired} />
+        <StudentAssessment key={`s12:assessment:${room.id}:${room.self.id}`} room={room} onDenied={expired} />
+      </Suspense>}
       {live.error && (
         <div className="classroom-notice">
           <p role="alert">{live.error} Đang hiện dữ liệu gần nhất.</p>

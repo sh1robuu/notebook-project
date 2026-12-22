@@ -18,6 +18,8 @@ import type {
 } from "../../src/modules/classroom/participation-types.ts";
 import type { ParticipationActor } from "./participation-auth.ts";
 import { expiredSession, missingRoom, roomRow } from "./store.ts";
+import {classroomDisplayName} from "./display-name.ts";
+import type {ClassroomPrivacy} from "../../src/modules/classroom/data-controls-types.ts";
 
 export type TaskRow = {
   id: string;
@@ -27,6 +29,7 @@ export type TaskRow = {
   focus_question: string;
   allowed_types: ClassroomTask["allowedTypes"];
   submission_open: boolean;
+  sources_required?: boolean;
   timer_state: TaskTimer["state"];
   duration_seconds: number;
   remaining_ms: number;
@@ -59,6 +62,7 @@ type ProductRow = {
   task_revision: number;
   kind: ClassroomProduct["kind"];
   caption: string;
+  source_note: string|null;
   link: string | null;
   accepted_at: Date;
   published: boolean;
@@ -109,6 +113,7 @@ function taskView(
     groupIds: row.group_ids,
     allowedTypes: row.allowed_types,
     submissionOpen: row.submission_open,
+    ...(row.sources_required ? {sourcesRequired:true} : {}),
     timer: timerAt(row, now),
     publishedAt: row.published_at.toISOString(),
     updatedAt: row.updated_at.toISOString(),
@@ -170,17 +175,19 @@ function productView(
   row: ProductRow,
   media: ClassroomMedia[],
   feedback: ProductFeedback[],
+  presentation?:ClassroomPrivacy,
 ): ClassroomProduct {
   return {
     id: row.id,
     participantId: row.participant_id,
     groupId: row.group_id,
-    displayName: row.display_name,
-    groupName: row.group_name,
+    displayName: presentation ? classroomDisplayName(presentation,row.participant_id,row.display_name,row.group_name) : row.display_name,
+    groupName: presentation && presentation!=="full" && presentation!=="group" ? null : row.group_name,
     taskId: row.task_id,
     taskRevision: row.task_revision,
     kind: row.kind,
     caption: row.caption,
+    ...(!presentation&&row.source_note ? {sourceNote:row.source_note} : {}),
     link: row.link,
     media,
     acceptedAt: row.accepted_at.toISOString(),
@@ -194,11 +201,11 @@ function appendMap<T>(map: Map<string, T[]>, key: string, value: T) {
   if (existing) existing.push(value);
   else map.set(key, [value]);
 }
-async function products(db: PoolClient, actor: ParticipationActor) {
+async function products(db: PoolClient, actor: ParticipationActor,privacy:ClassroomPrivacy) {
   const { roomId } = actor;
   const { rows } = await db.query<ProductRow>(
     `SELECT id,participant_id,group_id,display_name,group_name,task_id,task_revision,kind,caption,link,
-      accepted_at,published,removed_at,audience FROM public.classroom_products
+      accepted_at,published,removed_at,audience,to_jsonb(p)->>'source_note' AS source_note FROM public.classroom_products p
       WHERE room_id=$1 ORDER BY accepted_at DESC,id LIMIT 600`,
     [roomId],
   );
@@ -238,11 +245,12 @@ async function products(db: PoolClient, actor: ParticipationActor) {
   );
   return {
     products: visible.map((row) =>
-      productView(row, media.get(row.id) ?? [], feedback.get(row.id) ?? []),
+      productView(row, media.get(row.id) ?? [], feedback.get(row.id) ?? [],
+        actor.kind==="participant"&&row.participant_id!==actor.id ? privacy : undefined),
     ),
     gallery: rows
       .filter((row) => row.published && !row.removed_at)
-      .map((row) => productView(row, media.get(row.id) ?? [], [])),
+      .map((row) => productView(row, media.get(row.id) ?? [], [], privacy)),
   };
 }
 async function help(db: PoolClient, roomId: string): Promise<ClassroomHelp[]> {
@@ -285,7 +293,7 @@ export async function participationView(
        WHERE t.room_id=$1 ORDER BY t.published_at DESC,t.id LIMIT 100`,
     [actor.roomId],
   );
-  const activity = await products(db, actor);
+  const activity = await products(db, actor,room.s12_privacy??"full");
   return {
     roomId: room.id,
     revision: room.revision,

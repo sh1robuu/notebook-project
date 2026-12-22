@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import type { BoardEngine } from "../../modules/board/engine.ts";
 import type { ParticipationSection } from "../../site/classroom/TeacherParticipation.tsx";
 import { Icon } from "../Icon.tsx";
-import { quizEnabled } from "../../config/classroom.ts";
+import { quizEnabled, s12Enabled } from "../../config/classroom.ts";
 
 const ClassroomDialog = lazy(() => import("./ClassroomDialog.tsx"));
 type Opening = { section: ParticipationSection; roomId?: string };
@@ -15,7 +15,9 @@ function classroomLink(): Opening | undefined {
     return {
       roomId,
       section:
-        panel === "capture"
+        s12Enabled && (panel === "tutor" || panel === "assessment" || panel === "data")
+          ? panel
+          : panel === "capture"
           ? "capture"
           : quizEnabled && panel === "quiz"
             ? "quiz"
@@ -76,6 +78,12 @@ export function BoardClassroom({ engine }: { engine: BoardEngine }) {
             <Icon name="prediction" />
           </button>
         </>
+      )}
+      {s12Enabled && (
+        <button type="button" className="chrome-control" aria-label="Hỗ trợ học tập và đánh giá"
+          title="Hỗ trợ học tập và đánh giá" onClick={() => setOpening({section:"tutor"})}>
+          <Icon name="settings" />
+        </button>
       )}
       {opening && (
         <Suspense

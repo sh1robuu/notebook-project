@@ -22,6 +22,7 @@ export type ClassroomConfig = {
   serveDist: boolean;
   s10Enabled?: boolean;
   s11Enabled?: boolean;
+  s12Enabled?: boolean;
   trustedProxies: string[];
 };
 
@@ -68,6 +69,9 @@ export function loadClassroomConfig(env: NodeJS.ProcessEnv = process.env): Class
   if (!["true", "false"].includes(s10Enabled)) throw new Error("CLASSROOM_S10_ENABLED must be true or false.");
   const s11Enabled = env.CLASSROOM_S11_ENABLED ?? "false";
   if (!["true", "false"].includes(s11Enabled)) throw new Error("CLASSROOM_S11_ENABLED must be true or false.");
+  const s12Enabled = env.CLASSROOM_S12_ENABLED ?? "false";
+  if (!["true", "false"].includes(s12Enabled)) throw new Error("CLASSROOM_S12_ENABLED must be true or false.");
+  if(s12Enabled==="true"&&(s10Enabled!=="true"||s11Enabled!=="true"))throw new Error("S12 requires S10 and S11.");
   const proxySetting = env.CLASSROOM_TRUST_PROXIES?.trim();
   const trustedProxies = proxySetting ? proxySetting.split(",").map((ip) => ip.trim()) : [];
   if (trustedProxies.some((ip) => !isIP(ip))) throw new Error("CLASSROOM_TRUST_PROXIES must list exact proxy IP addresses.");
@@ -81,6 +85,7 @@ export function loadClassroomConfig(env: NodeJS.ProcessEnv = process.env): Class
     serveDist: serveDist === "true",
     s10Enabled: s10Enabled === "true",
     s11Enabled: s11Enabled === "true",
+    s12Enabled: s12Enabled === "true",
     trustedProxies,
     google: {
       clientId: value(env, "CLASSROOM_GOOGLE_CLIENT_ID"),

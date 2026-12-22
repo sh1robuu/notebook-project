@@ -1,6 +1,7 @@
 import type { Pool, PoolClient } from "pg";
 import { RoomError, digest, invitationCode, limits } from "./model.ts";
 import type { RoomMode, RoomState } from "./model.ts";
+import type {ClassroomPrivacy} from "../../src/modules/classroom/data-controls-types.ts";
 
 export type RoomRow = {
   id: string;
@@ -13,6 +14,8 @@ export type RoomRow = {
   next_position: number;
   created_at: Date;
   updated_at: Date;
+  s12_privacy?:ClassroomPrivacy;
+  s12_deletion_requested_at?:Date|null;
 };
 
 type Scope = {
@@ -113,7 +116,7 @@ export async function roomRow(db: PoolClient, roomId: string, lock = false) {
 
 export async function teacherRooms(db: PoolClient, teacherId: string) {
   const { rows } = await db.query<RoomRow>(
-    "SELECT * FROM public.classroom_rooms WHERE owner_id = $1 ORDER BY updated_at DESC, id",
+    "SELECT * FROM public.classroom_rooms r WHERE owner_id = $1 AND to_jsonb(r)->>'s12_deletion_requested_at' IS NULL ORDER BY updated_at DESC, id",
     [teacherId],
   );
   return rows.map(roomSummary);
@@ -234,8 +237,9 @@ export async function pollRoom(
     state: RoomState;
     active: boolean;
     revisions: number[];
+    deleting:boolean;
   }>(
-    `SELECT r.revision, r.state,
+    `SELECT r.revision, r.state,(to_jsonb(r)->>'s12_deletion_requested_at' IS NOT NULL) AS deleting,
        ($3::uuid IS NULL OR EXISTS (
          SELECT 1 FROM public.classroom_participants AS member
          WHERE member.room_id = r.id AND member.id = $3 AND member.removed_at IS NULL
@@ -252,6 +256,7 @@ export async function pollRoom(
     [roomId, cursor, participantId ?? null, limits.replay],
   );
   if (!room) return participantId ? expiredSession() : missingRoom();
+  if(room.deleting)return participantId?expiredSession():missingRoom();
   if (participantId && (!room.active || room.state === "archived"))
     return expiredSession();
   if (

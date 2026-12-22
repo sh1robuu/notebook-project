@@ -379,6 +379,9 @@ function ProductDetail({
       {product.caption && (
         <p className="participation-prose">{product.caption}</p>
       )}
+      {product.sourceNote && (
+        <p className="participation-prose">Nguồn: {product.sourceNote}</p>
+      )}
       {link && (
         <p>
           <a href={link} target="_blank" rel="noopener noreferrer">

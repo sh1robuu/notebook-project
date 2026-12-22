@@ -7,6 +7,7 @@ export type SubmissionDraft = {
   taskId: string;
   caption: string;
   link: string;
+  sourceNote?: string;
   images: DraftImage[];
   attempt?: Extract<StudentParticipationCommand, { type: "submitProduct" }>;
   attemptKey?: string;

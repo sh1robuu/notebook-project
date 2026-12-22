@@ -82,3 +82,12 @@ export async function assertQuizSchema(pool: Pool) {
     AND NOT EXISTS(SELECT 1 FROM pg_attribute WHERE attrelid=to_regclass('public.classroom_predictions') AND attname='observation' AND NOT attisdropped) AS ready`);
   if(row?.ready!==true) throw new Error('Classroom quiz migrations are missing.');
 }
+
+export async function assertDataControlsSchema(pool:Pool) {
+  const {rows:[row]}=await pool.query<{ready:boolean}>(`SELECT
+    to_regclass('public.classroom_room_deletions') IS NOT NULL
+    AND to_regclass('public.classroom_tutor_jobs') IS NOT NULL
+    AND to_regclass('public.classroom_assessment_versions') IS NOT NULL
+    AND EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid='public.classroom_rooms'::regclass AND tgname='classroom_s12_room_state') AS ready`);
+  if(row?.ready!==true)throw new Error("Classroom S12 migrations are missing.");
+}

@@ -266,6 +266,10 @@ async function submitProduct(
   const { roomId } = actor;
   const task = await taskRow(db, roomId, command.taskId);
   version(task, command.taskRevision);
+  if (task.sources_required && !command.sourceNote)
+    throw new RoomError(400,"source_required","Bài này cần ghi nguồn. Hãy thêm nguồn rồi gửi lại.");
+  if (command.sourceNote !== undefined && task.sources_required === undefined)
+    conflict("sources_unavailable","Tính năng ghi nguồn chưa được bật trên máy chủ.");
   if (!task.submission_open)
     conflict(
       "submissions_locked",
@@ -289,10 +293,11 @@ async function submitProduct(
   if (!audience.allowed)
     conflict("product_limit", "The room has reached its product limit.");
   const id = randomUUID();
+  const sourceNote = command.sourceNote ?? "";
   await db.query(
     `INSERT INTO public.classroom_products(room_id,id,participant_id,group_id,group_name,display_name,
-      task_id,task_revision,kind,caption,link,audience)
-      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+      task_id,task_revision,kind,caption,link,audience${sourceNote ? ",source_note" : ""})
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12${sourceNote ? ",$13" : ""})`,
     [
       roomId,
       id,
@@ -306,6 +311,7 @@ async function submitProduct(
       command.caption,
       command.link,
       audience.ids,
+      ...(sourceNote ? [sourceNote] : []),
     ],
   );
   if (command.mediaIds.length)

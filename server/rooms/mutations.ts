@@ -313,7 +313,7 @@ export async function commandRoom(
   const hash = digest(JSON.stringify(["command", roomId, command]));
   const prior = await readReceipt(db, ownerId, key, hash);
   const room = await roomRow(db, roomId, true);
-  if (!room || room.owner_id !== ownerId) return missingRoom();
+  if (!room || room.owner_id !== ownerId || room.s12_deletion_requested_at) return missingRoom();
   if (prior) return teacherResult(db, room, prior.revision, secret);
   await applyCommand(db, room, command, secret, inviteTtlSeconds);
   const {

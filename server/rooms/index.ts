@@ -144,7 +144,7 @@ export function registerRoomRoutes(
         async (db) => {
           const actor = await teacher(db, request);
           const room = await roomRow(db, id);
-          if (!room || room.owner_id !== actor.id) return missingRoom();
+          if (!room || room.owner_id !== actor.id || room.s12_deletion_requested_at) return missingRoom();
           return { room: await teacherRoom(db, room, secret) };
         },
         true,

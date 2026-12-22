@@ -61,6 +61,8 @@ export function useParticipation<T extends Versioned>(
 export function participationError(error: unknown) {
   if (error instanceof ClassroomError) {
     switch (error.code) {
+      case "source_required":
+        return "Giáo viên yêu cầu ghi nguồn cho bài làm này. Bản nháp vẫn còn.";
       case "submission_locked":
       case "task_locked":
         return "Bài tập đã khóa nộp. Bản nháp vẫn còn trên thiết bị.";

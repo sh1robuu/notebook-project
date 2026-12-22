@@ -38,6 +38,7 @@ export type ClassroomTask = {
   groupIds: string[];
   allowedTypes: ("image" | "link")[];
   submissionOpen: boolean;
+  sourcesRequired?: boolean;
   timer: TaskTimer;
   publishedAt: string;
   updatedAt: string;
@@ -62,6 +63,7 @@ export type ClassroomProduct = {
   taskRevision: number;
   kind: "images" | "link";
   caption: string;
+  sourceNote?: string;
   link: string | null;
   media: ClassroomMedia[];
   acceptedAt: string;
@@ -182,6 +184,7 @@ export type StudentParticipationCommand =
       taskRevision: number;
       kind: "images" | "link";
       caption: string;
+      sourceNote?: string;
       link: string | null;
       mediaIds: string[];
     }
