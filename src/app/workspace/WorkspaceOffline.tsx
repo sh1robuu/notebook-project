@@ -94,7 +94,7 @@ export function WorkspaceOffline({
           disabled={busy}
           onClick={() => void run(offlineWorkspace.install)}
         >
-          Cài Lessonboard
+          Cài Noteboard
         </button>
       ) : (
         <p>

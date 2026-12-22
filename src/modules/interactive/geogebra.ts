@@ -63,7 +63,7 @@ function sliderMetadata(construction: XmlElement, diagnostics: Set<string>) {
       max === null ||
       min >= max
     ) {
-      diagnostics.add("Tệp có thanh trượt ngoài giới hạn đọc của Lessonboard.");
+      diagnostics.add("Tệp có thanh trượt ngoài giới hạn đọc của Noteboard.");
       continue;
     }
     labels.add(label);
