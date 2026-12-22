@@ -23,6 +23,9 @@ export const shapeUtils = [
 ];
 export const textOptions = {
   tipTapConfig: {
+    // tldraw focuses the editable on mount. TipTap's deferred autofocus would
+    // move the caret back to the start if typing has already begun.
+    autofocus: false,
     extensions: getTipTapDefaultExtensions({
       link: false,
       strike: false,

@@ -47,3 +47,24 @@ test.describe("tablet palette", () => {
     }
   });
 });
+
+test("initial text focus preserves the caret between Vietnamese lines", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await openBoard(page);
+  await page.getByRole("button", { name: "Text", exact: true }).click();
+  const board = (await page.getByTestId("board").boundingBox())!;
+  const edit = page.getByTestId("rich-text-area").getByRole("textbox");
+  // Type before the deferred editor initialization, then press Enter before
+  // the SDK's 100 ms focus recovery can hide a misplaced caret.
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+  await page.mouse.click(board.x + 260, board.y + 180);
+  await page.keyboard.insertText("Đường tròn");
+  await page.clock.runFor(32);
+  await page.keyboard.press("Enter");
+  await page.clock.runFor(100);
+  await page.keyboard.insertText("Bài tập");
+  await page.clock.resume();
+  await expect(edit.locator("p")).toHaveText(["Đường tròn", "Bài tập"]);
+});
