@@ -18,7 +18,7 @@ Scientific oracles and tolerances live in tests/science/{dynamics,optics,diagram
 
 ## Follow-up gates
 
-The new dense-ink benchmark did not produce verified replacement results. Retain the S13 p95 range of 27.9–34.5 ms for 10,000 strokes. The 16.7 ms goal remains open. Four science browser flows passed. See the [classroom report](./n06-local-load.md). With 1,220 local SSE connections the last p95 visibility after acknowledgement was 940 ms for quiz and 1,175 ms for prediction. Command acknowledgement took 11.5 s and 25.0 s at p95. Large-room rollout remains gated on write throughput and hosted replay testing.
+The new 10,000-stroke benchmark measured p95 frame intervals of 41.7, 55.4, 55.6 ms with the import assertion wait extended to 30 s. The 16.7 ms goal remains open. Four science browser flows passed. See the [classroom report](./n06-local-load.md). With 1,220 local SSE connections the last p95 visibility after acknowledgement was 940 ms for quiz and 1,175 ms for prediction. Command acknowledgement took 11.5 s and 25.0 s at p95. Large-room rollout remains gated on write throughput and hosted replay testing.
 
 Both hosted readiness routes returned HTTP 200 JSON on direct and scripted checks. Run node scripts/check-readiness.mjs for bounded retries. A prior HTML 429 cannot be attributed to the app from these traces. No change to hosting rate limits or production services.
 
