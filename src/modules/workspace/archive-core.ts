@@ -83,10 +83,7 @@ export async function encodeArchive(input: Lesson): Promise<Uint8Array> {
     Object.keys(entries).length + 1 > MAX_ARCHIVE_ENTRIES ||
     expandedBytes > MAX_ARCHIVE_BYTES
   )
-    throw new WorkspaceError(
-      "limit",
-      "The lesson exceeds the 250 MB archive limit.",
-    );
+    throw new WorkspaceError("limit", "Bài giảng vượt giới hạn 250 MB.");
   const checksums: Record<string, { bytes: number; sha256: string }> = {};
   for (const [name, bytes] of Object.entries(entries))
     checksums[name] = { bytes: bytes.length, sha256: await digest(bytes) };
@@ -103,39 +100,27 @@ export async function encodeArchive(input: Lesson): Promise<Uint8Array> {
     }),
   );
   if (manifest.length > MAX_MANIFEST_BYTES)
-    throw new WorkspaceError(
-      "limit",
-      "The archive manifest exceeds its size limit.",
-    );
+    throw new WorkspaceError("limit", "Danh mục tệp quá lớn.");
   if (expandedBytes + manifest.length > MAX_ARCHIVE_BYTES)
-    throw new WorkspaceError(
-      "limit",
-      "The lesson exceeds the 250 MB archive limit.",
-    );
+    throw new WorkspaceError("limit", "Bài giảng vượt giới hạn 250 MB.");
   const archive = zipSync(
     { "manifest.json": manifest, ...entries },
     { level: 1, mtime: new Date(1980, 0, 1) },
   );
   if (archive.length > MAX_ARCHIVE_BYTES)
-    throw new WorkspaceError(
-      "limit",
-      "The archive exceeds the 250 MB file limit.",
-    );
+    throw new WorkspaceError("limit", "Tệp nén vượt 250 MB.");
   return archive;
 }
 export async function inspectArchive(
   bytes: Uint8Array,
 ): Promise<ArchiveCandidate> {
   if (bytes.length > MAX_ARCHIVE_BYTES)
-    throw new WorkspaceError(
-      "limit",
-      "The archive exceeds the 250 MB file limit.",
-    );
+    throw new WorkspaceError("limit", "Tệp nén vượt 250 MB.");
   let files: Record<string, Uint8Array>;
   const seen = new Set<string>();
   try {
     const unpacked = readBoundedZip(bytes, {
-      label: "Lesson archive",
+      label: "Tệp bài giảng",
       maxPackageBytes: MAX_ARCHIVE_BYTES,
       maxExpandedBytes: MAX_ARCHIVE_BYTES,
       maxEntries: MAX_ARCHIVE_ENTRIES,
@@ -153,17 +138,14 @@ export async function inspectArchive(
         )
           throw new WorkspaceError(
             "entry",
-            "Unexpected, duplicate or unsafe archive entry.",
+            "Tệp nén chứa mục lạ, trùng hoặc không an toàn.",
           );
         seen.add(file.path);
         if (
           file.path === "manifest.json" &&
           file.expandedBytes > MAX_MANIFEST_BYTES
         )
-          throw new WorkspaceError(
-            "limit",
-            "Archive entry size exceeds the allowed limit.",
-          );
+          throw new WorkspaceError("limit", "Một mục trong tệp nén quá lớn.");
       },
     });
     files = Object.fromEntries(unpacked.files);
@@ -171,15 +153,12 @@ export async function inspectArchive(
     if (error instanceof WorkspaceError) throw error;
     if (error instanceof BoundedZipError)
       throw new WorkspaceError(error.code, error.message);
-    throw new WorkspaceError(
-      "archive",
-      "This is not a readable lesson ZIP archive.",
-    );
+    throw new WorkspaceError("archive", "Không đọc được tệp nén bài giảng.");
   }
   if (!files["manifest.json"] || !files["lesson.json"])
     throw new WorkspaceError(
       "archive",
-      "The archive needs manifest.json and lesson.json.",
+      "Tệp nén cần có manifest.json và lesson.json.",
     );
   let manifest: unknown;
   try {
@@ -187,7 +166,7 @@ export async function inspectArchive(
   } catch {
     throw new WorkspaceError(
       "archive",
-      "The archive manifest is not valid UTF-8 JSON.",
+      "Danh mục tệp phải là JSON mã hóa UTF-8.",
     );
   }
   if (
@@ -200,7 +179,7 @@ export async function inspectArchive(
   )
     throw new WorkspaceError(
       "version",
-      "Unsupported lesson archive format or version.",
+      "Chưa hỗ trợ định dạng hoặc phiên bản này.",
     );
   if (
     (manifest.application !== undefined &&
@@ -215,19 +194,13 @@ export async function inspectArchive(
       (typeof manifest.createdAt !== "string" ||
         !Number.isFinite(Date.parse(manifest.createdAt))))
   )
-    throw new WorkspaceError(
-      "version",
-      "Invalid archive application metadata.",
-    );
+    throw new WorkspaceError("version", "Thông tin ứng dụng không hợp lệ.");
   if (
     !object(manifest.files) ||
     Object.keys(manifest.files).length !== seen.size - 1 ||
     (manifest.version === 1 && seen.size !== 2)
   )
-    throw new WorkspaceError(
-      "integrity",
-      "Archive entries differ from the source manifest.",
-    );
+    throw new WorkspaceError("integrity", "Tệp nén không khớp với danh mục.");
   for (const [name, entry] of Object.entries(manifest.files))
     if (
       !Object.hasOwn(files, name) ||
@@ -238,7 +211,7 @@ export async function inspectArchive(
     )
       throw new WorkspaceError(
         "integrity",
-        "Lesson integrity check failed: payload length or SHA-256 checksum differs.",
+        "Độ dài dữ liệu hoặc mã SHA-256 không khớp.",
       );
   let lesson: unknown;
   try {
@@ -246,7 +219,7 @@ export async function inspectArchive(
   } catch {
     throw new WorkspaceError(
       "archive",
-      "The lesson payload is not valid UTF-8 JSON.",
+      "Dữ liệu bài giảng phải là JSON mã hóa UTF-8.",
     );
   }
   const sourceBytes = Object.fromEntries(
@@ -306,7 +279,7 @@ export async function inspectArchive(
   )
     throw new WorkspaceError(
       "integrity",
-      "Archive compatibility metadata differs from its lesson.",
+      "Thông tin tương thích không khớp với bài giảng.",
     );
   verifyMathFigures(
     [validated.document, validated.scratchpad.document].flatMap((document) =>
@@ -320,14 +293,14 @@ export async function inspectArchive(
   if (
     Object.keys(validated.pdfSources).length !== Object.keys(sourceBytes).length
   )
-    throw new WorkspaceError("integrity", "Unexpected PDF source in archive.");
+    throw new WorkspaceError("integrity", "Nguồn PDF không khớp.");
   await verifySources(validated.pdfSources);
   if (
     Object.keys(validated.wordSources).length !==
       Object.keys(wordBytes).length ||
     (Number(manifest.version) < 3 && Object.keys(wordBytes).length)
   )
-    throw new WorkspaceError("integrity", "Unexpected Word source in archive.");
+    throw new WorkspaceError("integrity", "Nguồn Word không khớp.");
   await verifyDocumentSources(validated.wordSources);
   if (
     Number(manifest.version) >= 4 !== (validated.version === 6) ||
@@ -335,7 +308,7 @@ export async function inspectArchive(
   )
     throw new WorkspaceError(
       "integrity",
-      "Unexpected PowerPoint sources or version in archive.",
+      "Nguồn hoặc phiên bản PowerPoint không khớp.",
     );
   await verifyPptxSources(validated.pptxSources);
   const interactiveSources = validated.interactiveSources ?? {};
@@ -353,7 +326,7 @@ export async function inspectArchive(
   )
     throw new WorkspaceError(
       "integrity",
-      "Unexpected interactive sources or version in archive.",
+      "Nguồn hoặc phiên bản mô phỏng không khớp.",
     );
   await verifyInteractiveSources(interactiveSources);
   verifyInteractiveMaterials(
@@ -374,7 +347,7 @@ export async function inspectArchive(
       if (browserRealm())
         throw new WorkspaceError(
           "unsupported",
-          "Document image decoding is unavailable. Keep the original lesson.",
+          "Không giải mã được ảnh. Hãy giữ bản gốc.",
         );
       continue;
     }
@@ -393,14 +366,14 @@ export async function inspectArchive(
           (bitmap.width !== header.width || bitmap.height !== header.height) &&
           !rotatedPowerPointJpeg
         )
-          throw new Error("Document image dimensions differ.");
+          throw new Error("Kích thước ảnh không khớp.");
       } finally {
         bitmap.close();
       }
     } catch {
       throw new WorkspaceError(
         "image",
-        "A document image cannot be decoded. The current lesson was kept; retain the original document.",
+        "Không giải mã được ảnh. Bài vẫn giữ nguyên.",
       );
     }
   }
@@ -412,7 +385,7 @@ export async function inspectArchive(
       if (browserRealm())
         throw new WorkspaceError(
           "unsupported",
-          "Image decoding is unavailable in this browser. Keep the original lesson.",
+          "Trình duyệt không giải mã được ảnh. Hãy giữ bản gốc.",
         );
       continue;
     }
@@ -423,14 +396,14 @@ export async function inspectArchive(
       );
       try {
         if (bitmap.width * bitmap.height !== image.width * image.height)
-          throw new Error("Image dimensions differ.");
+          throw new Error("Kích thước ảnh không khớp.");
       } finally {
         bitmap.close();
       }
     } catch {
       throw new WorkspaceError(
         "image",
-        "An image cannot be decoded. The current lesson was kept; use a complete PNG or JPEG source.",
+        "Không đọc được ảnh. Hãy dùng ảnh PNG hoặc JPEG đầy đủ. Bài vẫn giữ nguyên.",
       );
     }
   }

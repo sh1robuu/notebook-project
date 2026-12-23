@@ -41,7 +41,7 @@ export default function MathPanel({
   let panel: ReactNode;
   const original = request.shape?.props.figure;
   if (request.kind === "graph") {
-    title = request.shape ? "Edit function graph" : "Function graph";
+    title = request.shape ? "Sửa đồ thị hàm số" : "Đồ thị hàm số";
     panel = (
       <GraphDialog
         worker={worker}
@@ -55,7 +55,7 @@ export default function MathPanel({
       />
     );
   } else if (request.kind === "variation") {
-    title = request.shape ? "Edit variation table" : "Variation table";
+    title = request.shape ? "Sửa bảng biến thiên" : "Bảng biến thiên";
     panel = (
       <VariationDialog
         worker={worker}
@@ -69,7 +69,7 @@ export default function MathPanel({
       />
     );
   } else {
-    title = "Scientific calculator";
+    title = "Máy tính khoa học";
     panel = (
       <Calculator
         worker={worker}
@@ -97,8 +97,8 @@ export default function MathPanel({
         <button
           type="button"
           className="context-panel-close"
-          aria-label="Close"
-          title="Close (Esc)"
+          aria-label="Đóng"
+          title="Đóng (Esc)"
           onClick={close}
         >
           <Icon name="close" />

@@ -18,33 +18,33 @@ export function storageError(error: unknown): WorkspaceError {
   if (name === "QuotaExceededError")
     return new WorkspaceError(
       "quota",
-      "Browser storage is full. Keep this tab open and download your work before freeing space.",
+      "Trình duyệt đã hết chỗ lưu. Giữ thẻ này mở và tải bài xuống trước khi dọn dung lượng.",
     );
   if (name === "SecurityError" || name === "InvalidStateError")
     return new WorkspaceError(
       "denied",
-      "Browser storage is unavailable. Check site storage permissions and keep a lesson backup.",
+      "Không truy cập được bộ nhớ trình duyệt. Kiểm tra quyền lưu và sao lưu bài giảng.",
     );
   if (name === "VersionError")
     return new WorkspaceError(
       "version",
-      "This workspace was opened by a newer app version. Update the app to reopen it. Existing data has been kept.",
+      "Cần cập nhật ứng dụng để mở lại bài. Dữ liệu vẫn còn.",
     );
   if (name === "DatabaseClosedError")
     return new WorkspaceError(
       "closed",
-      "The workspace connection closed for an app update. Download visible work before reopening.",
+      "Ứng dụng đã ngắt kết nối để cập nhật. Hãy tải bài xuống trước khi mở lại.",
     );
   if (name === "AbortError")
     return new WorkspaceError(
       "aborted",
-      "The storage transaction was interrupted. The previous saved copy has been kept.",
+      "Quá trình lưu bị gián đoạn. Bản lưu trước vẫn còn.",
     );
   return new WorkspaceError(
     "storage",
     error instanceof Error
       ? error.message
-      : "Browser storage could not finish. Keep visible work and download a backup.",
+      : "Trình duyệt không lưu được. Hãy giữ thẻ này mở và tải bản sao xuống.",
   );
 }
 export function object(value: unknown): value is Record<string, unknown> {

@@ -3,7 +3,7 @@
   gap: 12px;
   min-width: 0;
   overflow-wrap: anywhere;
-  color: var(--ink, #182127);
+  color: var(--ink, var(--nb-ink));
 }
 
 .prediction-panel :is(h2, h3, h4, p, ol, ul) {
@@ -17,14 +17,14 @@
   gap: 4px;
 }
 .prediction-context {
-  color: var(--muted, #53616b);
+  color: var(--muted, var(--nb-muted));
 }
 .prediction-panel button {
   min-height: 44px;
   justify-self: start;
 }
 .prediction-panel :is(button, input, textarea):focus-visible {
-  outline: 2px solid #0f766e;
+  outline: 2px solid var(--nb-brand);
   outline-offset: 2px;
 }
 
@@ -33,13 +33,13 @@
   flex-wrap: wrap;
   gap: 8px 18px;
   padding: 8px 0;
-  border-block: 1px solid var(--edge, #e2e7e8);
+  border-block: 1px solid var(--edge, var(--nb-line));
   list-style: none;
-  color: var(--muted, #53616b);
+  color: var(--muted, var(--nb-muted));
 }
 .prediction-steps [aria-current] {
   font-weight: 700;
-  color: #075e57;
+  color: var(--nb-brand-hover);
 }
 .prediction-status,
 .prediction-total {
@@ -58,7 +58,7 @@
   margin: 0;
   min-width: 0;
   padding: 10px 12px;
-  border: 1px solid var(--edge, #e2e7e8);
+  border: 1px solid var(--edge, var(--nb-line));
   border-radius: 8px;
 }
 .prediction-panel legend,
@@ -73,8 +73,8 @@
   padding: 8px;
   border: 1px solid var(--control, #7d8a90);
   border-radius: 6px;
-  background: white;
-  color: var(--ink, #182127);
+  background-color: var(--nb-paper);
+  color: var(--ink, var(--nb-ink));
   font: inherit;
   font-weight: 400;
 }
@@ -109,7 +109,7 @@
   display: grid;
   gap: 6px;
   padding: 8px;
-  border: 1px solid var(--edge, #e2e7e8);
+  border: 1px solid var(--edge, var(--nb-line));
   border-radius: 6px;
 }
 .prediction-result-line {
@@ -138,12 +138,12 @@
   height: 5px;
   border-radius: 9px;
   overflow: hidden;
-  background: #e2e7e8;
+  background: var(--nb-line);
 }
 .prediction-meter > span {
   display: block;
   height: 100%;
-  background: #0f766e;
+  background: var(--nb-brand);
 }
 .prediction-note {
   display: grid;

@@ -8,40 +8,40 @@ const views = [
     label: "Viết tay",
     image: "geometry",
     title: "Viết và vẽ ngay trên bảng",
-    text: "Đổi màu, độ dày của bút và viết tay trên trang vở. Thêm hình vẽ, văn bản rồi chuyển trang bằng hình thu nhỏ khi trình chiếu.",
+    text: "Chọn màu và độ dày nét bút. Vẽ hình, thêm công thức rồi viết lời giải ngay bên cạnh.",
     alt: "Tam giác có chú thích và công thức tính diện tích.",
   },
   {
     id: "nhap",
-    label: "Nháp độc lập",
+    label: "Bảng nháp",
     image: "scratchpad",
     title: "Thử một hướng giải khác",
-    text: "Mở nháp cạnh bảng chính để tính toán hoặc giải thích thêm. Đổi trang bài giảng vẫn giữ nguyên phần nháp.",
+    text: "Mở bảng nháp cạnh bảng chính để tính toán hoặc giải thích thêm. Đổi trang bài giảng vẫn giữ nguyên phần nháp.",
     alt: "Bảng chính và khung nháp độc lập mở cạnh nhau trong ứng dụng.",
   },
   {
     id: "pdf",
-    label: "Dạy với PDF",
+    label: "PDF",
     image: "pdf",
     title: "Ghi chú ngay trên tài liệu",
-    text: "Nhập PDF làm nền, viết và đánh dấu bằng các công cụ quen thuộc. Nội dung gốc được giữ trong tệp bài giảng.",
+    text: "Dùng trang PDF làm nền để khoanh ý chính, gạch chân dữ kiện hoặc viết lời giải bên cạnh đề bài.",
     alt: "PDF được nhập vào ứng dụng với nét đánh dấu màu đỏ trên trang.",
   },
   {
     id: "word",
-    label: "Word và công thức",
+    label: "Word",
     image: "word",
     title: "Soạn trước, giảng từng phần",
-    text: "Mở tài liệu Word, sửa văn bản và công thức, rồi chia nội dung thành từng phần để trình bày khi giảng.",
+    text: "Chỉnh văn bản và công thức trong tài liệu Word, rồi chia bài thành từng phần để giảng.",
     alt: "Bài Word đã biên soạn trên bảng với phân số, căn thức và công thức có thể chỉnh nguồn.",
   },
   {
     id: "slides",
     label: "PowerPoint",
     image: "pptx",
-    title: "Trình chiếu và viết trên slide",
-    text: "Mở tệp PPTX, chuyển slide và hiện nội dung từng bước. Viết lời giải hoặc đánh dấu trực tiếp trên slide.",
-    alt: "Slide PowerPoint trong Noteboard với nút chuyển nội dung và phần chú thích.",
+    title: "Viết lên trang chiếu",
+    text: "Mở tệp PPTX, chuyển trang và hiện nội dung từng bước. Viết lời giải hoặc đánh dấu trực tiếp trên trang chiếu.",
+    alt: "Trang chiếu PowerPoint trong Noteboard với nút chuyển nội dung và phần chú thích.",
   },
   {
     id: "toan",
@@ -121,19 +121,22 @@ export function Showcase() {
         tabIndex={0}
         className="showcase-panel"
       >
-        <figure data-ui data-image={view.image}>
-          <ProductImage key={view.image} name={view.image} alt={view.alt} />
+        <figure key={view.id} data-ui data-image={view.image}>
+          <ProductImage name={view.image} alt={view.alt} />
         </figure>
         <div className="showcase-caption" aria-live="polite">
           <h3>{view.title}</h3>
           <p>{view.text}</p>
           <p className="compatibility">
             {view.id === "toan"
-              ? "Chỉ một số học liệu tương tác được hỗ trợ. Hãy kiểm tra bản xem trước GeoGebra và HTML trước khi dạy."
-              : ["word", "pptx", "pdf"].includes(view.id)
-                ? "Hãy kiểm tra bản xem trước DOCX và PPTX. Bố cục, công thức và hiệu ứng có thể khác bản gốc."
+              ? "Bạn cũng có thể thử các thí nghiệm vật lý trong Phòng khoa học."
+              : ["word", "slides"].includes(view.id)
+                ? "Hãy xem trước khi dạy. Bố cục, công thức và hiệu ứng có thể khác bản gốc."
                 : null}
           </p>
+          <a href="/app" className="text-link">
+            Mở bảng để thử <span aria-hidden="true">→</span>
+          </a>
         </div>
       </div>
     </div>

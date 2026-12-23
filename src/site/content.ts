@@ -41,14 +41,14 @@ export const updates: readonly ProductUpdate[] = [
     date: "2026-11-08",
     dateLabel: "8 tháng 11, 2026",
     title: "Thêm PowerPoint vào bài giảng",
-    summary: "Nhập PPTX cục bộ, giữ bản gốc và ghi chú trên từng slide.",
+    summary: "Nhập PPTX cục bộ, giữ bản gốc và ghi chú trên từng trang chiếu.",
     changes: [
       "Xem trước nội dung được hỗ trợ và các cảnh báo trước khi nhập.",
-      "Hiện nội dung từng bước theo thứ tự được hỗ trợ trong slide.",
+      "Hiện nội dung từng bước theo thứ tự được hỗ trợ trong trang chiếu.",
       "Giữ nét viết chỉnh sửa được khi lưu bài và xuất PNG/PDF.",
     ],
     limitation:
-      "Biểu đồ, SmartArt, âm thanh, video và một số phông chữ hoặc hiệu ứng chưa được hỗ trợ đầy đủ. Kiểm tra bản xem trước trước khi đưa vào bài giảng.",
+      "Biểu đồ, SmartArt, âm thanh, video và một số phông chữ hoặc hiệu ứng chưa được hỗ trợ đầy đủ. Hãy xem trước khi dạy.",
   },
   {
     date: "2026-11-05",
@@ -61,6 +61,6 @@ export const updates: readonly ProductUpdate[] = [
       "Xuất PNG hoặc PDF để chia sẻ bài giảng.",
     ],
     limitation:
-      "Dữ liệu trình duyệt gắn với từng địa chỉ website. Cần sao lưu khi chuyển sang tên miền khác.",
+      "Dữ liệu trình duyệt gắn với từng địa chỉ trang web. Cần sao lưu khi chuyển sang tên miền khác.",
   },
 ] as const;

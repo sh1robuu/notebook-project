@@ -60,11 +60,11 @@ export class ClipboardController {
     if (!content?.shapes.length) return null;
     if (content.shapes.some((shape) => shape.type === "interactive"))
       throw new Error(
-        "Use Duplicate or a lesson archive to keep interactive source files with their objects.",
+        "Chọn Nhân bản hoặc dùng bản sao bài giảng để giữ tệp nguồn cùng đối tượng tương tác.",
       );
     if (content.shapes.some((shape) => shape.type === "word-block"))
       throw new Error(
-        "Use Word Terminal to copy or edit structured teaching content. Original documents are not put on the object clipboard.",
+        "Dùng công cụ Word để sao chép hoặc chỉnh sửa nội dung có cấu trúc. Tài liệu gốc không được sao chép cùng đối tượng.",
       );
     const original = this.#lesson(),
       ids = new Set(content.shapes.map((s) => s.id)),
@@ -113,9 +113,9 @@ export class ClipboardController {
       });
       if (json.length > MAX_CLIPBOARD_CHARS / 1.4)
         throw new Error(
-          "Selection is too large for the system clipboard. Download a lesson instead.",
+          "Vùng chọn quá lớn để sao chép. Hãy tải bài giảng về máy.",
         );
-      const html = `<div ${appAttribute}="${base64(json)}">${product.name} objects</div>`;
+      const html = `<div ${appAttribute}="${base64(json)}">Đối tượng ${product.name}</div>`;
       const text = Object.values(lesson.document.store)
         .filter((r) => r.typeName === "shape")
         .map((r) =>
@@ -123,7 +123,7 @@ export class ClipboardController {
             ? plaintext(r.props.richText)
             : r.typeName === "shape" && r.type === "equation"
               ? r.props.source
-              : `[${product.name} object]`,
+              : `[Đối tượng ${product.name}]`,
         )
         .join("\n");
       this.#fallback = html;
@@ -133,7 +133,7 @@ export class ClipboardController {
         (r) => [r.id, this.#editor.store.get(r.id)] as const,
       );
       if (!navigator.clipboard?.write || typeof ClipboardItem === "undefined")
-        throw new Error("System clipboard is unavailable.");
+        throw new Error("Không thể truy cập bộ nhớ tạm của hệ thống.");
       await previous;
       await navigator.clipboard.write([
         new ClipboardItem({
@@ -149,7 +149,7 @@ export class ClipboardController {
             ([id, before]) => this.#editor.store.get(id) !== before,
           )
         ) {
-          this.#editing.notify("Selected work changed. Cut was cancelled.");
+          this.#editing.notify("Đã hủy cắt vì vùng chọn đã thay đổi.");
           return;
         }
         if (
@@ -161,12 +161,12 @@ export class ClipboardController {
       }
       this.#editing.notify(
         cut
-          ? "Objects cut to the system clipboard."
-          : "Objects copied to the system clipboard.",
+          ? "Đã cắt đối tượng vào bộ nhớ tạm."
+          : "Đã sao chép đối tượng vào bộ nhớ tạm.",
       );
     } catch (error) {
       this.#editing.notify(
-        `${cut ? "Cut cancelled. " : ""}${error instanceof Error ? error.message : "Clipboard permission denied."} Original work is kept. ${this.#fallback ? "Paste within this tab remains available." : ""}`,
+        `${cut ? "Đã hủy cắt. " : ""}${error instanceof Error ? error.message : "Không có quyền truy cập bộ nhớ tạm."} Nội dung gốc vẫn được giữ lại. ${this.#fallback ? "Bạn vẫn có thể dán trong thẻ này." : ""}`,
       );
     } finally {
       finish();
@@ -178,7 +178,7 @@ export class ClipboardController {
     try {
       await this.#copying;
       if (!navigator.clipboard?.read)
-        throw new Error("Clipboard read is unavailable.");
+        throw new Error("Không đọc được bộ nhớ tạm.");
       const items = await navigator.clipboard.read();
       let html = "",
         rtf = "",
@@ -194,27 +194,29 @@ export class ClipboardController {
         for (const type of ["image/png", "image/jpeg"])
           if (item.types.includes(type))
             files.push(
-              new File([await item.getType(type)], "Clipboard image", { type }),
+              new File([await item.getType(type)], "Ảnh từ bộ nhớ tạm", {
+                type,
+              }),
             );
       }
       if (scope !== this.#scope()) {
-        this.#editing.notify("The active lesson changed. Paste was cancelled.");
+        this.#editing.notify("Đã hủy dán vì bài giảng đang mở đã thay đổi.");
         return;
       }
       await this.insert({ html, text, files, rtf });
     } catch {
       if (scope !== this.#scope()) {
-        this.#editing.notify("The active lesson changed. Paste was cancelled.");
+        this.#editing.notify("Đã hủy dán vì bài giảng đang mở đã thay đổi.");
         return;
       }
       if (this.#fallback) {
         if (await this.insert({ html: this.#fallback, text: "", files: [] }))
           this.#editing.notify(
-            "System clipboard read unavailable. Pasted the copy held in this tab.",
+            "Không đọc được bộ nhớ tạm. Đã dán bản sao trong thẻ này.",
           );
       } else
         this.#editing.notify(
-          "Clipboard permission denied or unavailable. Use browser Paste / Ctrl+V, or choose a local image.",
+          "Không thể truy cập bộ nhớ tạm. Hãy chọn Dán trong trình duyệt, nhấn Ctrl+V hoặc chọn ảnh trên thiết bị.",
         );
     } finally {
       finish();
@@ -319,11 +321,11 @@ export class ClipboardController {
         input.text.length > 100000 ||
         input.files.length > 12
       )
-        throw new Error("Clipboard content exceeds supported size limits.");
+        throw new Error("Nội dung đã sao chép vượt giới hạn kích thước.");
       if (
         input.files.reduce((sum, f) => sum + f.size, 0) > MAX_TOTAL_IMAGE_BYTES
       )
-        throw new Error("Clipboard image files exceed the 50 MB limit.");
+        throw new Error("Tổng dung lượng ảnh đã sao chép vượt 50 MB.");
       if (
         !input.html.includes(appAttribute) &&
         (input.rtf ||
@@ -331,7 +333,7 @@ export class ClipboardController {
       ) {
         if ((input.rtf?.length ?? 0) > MAX_CLIPBOARD_CHARS)
           throw new Error(
-            "Word clipboard source exceeds supported limits. Import the DOCX file instead.",
+            "Nội dung Word đã sao chép quá lớn. Hãy nhập tệp DOCX.",
           );
         window.dispatchEvent(
           new CustomEvent("lessonboard:word-terminal", {
@@ -346,7 +348,7 @@ export class ClipboardController {
           }),
         );
         this.#editing.notify(
-          "Word content opened in the source terminal for structured review. The board is unchanged.",
+          "Đã mở nội dung Word trong trình soạn thảo để kiểm tra cấu trúc. Bảng chưa thay đổi.",
         );
         return true;
       }
@@ -360,7 +362,7 @@ export class ClipboardController {
           ),
         );
         if (data.format !== "lessonboard.clipboard" || data.version !== 1)
-          throw new Error("Unsupported app clipboard version.");
+          throw new Error("Không hỗ trợ phiên bản dữ liệu đã sao chép này.");
         const lesson = validateLesson(data.lesson);
         const figures = Object.values(lesson.document.store).flatMap(
           (record) =>
@@ -387,7 +389,7 @@ export class ClipboardController {
           )
         )
           throw new Error(
-            "Structured Word content cannot be pasted as native objects. Use Word Terminal or open the complete lesson archive; the current board is unchanged.",
+            "Không thể dán nội dung Word có cấu trúc thành đối tượng trên bảng. Hãy dùng công cụ Word hoặc mở bản sao bài giảng đầy đủ. Bảng chưa thay đổi.",
           );
         const records = Object.values(lesson.document.store),
           assets = records.filter(
@@ -407,7 +409,7 @@ export class ClipboardController {
           );
         }
         if (scope !== this.#scope())
-          throw new Error("The active lesson changed. Paste was cancelled.");
+          throw new Error("Đã hủy dán vì bài giảng đang mở đã thay đổi.");
         const shapes = records
           .filter((r): r is TLShape => r.typeName === "shape")
           .map((s) =>
@@ -438,7 +440,7 @@ export class ClipboardController {
           )
         )
           throw new Error(
-            "Page capacity reached. Paste was cancelled without changing work.",
+            "Trang đã đủ số đối tượng. Đã hủy dán và giữ nguyên nội dung.",
           );
         return this.#editing.command("paste objects", () => {
           // These sources were decoded and validated above. Native content paste
@@ -464,7 +466,8 @@ export class ClipboardController {
           notice = parsed.notice;
         } catch (error) {
           if (!input.text) throw error;
-          notice = "Unsupported HTML rejected; plain text was preserved.";
+          notice =
+            "Đã bỏ qua mã HTML không được hỗ trợ và giữ lại văn bản thuần.";
         }
       }
       const assets: TLImageAsset[] = [];
@@ -489,7 +492,7 @@ export class ClipboardController {
             rte.state.selection.to !== caret!.to))
       )
         throw new Error(
-          "The active lesson or text edit changed. Paste was cancelled.",
+          "Đã hủy dán vì bài giảng hoặc văn bản đang sửa đã thay đổi.",
         );
       checkAssetBudget(this.#editor, assets);
       const text = plaintext(rich),
@@ -502,7 +505,7 @@ export class ClipboardController {
         )
       )
         throw new Error(
-          "Page capacity reached. Paste was cancelled without changing work.",
+          "Trang đã đủ số đối tượng. Đã hủy dán và giữ nguyên nội dung.",
         );
       const apply = () => {
         const selected: TLShapeId[] = [];
@@ -530,7 +533,7 @@ export class ClipboardController {
               props: { richText: rich, font: "sans", w: 360, autoSize: false },
             });
             if (!this.#editor.getShape(id))
-              throw new Error("Text insertion failed. Paste was cancelled.");
+              throw new Error("Đã hủy dán vì không thể chèn văn bản.");
             selected.push(id);
           }
         }
@@ -554,7 +557,7 @@ export class ClipboardController {
             },
           });
           if (!this.#editor.getShape(id))
-            throw new Error("Image insertion failed. Paste was cancelled.");
+            throw new Error("Đã hủy dán vì không thể chèn ảnh.");
           selected.push(id);
         });
         if (!rte && selected.length) {
@@ -572,15 +575,13 @@ export class ClipboardController {
           throw error;
         }
       } else if (!this.#editing.command("paste content", apply)) return false;
-      this.#editing.notify(
-        notice || "Supported clipboard content inserted locally.",
-      );
+      this.#editing.notify(notice || "Đã dán phần nội dung được hỗ trợ.");
       return true;
     } catch (error) {
       this.#editing.notify(
         error instanceof Error
           ? error.message
-          : "Paste failed. Original work was kept.",
+          : "Không thể dán. Nội dung gốc vẫn được giữ lại.",
       );
       return false;
     } finally {

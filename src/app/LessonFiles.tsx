@@ -50,7 +50,7 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
   useEffect(() => {
     return engine.commands.register(
       "download",
-      "Download lesson",
+      "Tải bài giảng",
       () => void download(),
       ["mod+s"],
       () => !busy,
@@ -61,7 +61,7 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
     fileOperation.current = true;
     setBusy(true);
     setError("");
-    setMessage("Preparing lesson file…");
+    setMessage("Đang chuẩn bị tệp bài giảng…");
     const job = new AbortController();
     backupJob.current = job;
     let finish = () => {};
@@ -99,7 +99,7 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
       const a = document.createElement("a");
       a.href = url;
       a.download =
-        (snapshot.title.trim() || "Untitled lesson")
+        (snapshot.title.trim() || "Bài giảng chưa đặt tên")
           .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_")
           .slice(0, 100) + ".teachboard";
       try {
@@ -128,9 +128,7 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
       if (job.signal.aborted) setMessage("Đã hủy chuẩn bị bản sao.");
       else {
         setError(
-          e instanceof Error
-            ? e.message
-            : "The lesson file could not be prepared.",
+          e instanceof Error ? e.message : "Không thể tạo tệp bài giảng.",
         );
         setMessage("");
       }
@@ -150,7 +148,7 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
     setBusy(true);
     setCandidate(null);
     setError("");
-    setMessage("Checking lesson file…");
+    setMessage("Đang kiểm tra tệp bài giảng…");
     let finish = () => {};
     try {
       finish = beginOperation("Kiểm tra bản sao bài giảng");
@@ -164,8 +162,8 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
             setPassword("");
             setPasswordQuestion(
               (wrong
-                ? "Incorrect password. Try again: "
-                : "Unlock original PDF: ") + name,
+                ? "Mật khẩu chưa đúng. Hãy thử lại với "
+                : "Nhập mật khẩu để mở PDF gốc của ") + name,
             );
             const cancelled = () => reject(abortError());
             passwordAnswer.current = (value) => {
@@ -185,7 +183,7 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
     } catch (e) {
       if (!job.signal.aborted)
         setError(
-          e instanceof Error ? e.message : "The lesson file could not be read.",
+          e instanceof Error ? e.message : "Không đọc được tệp bài giảng.",
         );
       setMessage("");
     } finally {
@@ -212,7 +210,7 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
       setCandidate({ kind: "previous", lesson, scope });
     } catch (e) {
       setError(
-        e instanceof Error ? e.message : "Previous lesson could not be read.",
+        e instanceof Error ? e.message : "Không đọc được bài giảng trước.",
       );
     } finally {
       finish();
@@ -248,12 +246,10 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
         await engine.restore(candidate.lesson, candidate.passwords);
       }
       cancel();
-      setMessage(
-        "Lesson opened. Use Previous lesson to return to the work you just left.",
-      );
+      setMessage("Đã mở bài giảng. Chọn Bài giảng trước để quay lại.");
     } catch (e) {
       setError(
-        `${e instanceof Error ? e.message : "The lesson could not be opened."} Your saved lessons have been kept.`,
+        `${e instanceof Error ? e.message : "Không mở được bài giảng."} Các bài giảng đã lưu vẫn được giữ lại.`,
       );
     } finally {
       finish();
@@ -266,7 +262,7 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
       <div className="file-actions">
         {busy && checking.current ? (
           <button onClick={() => checking.current?.abort()}>
-            Cancel checking lesson
+            Hủy kiểm tra bài giảng
           </button>
         ) : null}
         {busy && backupJob.current ? (
@@ -276,34 +272,34 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
         ) : null}
         {state.hasPrevious ? (
           <button
-            aria-label="Previous lesson"
-            title="Open the previous saved lesson"
+            aria-label="Bài giảng trước"
+            title="Mở lại bài giảng đã lưu trước đó"
             disabled={busy || state.readOnly}
             onClick={() => void previous()}
           >
             <Icon name="undo" />
-            <span>Previous lesson</span>
+            <span>Bài giảng trước</span>
           </button>
         ) : null}
         <button
           ref={openButton}
-          aria-label="Open lesson"
-          title="Open lesson"
+          aria-label="Mở bài giảng"
+          title="Mở bài giảng"
           disabled={busy || state.readOnly}
           onClick={() => input.current?.click()}
         >
           <Icon name="open" />
-          <span>Open lesson</span>
+          <span>Mở bài giảng</span>
         </button>
         <button
           className="primary"
-          aria-label="Download lesson"
-          title="Download lesson (Ctrl/Cmd+S)"
+          aria-label="Tải bài giảng"
+          title="Tải bài giảng (Ctrl/Cmd+S)"
           disabled={busy}
           onClick={() => void download()}
         >
           <Icon name="download" />
-          <span>Download lesson</span>
+          <span>Tải bài giảng</span>
         </button>
       </div>
       {createPortal(
@@ -313,9 +309,9 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
             aria-labelledby="archive-password-title"
             onCancel={() => checking.current?.abort()}
           >
-            <h2 id="archive-password-title">Unlock archived PDF</h2>
+            <h2 id="archive-password-title">Mở khóa PDF trong bản sao</h2>
             <p>{passwordQuestion}</p>
-            <p>Password stays in memory for this session.</p>
+            <p>Mật khẩu chỉ được giữ trong bộ nhớ trong phiên này.</p>
             <form
               onSubmit={(ev) => {
                 ev.preventDefault();
@@ -327,7 +323,7 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
               }}
             >
               <label>
-                Archived PDF password
+                Mật khẩu PDF trong bản sao
                 <input
                   type="password"
                   autoComplete="off"
@@ -337,9 +333,9 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
               </label>
               <div className="dialog-actions">
                 <button type="button" onClick={() => checking.current?.abort()}>
-                  Cancel archive check
+                  Hủy kiểm tra bản sao
                 </button>
-                <button type="submit">Continue archive check</button>
+                <button type="submit">Tiếp tục kiểm tra</button>
               </div>
             </form>
           </dialog>
@@ -347,7 +343,7 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
             ref={input}
             type="file"
             hidden
-            aria-label="Lesson file"
+            aria-label="Tệp bài giảng"
             accept=".teachboard,application/zip"
             onChange={(e) => {
               const file = e.target.files?.[0];
@@ -374,9 +370,9 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
                 if (!busy) cancel();
               }}
             >
-              <h2 id="open-title">Open this lesson?</h2>
+              <h2 id="open-title">Mở bài giảng này?</h2>
               <p className="dialog-title">
-                {candidate.lesson.title || "Untitled lesson"}
+                {candidate.lesson.title || "Bài giảng chưa đặt tên"}
               </p>
               <p>
                 {(
@@ -384,17 +380,17 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
                   Object.values(candidate.lesson.document.store).filter(
                     (r) => r.typeName === "shape",
                   ).length
-                ).toLocaleString()}{" "}
-                objects ·{" "}
+                ).toLocaleString("vi-VN")}{" "}
+                đối tượng ·{" "}
                 {candidate.info?.mainPages ??
                   Object.values(candidate.lesson.document.store).filter(
                     (r) => r.typeName === "page",
                   ).length}{" "}
-                main pages
+                trang trên bảng chính
               </p>
               <p>
-                Your current work will be saved first. Use Previous lesson to
-                return to it.
+                Bài hiện tại sẽ được lưu trước. Chọn Bài giảng trước để quay
+                lại.
               </p>
               {candidate.kind === "archive" ? (
                 <>
@@ -423,15 +419,18 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
                           </dd>
                         </>
                       ) : null}
-                      <dt>Nội dung khung nháp</dt>
+                      <dt>Nội dung bảng nháp</dt>
                       <dd>
-                        {candidate.info.scratchpadObjects.toLocaleString()} đối
-                        tượng
+                        {candidate.info.scratchpadObjects.toLocaleString(
+                          "vi-VN",
+                        )}{" "}
+                        đối tượng
                       </dd>
                       <dt>Tệp nguồn</dt>
                       <dd>
-                        {candidate.info.sourceCount.toLocaleString()} tệp ·{" "}
-                        {candidate.info.sourceBytes.toLocaleString()} byte
+                        {candidate.info.sourceCount.toLocaleString("vi-VN")} tệp
+                        · {candidate.info.sourceBytes.toLocaleString("vi-VN")}{" "}
+                        byte
                       </dd>
                     </dl>
                   ) : null}
@@ -455,14 +454,14 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
               ) : null}
               <div className="dialog-actions">
                 <button onClick={cancel} disabled={busy}>
-                  Cancel
+                  Hủy
                 </button>
                 <button
                   className="primary"
                   onClick={() => void restore()}
                   disabled={busy}
                 >
-                  {busy ? "Opening…" : "Open checked lesson"}
+                  {busy ? "Đang mở…" : "Mở bài giảng đã kiểm tra"}
                 </button>
               </div>
             </dialog>

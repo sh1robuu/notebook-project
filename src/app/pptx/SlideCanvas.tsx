@@ -66,7 +66,7 @@ export function SlidePaper({
       scale={Math.min(3, Math.max(0.5, Math.ceil(zoom * dpr * 2) / 2))}
     />
   ) : (
-    <span className="pdf-canvas-status">PowerPoint source unavailable</span>
+    <span className="pdf-canvas-status">Thiếu tệp PowerPoint gốc</span>
   );
 }
 
@@ -139,7 +139,7 @@ export function SlideCanvas({
       />
       {status === "error" ? (
         <span className="pdf-canvas-status" role="alert">
-          PowerPoint slide could not render.
+          Không hiển thị được trang chiếu PowerPoint.
         </span>
       ) : null}
     </div>

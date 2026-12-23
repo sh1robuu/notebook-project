@@ -42,7 +42,7 @@ export function Roster({ room, act, confirm, disabled }: RoomSectionProps) {
       </div>
       {participants.length === 0 ? (
         <p className="classroom-muted">
-          Học sinh sẽ xuất hiện khi vào phòng bằng mã mời.
+          Học sinh sẽ xuất hiện khi vào lớp bằng mã mời.
         </p>
       ) : (
         <ol className="classroom-roster-list" aria-label="Danh sách học sinh">
@@ -91,6 +91,7 @@ export function Roster({ room, act, confirm, disabled }: RoomSectionProps) {
                     ↓
                   </button>
                   <ClassroomDisclosure
+                    popover
                     label="Sửa"
                     accessibleName={"Sửa " + label}
                   >

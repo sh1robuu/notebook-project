@@ -23,7 +23,7 @@ export function CallerTools({ engine }: { engine: BoardEngine }) {
             <Suspense
               fallback={
                 <p role="status" className="file-message">
-                  Đang mở bộ gọi học sinh…
+                  Đang mở danh sách gọi học sinh…
                 </p>
               }
             >

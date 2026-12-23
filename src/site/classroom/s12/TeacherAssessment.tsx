@@ -27,7 +27,7 @@ export default function TeacherAssessment({ room, tasks, products, csrfToken, on
   const run = async (command: TeacherAssessmentCommand) => { await state.action.run(command); };
   const productName = (id: string) => products.find((item) => item.id === id)?.caption || "Bài làm";
   return <section className="study-panel" aria-label="Chấm và nhận xét">
-    <h3>Chấm &amp; nhận xét</h3>
+    <h3>Chấm và nhận xét</h3>
     <StudyNotice state={state} />
     {view && <>
       <nav className="study-flow" aria-label="Chấm và nhận xét">

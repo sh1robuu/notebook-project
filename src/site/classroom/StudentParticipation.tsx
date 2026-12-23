@@ -369,7 +369,7 @@ export default function StudentParticipation({
                     accept="image/jpeg,image/png,image/webp"
                     capture="environment"
                     hidden
-                    aria-label="Camera bài làm"
+                    aria-label="Chụp ảnh bài làm"
                     onChange={(event) => addImages(event.currentTarget)}
                   />
                   <button

@@ -6,7 +6,7 @@ import { sendParticipationCommand } from "../../modules/classroom/participation-
 export function activityError(error: unknown): string {
   if (error instanceof ClassroomError) {
     if (error.status === 409)
-      return "Hoạt động đã thay đổi hoặc đã khóa. Bản nhập vẫn còn; tải trạng thái mới trước khi gửi lại.";
+      return "Hoạt động đã thay đổi hoặc đã khóa. Nội dung bạn nhập vẫn được giữ lại. Hãy tải lại hoạt động trước khi gửi lại.";
     if (error.status === 400)
       return "Nội dung chưa hợp lệ. Kiểm tra câu hỏi, đáp án và trạng thái duyệt.";
     if (error.status === 404)
@@ -48,7 +48,7 @@ export function useActivityAction<C extends object, R>(
       if (!controller.signal.aborted) {
         apply(result);
         pending.current = null;
-        setNotice("Đã nhận xác nhận từ máy chủ.");
+        setNotice("Máy chủ đã xác nhận.");
       }
     } catch (failure) {
       if (!controller.signal.aborted) {

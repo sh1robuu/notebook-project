@@ -142,7 +142,7 @@
   padding: 10px;
   border: 1px solid var(--classroom-edge);
   border-radius: var(--classroom-radius);
-  background: var(--classroom-paper);
+  background-color: var(--classroom-paper);
 }
 
 .participation-products {
@@ -166,7 +166,7 @@
   width: 62px;
   height: 62px;
   object-fit: cover;
-  border-radius: 4px;
+  border-radius: var(--nb-radius);
 }
 
 .participation-card-open > span,
@@ -308,7 +308,7 @@
   max-height: calc(100dvh - 24px);
   padding: 16px;
   border: 1px solid var(--classroom-edge);
-  border-radius: 10px;
+  border-radius: var(--nb-radius);
   overflow: auto;
   overscroll-behavior: contain;
 }

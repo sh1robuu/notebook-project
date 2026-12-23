@@ -79,7 +79,7 @@ export function verifyMathFigures(figures: MathFigure[]) {
     if (verified.has(fingerprint)) continue;
     if (verified.size >= 512 || performance.now() > deadline)
       throw new Error(
-        "Math import exceeded its verification limit. Split the lesson into smaller files.",
+        "Đã vượt giới hạn kiểm tra. Hãy chia bài thành nhiều tệp.",
       );
     const expression = parseExpression(figure.expression.source, {
       angleMode: figure.expression.angleMode,
@@ -89,7 +89,7 @@ export function verifyMathFigures(figures: MathFigure[]) {
       !identical(expression.value, figure.expression)
     )
       throw new Error(
-        "Math source differs from its retained expression. Recreate this figure from its source.",
+        "Biểu thức không khớp bản lưu. Hãy tạo lại hình từ nguồn.",
       );
     if (figure.kind === "variation") {
       const analysis = analyzeVariation(figure.expression.source);
@@ -98,7 +98,7 @@ export function verifyMathFigures(figures: MathFigure[]) {
         !identical(analysis.value, figure.data, roundoff)
       )
         throw new Error(
-          "Math analysis differs from its retained v1 proof. Recreate this table from its source.",
+          "Kết quả không khớp bản lưu. Hãy lập lại bảng từ nguồn.",
         );
     } else {
       const plot = samplePlot(
@@ -107,9 +107,7 @@ export function verifyMathFigures(figures: MathFigure[]) {
         figure.sampleSize,
       );
       if (plot.status !== "supported" || !samePlot(plot.value, figure))
-        throw new Error(
-          "Math plot differs from its retained v1 samples. Recreate this graph from its source.",
-        );
+        throw new Error("Đồ thị không khớp bản lưu. Hãy vẽ lại từ nguồn.");
     }
     verified.add(fingerprint);
   }

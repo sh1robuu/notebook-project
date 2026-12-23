@@ -29,12 +29,12 @@ export function EquationDialog({ engine }: { engine: BoardEngine }) {
       }}
     >
       <header className="context-panel-heading">
-        <h2 id={id + "-title"}>Editable equation</h2>
+        <h2 id={id + "-title"}>Công thức toán học</h2>
       </header>
-      <label htmlFor={id + "-source"}>LaTeX source</label>
+      <label htmlFor={id + "-source"}>Mã LaTeX</label>
       <textarea
         id={id + "-source"}
-        aria-label="LaTeX source"
+        aria-label="Mã LaTeX"
         value={source}
         onChange={(e) => setSource(e.target.value)}
         maxLength={4000}
@@ -43,14 +43,14 @@ export function EquationDialog({ engine }: { engine: BoardEngine }) {
         autoFocus
       />
       <p>
-        Source stays editable. Unsupported LaTeX is kept with a visible
-        rendering error. Local KaTeX supports its documented subset.
+        Bạn có thể sửa mã sau khi lưu. Nếu KaTeX không hỗ trợ một lệnh, bảng sẽ
+        giữ lại mã và báo lỗi hiển thị.
       </p>
       {state.message ? <p role="status">{state.message}</p> : null}
       <div className="dialog-actions">
-        <button onClick={() => c.closeEquation()}>Cancel</button>
+        <button onClick={() => c.closeEquation()}>Hủy</button>
         <button className="primary" onClick={() => c.saveEquation(source)}>
-          Save equation
+          Lưu công thức
         </button>
       </div>
     </dialog>

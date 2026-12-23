@@ -5,9 +5,9 @@ import type { MathPanelRequest } from "../../modules/board/editing.ts";
 import { Icon } from "../Icon.tsx";
 const MathPanel = lazy(() => import("./MathPanel.tsx"));
 const tools = [
-  ["graph", "Function graph"],
-  ["variation", "Variation table"],
-  ["calculator", "Scientific calculator"],
+  ["graph", "Đồ thị hàm số"],
+  ["variation", "Bảng biến thiên"],
+  ["calculator", "Máy tính khoa học"],
 ] as const;
 
 export function MathTools({
@@ -29,11 +29,11 @@ export function MathTools({
           className="chrome-control"
           ref={summary}
           role="button"
-          aria-label="Math tools"
-          title="Math tools"
+          aria-label="Công cụ toán"
+          title="Công cụ toán"
         >
           <Icon name="graph" />
-          <span>Math tools</span>
+          <span>Công cụ toán</span>
         </summary>
         <div className="math-tool-list">
           {tools.map(([kind, label]) => (
@@ -54,7 +54,7 @@ export function MathTools({
       </details>
       {request
         ? createPortal(
-            <Suspense fallback={<p role="status">Opening math tools…</p>}>
+            <Suspense fallback={<p role="status">Đang mở công cụ toán…</p>}>
               <MathPanel
                 key={
                   request.scope +

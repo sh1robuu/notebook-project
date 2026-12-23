@@ -218,7 +218,7 @@ export default function Caller({
 
   async function hosted(action: (signal: AbortSignal) => Promise<void>) {
     if (!navigator.onLine)
-      throw new Error("Cần có mạng để lấy danh sách GroupHub.");
+      throw new Error("Cần có mạng để lấy danh sách lớp.");
     hostedRequest.current?.abort();
     const controller = new AbortController();
     hostedRequest.current = controller;
@@ -271,8 +271,8 @@ export default function Caller({
           ref={closeButton}
           type="button"
           className="context-panel-close"
-          title="Đóng bộ gọi"
-          aria-label="Đóng bộ gọi"
+          title="Đóng cửa sổ gọi học sinh"
+          aria-label="Đóng cửa sổ gọi học sinh"
           onClick={close}
           disabled={busy}
         >
@@ -516,7 +516,7 @@ export default function Caller({
 
       {classroomEnabled ? (
         <details className="caller-details">
-          <summary>Lấy danh sách từ GroupHub</summary>
+          <summary>Lấy danh sách từ Phòng học</summary>
           <p className="caller-note">
             Tải bản sao về thiết bị để tiếp tục gọi khi mất mạng.
           </p>

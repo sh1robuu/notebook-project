@@ -73,7 +73,9 @@ function EquationContent({ shape }: { shape: EquationShape }) {
       .catch(() => {
         if (live && ref.current) {
           ref.current.textContent = shape.props.source;
-          setError("Equation renderer could not load. Source is kept.");
+          setError(
+            "Không tải được công cụ hiển thị công thức. Mã vẫn được giữ lại.",
+          );
         }
       })
       .finally(() => {
@@ -106,11 +108,11 @@ function EquationContent({ shape }: { shape: EquationShape }) {
         <div
           ref={ref}
           role="group"
-          aria-label={`Equation: ${shape.props.source}`}
+          aria-label={`Công thức ${shape.props.source}`}
         />
         {error ? (
           <span data-testid="equation-error" className="equation-error">
-            Source kept · edit equation to correct it
+            Đã giữ mã. Hãy mở công thức để sửa lỗi.
           </span>
         ) : null}
       </div>

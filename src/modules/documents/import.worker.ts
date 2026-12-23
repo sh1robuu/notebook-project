@@ -16,7 +16,7 @@ scope.onmessage = async (
       message:
         error instanceof Error
           ? error.message
-          : "DOCX import failed. Existing work is unchanged.",
+          : "Không nhập được DOCX. Bài vẫn giữ nguyên.",
     });
   }
 };

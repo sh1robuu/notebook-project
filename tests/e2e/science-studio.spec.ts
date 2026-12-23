@@ -5,7 +5,7 @@ const b = (p: Page, name: string) =>
   p.getByRole("button", { name, exact: true });
 async function enter(p: Page) {
   if (!(await b(p, "Phòng khoa học").isVisible()))
-    await b(p, "Ink and teaching tools").click();
+    await b(p, "Bút và công cụ giảng dạy").click();
   await b(p, "Phòng khoa học").click();
   await expect(p.locator(".science-room")).toBeVisible();
 }
@@ -39,19 +39,19 @@ test("catalog, playback, projection, data and archive", async ({ page: p }) => {
   );
   await p.reload();
   await saved(p);
-  await b(p, "Select").click();
+  await b(p, "Chọn").click();
   const box = (await p.getByTestId("board").boundingBox())!;
   await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await b(p, "Sửa thí nghiệm").click();
   await b(p, "Tiến 0,1 giây").click();
   await b(p, "Cập nhật hình").click();
   await saved(p);
-  await p.getByLabel("Lesson file").setInputFiles({
+  await p.getByLabel("Tệp bài giảng").setInputFiles({
     name: "studio.teachboard",
     mimeType: "application/zip",
     buffer: Buffer.from(data),
   });
-  await b(p, "Open checked lesson").click();
+  await b(p, "Mở bài giảng đã kiểm tra").click();
   await saved(p);
 });
 
@@ -91,8 +91,8 @@ test("circuit checkpoint, undo redo and independent flat copy", async ({
   await p.locator("[data-tool=circuit]").click();
   await b(p, "Chèn vào trang").click();
   await expect(p.locator(".science-room")).toBeHidden();
-  await b(p, "Undo").click();
-  await b(p, "Redo").click();
+  await b(p, "Hoàn tác").click();
+  await b(p, "Làm lại").click();
   await saved(p);
   const box = (await p.getByTestId("board").boundingBox())!;
   await p.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2);
@@ -119,7 +119,7 @@ test("teacher annotates a paused checkpoint and exports a PDF", async ({
   await angle.fill("35");
   await b(p, "Chèn vào trang").click();
   await expect(p.locator(".science-room")).toBeHidden();
-  await b(p, "Pen").click();
+  await b(p, "Bút viết").click();
   const box = (await p.getByTestId("board").boundingBox())!;
   const x = box.x + box.width / 2,
     y = box.y + box.height / 2;
@@ -135,14 +135,14 @@ test("teacher annotates a paused checkpoint and exports a PDF", async ({
       (s) => s.typeName === "shape" && s.type === "draw",
     ),
   ).toBeTruthy();
-  await b(p, "Documents").click();
+  await b(p, "Tài liệu").click();
   await p
     .getByRole("button", { name: /^(Export|Xuất)/ })
     .first()
     .click();
-  await p.getByLabel("Export format", { exact: true }).selectOption("pdf");
+  await p.getByLabel("Định dạng xuất", { exact: true }).selectOption("pdf");
   const ev = p.waitForEvent("download");
-  await b(p, "Prepare export").click();
+  await b(p, "Chuẩn bị xuất").click();
   const d = await ev;
   await d.saveAs("tmp/s14/annotation.pdf");
   expect(await d.failure()).toBeNull();

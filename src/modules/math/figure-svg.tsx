@@ -1,3 +1,4 @@
+import { mathText } from "./mathText.ts";
 import { useId } from "react";
 import { defaultFigureStyle } from "./descriptor.ts";
 import type {
@@ -324,20 +325,20 @@ function label(value: MathValue | undefined) {
 
 function analysisText(data: VariationAnalysis) {
   return (
-    `Domain ${data.domain}. First derivative ${data.derivative}. ` +
+    `Tập xác định ${data.domain}. Đạo hàm bậc nhất ${mathText(data.derivative)}. ` +
     data.intervals
       .map(
         (part) =>
-          `${part.trend} from ${label(part.left)} to ${label(part.right)}.`,
+          `${{ increasing: "Đồng biến", decreasing: "Nghịch biến", constant: "Không đổi" }[part.trend]} từ ${label(part.left)} đến ${label(part.right)}.`,
       )
       .join(" ") +
     " " +
     data.points
       .map(
         (point) =>
-          `At x = ${label(point.x)}: ${point.kind}${point.extremum === "none" ? "" : `, local ${point.extremum}`}` +
-          `${point.value ? `, f(x) = ${label(point.value)}` : ""}${point.leftLimit ? `, left limit ${label(point.leftLimit)}` : ""}` +
-          `${point.rightLimit ? `, right limit ${label(point.rightLimit)}` : ""}.`,
+          `Tại x = ${label(point.x)}: ${{ stationary: "điểm dừng", excluded: "ngoài tập xác định", endpoint: "điểm biên", nondifferentiable: "điểm không khả vi" }[point.kind]}${point.extremum === "none" ? "" : `, cực ${point.extremum === "maximum" ? "đại" : "tiểu"}`}` +
+          `${point.value ? `, f(x) = ${label(point.value)}` : ""}${point.leftLimit ? `, giới hạn trái ${label(point.leftLimit)}` : ""}` +
+          `${point.rightLimit ? `, giới hạn phải ${label(point.rightLimit)}` : ""}.`,
       )
       .join(" ")
   );
@@ -584,7 +585,7 @@ export function FigureSvg({
   const description =
     figure.kind === "variation"
       ? analysisText(figure.data)
-      : `Graph window x ${figure.viewport.xMin} to ${figure.viewport.xMax}, y ${figure.viewport.yMin} to ${figure.viewport.yMax}. ${figure.data.segments.length} visible segments.`;
+      : `Phạm vi đồ thị x ${figure.viewport.xMin} đến ${figure.viewport.xMax}, y ${figure.viewport.yMin} đến ${figure.viewport.yMax}. ${figure.data.segments.length} đoạn nhìn thấy.`;
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -592,7 +593,7 @@ export function FigureSvg({
       height={height}
       viewBox={`0 0 ${width} ${height}`}
       role="img"
-      aria-label={`${figure.kind === "graph" ? "Function graph" : "Variation table"}: ${source}`}
+      aria-label={`${figure.kind === "graph" ? "Đồ thị hàm số" : "Bảng biến thiên"}: ${source}`}
       data-math-figure={figure.kind}
       fontFamily="Arial, sans-serif"
     >
@@ -636,7 +637,7 @@ export async function mathFigurePng({
     pixelHeight > 4096 ||
     pixelWidth * pixelHeight > 16_000_000
   )
-    throw new Error("Choose a smaller image or export scale.");
+    throw new Error("Chọn ảnh nhỏ hơn hoặc giảm tỷ lệ xuất.");
   signal?.throwIfAborted();
   const { renderToStaticMarkup } = await import("react-dom/server");
   const value = background
@@ -657,16 +658,14 @@ export async function mathFigurePng({
     canvas.width = pixelWidth;
     canvas.height = pixelHeight;
     const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("The browser could not create the export image.");
+    if (!ctx) throw new Error("Trình duyệt không tạo được ảnh.");
     ctx.drawImage(image, 0, 0, pixelWidth, pixelHeight);
     const blob = await new Promise<Blob>((resolve, reject) =>
       canvas.toBlob(
         (value) =>
           value
             ? resolve(value)
-            : reject(
-                new Error("The browser could not encode the export image."),
-              ),
+            : reject(new Error("Trình duyệt không mã hóa được ảnh.")),
         "image/png",
       ),
     );

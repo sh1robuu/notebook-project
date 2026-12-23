@@ -25,8 +25,8 @@ export function ScratchpadControls({
     return (
       <button
         type="button"
-        aria-label={layout.open ? "Close scratchpad" : "Open scratchpad"}
-        title={layout.open ? "Close scratchpad" : "Open scratchpad"}
+        aria-label={layout.open ? "Đóng bảng nháp" : "Mở bảng nháp"}
+        title={layout.open ? "Đóng bảng nháp" : "Mở bảng nháp"}
         aria-pressed={layout.open}
         onClick={() => {
           if (layout.open) {
@@ -42,19 +42,19 @@ export function ScratchpadControls({
     );
   if (!layout.open) return null;
   return (
-    <nav className="surface-controls" aria-label="Workspace surfaces">
+    <nav className="surface-controls" aria-label="Các vùng viết">
       <>
         <button
-          aria-label="Main board"
-          title="Main board"
+          aria-label="Bảng chính"
+          title="Bảng chính"
           aria-pressed={state.active === "main"}
           onClick={() => session.activate("main")}
         >
           <Icon name="notebook" />
         </button>
         <button
-          aria-label="Scratchpad"
-          title="Scratchpad"
+          aria-label="Bảng nháp"
+          title="Bảng nháp"
           aria-pressed={state.active === "scratchpad"}
           onClick={() => session.activate("scratchpad")}
         >
@@ -63,22 +63,22 @@ export function ScratchpadControls({
         {!hidden ? (
           <>
             <label>
-              Dock{" "}
+              Vị trí{" "}
               <select
-                aria-label="Scratchpad dock"
+                aria-label="Vị trí bảng nháp"
                 value={layout.dock}
                 onChange={(e) =>
                   update({ dock: e.target.value as "right" | "bottom" })
                 }
               >
-                <option value="right">Right</option>
-                <option value="bottom">Below</option>
+                <option value="right">Bên phải</option>
+                <option value="bottom">Bên dưới</option>
               </select>
             </label>
             <label>
-              Size{" "}
+              Kích thước{" "}
               <input
-                aria-label="Scratchpad size percent"
+                aria-label="Kích thước bảng nháp (%)"
                 type="number"
                 min={20}
                 max={65}
@@ -92,15 +92,15 @@ export function ScratchpadControls({
               %
             </label>
             <button
-              aria-label="Reset scratchpad view"
-              title="Reset scratchpad view"
+              aria-label="Đặt lại chế độ xem bảng nháp"
+              title="Đặt lại chế độ xem bảng nháp"
               onClick={() => session.engines.get("scratchpad")?.resetView()}
             >
               <Icon name="restart" />
             </button>
             <button
-              aria-label="Clear scratchpad"
-              title="Clear scratchpad"
+              aria-label="Xóa nội dung bảng nháp"
+              title="Xóa nội dung bảng nháp"
               disabled={session.workspace.readOnly || state.presentation}
               onClick={() => setClearing(true)}
             >
@@ -114,13 +114,13 @@ export function ScratchpadControls({
         aria-labelledby="clear-scratchpad-title"
         onCancel={() => setClearing(false)}
       >
-        <h2 id="clear-scratchpad-title">Clear scratchpad?</h2>
+        <h2 id="clear-scratchpad-title">Xóa nội dung bảng nháp?</h2>
         <p>
-          Remove all scratchpad objects. Main pages stay intact. Undo is
-          available until this lesson closes.
+          Mọi đối tượng trên bảng nháp sẽ bị xóa. Bảng chính vẫn giữ nguyên. Bạn
+          có thể hoàn tác trước khi đóng bài giảng.
         </p>
         <div className="dialog-actions">
-          <button onClick={() => setClearing(false)}>Cancel</button>
+          <button onClick={() => setClearing(false)}>Hủy</button>
           <button
             className="danger"
             onClick={() => {
@@ -128,7 +128,7 @@ export function ScratchpadControls({
               setClearing(false);
             }}
           >
-            Confirm clear scratchpad
+            Xóa nội dung bảng nháp
           </button>
         </div>
       </dialog>
@@ -194,7 +194,7 @@ export function WorkspaceLayout({
         className="scratch-divider"
         role="separator"
         tabIndex={0}
-        aria-label="Resize scratchpad"
+        aria-label="Đổi kích thước bảng nháp"
         aria-orientation={preferred === "right" ? "vertical" : "horizontal"}
         aria-valuemin={Math.round(low * 100)}
         aria-valuemax={Math.round(high * 100)}

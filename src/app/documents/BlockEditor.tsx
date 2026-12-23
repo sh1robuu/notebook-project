@@ -69,7 +69,7 @@ export function BlockEditor({
               const result = wordMath(inline.source);
               if (result.error)
                 throw new Error(
-                  `Equation ${ordinals.get(inline.id)} is invalid. Revert or correct its source before applying. ${result.error}`,
+                  `Phương trình ${ordinals.get(inline.id)} không hợp lệ. Hãy sửa hoặc hoàn tác trước khi áp dụng. ${result.error}`,
                 );
             }
         if (b.kind === "table")
@@ -109,13 +109,15 @@ export function BlockEditor({
       setError("");
     } catch (cause) {
       if (operation.current === current)
-        setError(cause instanceof Error ? cause.message : "Block edit failed.");
+        setError(
+          cause instanceof Error ? cause.message : "Không thể sửa khối.",
+        );
     } finally {
       if (operation.current === current) setApplying(false);
     }
   }
   return (
-    <section className="word-block-editor" aria-label="Block source editor">
+    <section className="word-block-editor" aria-label="Chỉnh sửa khối">
       <BlockFields
         value={draft}
         original={block}
@@ -125,11 +127,11 @@ export function BlockEditor({
           setApplying(false);
           setDraft(next);
         }}
-        path="Block"
+        path="Khối"
       />
       {error ? <p role="alert">{error}</p> : null}
       <button type="button" disabled={!active || applying} onClick={apply}>
-        {applying ? "Checking equation…" : "Apply block edit"}
+        {applying ? "Đang kiểm tra phương trình…" : "Áp dụng"}
       </button>
       <button
         type="button"
@@ -140,7 +142,7 @@ export function BlockEditor({
           setError("");
         }}
       >
-        Revert block edits
+        Hoàn tác sửa khối
       </button>
     </section>
   );
@@ -157,11 +159,11 @@ function FormatFields({
 }) {
   return (
     <fieldset>
-      <legend>{path} formatting</legend>
+      <legend>{path} định dạng</legend>
       <label>
-        Font family
+        Phông chữ
         <input
-          aria-label={`${path} font family`}
+          aria-label={`${path} phông chữ`}
           value={format.fontFamily ?? "Arial"}
           maxLength={100}
           onChange={(ev) =>
@@ -170,9 +172,9 @@ function FormatFields({
         />
       </label>
       <label>
-        Font size
+        Cỡ chữ
         <input
-          aria-label={`${path} font size`}
+          aria-label={`${path} cỡ chữ`}
           type="number"
           min={6}
           max={144}
@@ -185,18 +187,18 @@ function FormatFields({
       {(["bold", "italic", "underline"] as const).map((key) => (
         <label key={key}>
           <input
-            aria-label={`${path} ${key}`}
+            aria-label={`${path} ${{ bold: "Đậm", italic: "Nghiêng", underline: "Gạch chân" }[key]}`}
             type="checkbox"
             checked={format[key] ?? false}
             onChange={(ev) => onChange({ ...format, [key]: ev.target.checked })}
           />
-          {key}
+          {{ bold: "Đậm", italic: "Nghiêng", underline: "Gạch chân" }[key]}
         </label>
       ))}
       <label>
-        Alignment
+        Căn lề
         <select
-          aria-label={`${path} alignment`}
+          aria-label={`${path} căn lề`}
           value={format.align ?? "left"}
           onChange={(ev) =>
             onChange({
@@ -206,7 +208,16 @@ function FormatFields({
           }
         >
           {(["left", "center", "right", "justify"] as const).map((align) => (
-            <option key={align}>{align}</option>
+            <option key={align} value={align}>
+              {
+                {
+                  left: "Trái",
+                  center: "Giữa",
+                  right: "Phải",
+                  justify: "Đều hai bên",
+                }[align]
+              }
+            </option>
           ))}
         </select>
       </label>
@@ -242,10 +253,10 @@ function BlockFields({
       return plain ? (
         <>
           <label>
-            Paragraph text
+            Nội dung đoạn
             <textarea
               aria-label={
-                path === "Block" ? "Paragraph text" : `${path} paragraph text`
+                path === "Khối" ? "Nội dung đoạn" : `${path} nội dung đoạn`
               }
               rows={4}
               maxLength={100000}
@@ -270,8 +281,8 @@ function BlockFields({
           </label>
           {value.inlines.length > 1 ? (
             <p>
-              Replacing combined paragraph text uses the first text run's
-              formatting. Original source remains available.
+              Khi thay cả đoạn, văn bản mới sẽ dùng định dạng của phần chữ đầu
+              tiên. Bản gốc vẫn được giữ lại.
             </p>
           ) : null}
         </>
@@ -285,9 +296,9 @@ function BlockFields({
             if (inline.kind === "text")
               return (
                 <label key={inline.id}>
-                  Text run {index + 1}
+                  Đoạn chữ {index + 1}
                   <textarea
-                    aria-label={`${path} text run ${index + 1}`}
+                    aria-label={`${path} đoạn chữ ${index + 1}`}
                     rows={2}
                     maxLength={100000}
                     value={inline.text}
@@ -315,7 +326,7 @@ function BlockFields({
               <ImageFields
                 key={inline.id}
                 value={inline}
-                path={`${path} image ${index + 1}`}
+                path={`${path} ảnh ${index + 1}`}
                 onChange={inlineChange}
               />
             );
@@ -327,15 +338,14 @@ function BlockFields({
       return (
         <div>
           <p>
-            Cell edits retain the source rows, merged spans and nested table
-            identities.
+            Khi sửa ô, các hàng, ô gộp và bảng lồng nhau vẫn được giữ nguyên.
           </p>
           {value.rows.map((row, rowIndex) =>
             row.cells.map((cell, cellIndex) => (
               <fieldset key={`${rowIndex}:${cellIndex}`}>
                 <legend>
-                  Row {rowIndex + 1}, cell {cellIndex + 1} ({cell.colSpan}{" "}
-                  columns × {cell.rowSpan} rows)
+                  Hàng {rowIndex + 1}, ô {cellIndex + 1} ({cell.colSpan} cột ×{" "}
+                  {cell.rowSpan} hàng)
                 </legend>
                 {cell.blocks.map((nested, blockIndex) => (
                   <BlockFields
@@ -349,7 +359,7 @@ function BlockFields({
                         : nested
                     }
                     ordinals={ordinals}
-                    path={`${path} row ${rowIndex + 1} cell ${cellIndex + 1} block ${blockIndex + 1}`}
+                    path={`${path} hàng ${rowIndex + 1} ô ${cellIndex + 1} khối ${blockIndex + 1}`}
                     onChange={(next) =>
                       onChange({
                         ...value,
@@ -391,9 +401,8 @@ function BlockFields({
         <strong>{value.label}</strong>
         <p>{value.reason}</p>
         <p>
-          The original source is retained. Convert the affected object in Word
-          or supply a safe PNG/JPEG preview and reimport; this placeholder is
-          not editable mathematical content.
+          Đã giữ bản gốc. Hãy chuyển đổi đối tượng trong Word hoặc dùng ảnh
+          PNG/JPEG rồi nhập lại. Bạn không thể sửa phần này như phương trình.
         </p>
       </div>
     );
@@ -438,7 +447,7 @@ function BlockFields({
         />
       ) : null}
       <details>
-        <summary>Original source location</summary>
+        <summary>Vị trí trong bản gốc</summary>
         <p>
           {value.provenance.part} · {value.provenance.path}
         </p>
@@ -463,14 +472,14 @@ function EquationFields({
   return (
     <fieldset>
       <legend>
-        Equation {number} · {value.encoding} · {value.status}
+        Phương trình {number} · {value.encoding} · {value.status}
       </legend>
       {value.status === "editable" ? (
         <>
           <label>
-            LaTeX equation {number}
+            Phương trình LaTeX {number}
             <textarea
-              aria-label={`LaTeX equation ${number}`}
+              aria-label={`Phương trình LaTeX ${number}`}
               value={value.source}
               rows={3}
               maxLength={4000}
@@ -483,7 +492,7 @@ function EquationFields({
           ) : result?.html ? (
             <div
               className="word-equation-preview"
-              aria-label={`Equation ${number} preview`}
+              aria-label={`Phương trình ${number} xem trước`}
               dangerouslySetInnerHTML={{ __html: result.html }}
             />
           ) : null}
@@ -491,18 +500,18 @@ function EquationFields({
             type="button"
             onClick={() => onChange({ ...value, source: original.source })}
           >
-            Revert equation {number}
+            Hoàn tác sửa phương trình {number}
           </button>
         </>
       ) : (
         <p>
-          Editable conversion is unavailable. The original representation and
-          available visual fallback remain retained. Convert this equation with
-          an authorized Word/MathType workflow, then reimport.
+          Chưa thể sửa phương trình này. Bản gốc và ảnh xem trước (nếu có) vẫn
+          được giữ lại. Hãy chuyển đổi bằng Word hoặc MathType có bản quyền rồi
+          nhập lại.
         </p>
       )}
       <details>
-        <summary>Original equation representation</summary>
+        <summary>Phương trình gốc</summary>
         <pre>{value.original}</pre>
       </details>
     </fieldset>
@@ -533,9 +542,9 @@ function ImageFields<
     <fieldset>
       <legend>{path}</legend>
       <label>
-        Description
+        Mô tả
         <input
-          aria-label={`${path} description`}
+          aria-label={`${path} mô tả`}
           value={value.alt}
           maxLength={500}
           onChange={(ev) => onChange({ ...value, alt: ev.target.value })}
@@ -543,9 +552,9 @@ function ImageFields<
       </label>
       {(["width", "height"] as const).map((axis) => (
         <label key={axis}>
-          {axis}
+          {axis === "width" ? "Chiều rộng" : "Chiều cao"}
           <input
-            aria-label={`${path} ${axis}`}
+            aria-label={`${path} ${axis === "width" ? "Chiều rộng" : "Chiều cao"}`}
             type="number"
             min={1}
             max={10000}
@@ -560,12 +569,12 @@ function ImageFields<
           checked={linked}
           onChange={(ev) => setLinked(ev.target.checked)}
         />
-        Keep image aspect ratio
+        Giữ tỷ lệ ảnh
       </label>
       {value.floating ? (
         <p>
-          Source floating position is retained in provenance; teaching layout
-          uses document flow.
+          Bản gốc giữ vị trí ảnh nổi. Trên trang dạy, ảnh nằm cùng dòng với văn
+          bản.
         </p>
       ) : null}
     </fieldset>

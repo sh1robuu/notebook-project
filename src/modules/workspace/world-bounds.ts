@@ -27,7 +27,7 @@ export function validateWorldBounds(
   const matrix = (id: string, depth = 0): Matrix => {
     const cached = cache.get(id);
     if (cached) return cached;
-    if (depth > 32) throw new Error("Parent geometry depth limit.");
+    if (depth > 32) throw new Error("Đối tượng lồng nhau quá sâu.");
     const s = shapes[id],
       parent = isPage(s.parentId)
         ? identity
@@ -51,7 +51,7 @@ export function validateWorldBounds(
     const wx = m.a * x + m.c * y + m.x,
       wy = m.b * x + m.d * y + m.y;
     if (![wx, wy].every((n) => Number.isFinite(n) && Math.abs(n) <= limit))
-      throw new Error("Composed world geometry exceeds coordinate bounds.");
+      throw new Error("Tọa độ vượt giới hạn.");
   };
   for (const s of Object.values(shapes)) {
     const id = String(s.id),

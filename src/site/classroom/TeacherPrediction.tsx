@@ -87,8 +87,8 @@ export default function TeacherPrediction({
         <div>
           <h3>Dự đoán qua điện thoại</h3>
           <p className="classroom-muted">
-            Mỗi phiên học sinh có một lựa chọn; có thể đổi trước khi khóa. Hoạt
-            động này không tính điểm quiz.
+            Mỗi học sinh chọn một phương án và có thể đổi trước khi giáo viên
+            khóa dự đoán. Kết quả không tính vào điểm bài kiểm tra.
           </p>
         </div>
         <button type="button" onClick={() => setCreating((value) => !value)}>
@@ -180,7 +180,7 @@ export default function TeacherPrediction({
                 Tạo vòng mới
               </button>
             )}
-            <a href="#classroom-invitation">Mã QR tham gia phòng</a>
+            <a href="#classroom-invitation">Mã QR vào lớp</a>
             <button type="button" onClick={() => setPresent(true)}>
               Trình chiếu dự đoán
             </button>

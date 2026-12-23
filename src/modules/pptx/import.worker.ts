@@ -22,7 +22,7 @@ worker.onmessage = async ({
       message:
         error instanceof Error
           ? error.message.slice(0, 500)
-          : "PowerPoint inspection failed.",
+          : "Không kiểm tra được PowerPoint.",
     });
   }
 };

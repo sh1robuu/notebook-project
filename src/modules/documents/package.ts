@@ -96,12 +96,13 @@ export function safePart(base: string, target: string): string {
     /[\\\u0000-\u001f?#]/.test(target) ||
     /^[a-z][a-z0-9+.-]*:/i.test(target)
   )
-    throw new Error("Unsafe OOXML relationship target.");
+    throw new Error("Liên kết OOXML không an toàn.");
   const parts = target.startsWith("/") ? [] : base.split("/").slice(0, -1);
   for (const component of target.split("/")) {
     if (!component || component === ".") continue;
     if (component === "..") {
-      if (!parts.length) throw new Error("OOXML relationship path traversal.");
+      if (!parts.length)
+        throw new Error("Đường dẫn OOXML vượt phạm vi cho phép.");
       parts.pop();
     } else parts.push(component);
   }
@@ -119,8 +120,8 @@ export function readOoxmlPackage(
   )
     throw new Error(
       kind === "docx"
-        ? "This is not a supported DOCX ZIP package (maximum 50 MB). Convert legacy .doc using Word or LibreOffice Save As .docx."
-        : "This is not a supported PPTX ZIP package (maximum 50 MB).",
+        ? "Tệp DOCX không hợp lệ hoặc vượt 50 MB. Với tệp .doc, hãy dùng Word hoặc LibreOffice để lưu dưới dạng .docx."
+        : "Tệp PPTX không hợp lệ hoặc vượt 50 MB.",
     );
   const seen = new Set<string>();
   let expanded = 0;
@@ -140,7 +141,7 @@ export function readOoxmlPackage(
               ))) ||
           seen.has(entry.name)
         )
-          throw new Error("Unsafe or duplicate OOXML ZIP path.");
+          throw new Error("Đường dẫn ZIP bị trùng hoặc không an toàn.");
         seen.add(entry.name);
         expanded += entry.originalSize;
         if (
@@ -154,16 +155,14 @@ export function readOoxmlPackage(
           (/\.(xml|rels)$/i.test(entry.name) && entry.originalSize > 8_000_000)
         )
           throw new Error(
-            "OOXML ZIP resource limit exceeded (2,000 entries /100 MB expanded /8 MB XML part).",
+            "Gói OOXML vượt giới hạn 2.000 mục, 100 MB sau giải nén hoặc 8 MB mỗi phần XML.",
           );
         if (
           /(^|\/)(?:vbaProject\.bin|vbaData\.xml|activeX)(?:\/|$)/i.test(
             entry.name,
           )
         )
-          throw new Error(
-            "Active macros/ActiveX are unsupported. Remove active content before import.",
-          );
+          throw new Error("Hãy gỡ macro và ActiveX trước khi nhập.");
         return !entry.name.endsWith("/");
       },
     });
@@ -171,7 +170,7 @@ export function readOoxmlPackage(
     throw new Error(
       error instanceof Error
         ? error.message
-        : `Unreadable ${kind.toUpperCase()} ZIP package.`,
+        : `Không đọc được gói ${kind.toUpperCase()} dạng ZIP.`,
     );
   }
   if (
@@ -181,11 +180,11 @@ export function readOoxmlPackage(
   )
     throw new Error(
       kind === "docx"
-        ? "The OOXML package needs content types, relationships and word/document.xml."
-        : "The PPTX package needs content types and root relationships.",
+        ? "Gói OOXML thiếu loại nội dung, liên kết hoặc word/document.xml."
+        : "Gói PPTX thiếu loại nội dung hoặc liên kết gốc.",
     );
   if (Object.values(files).reduce((n, b) => n + b.length, 0) > 100_000_000)
-    throw new Error("OOXML expanded resource budget exceeded.");
+    throw new Error("Gói OOXML quá lớn sau giải nén.");
   const cache = new Map<string, XmlDocument>();
   const pkg: OoxmlPackage = {
     files,
@@ -193,12 +192,14 @@ export function readOoxmlPackage(
       const existing = cache.get(part);
       if (existing) return existing;
       if (!Object.hasOwn(files, part))
-        throw new Error(`Missing OOXML part: ${part}`);
+        throw new Error(`Thiếu thành phần OOXML: ${part}`);
       let text: string;
       try {
         text = decoder.decode(files[part]);
       } catch {
-        throw new Error(`Unsupported or invalid XML encoding in ${part}.`);
+        throw new Error(
+          `Mã hóa XML chưa hỗ trợ hoặc không hợp lệ trong ${part}.`,
+        );
       }
       const doc = parseXml(text);
       cache.set(part, doc);

@@ -56,14 +56,14 @@ export function SlideWarnings({
       onToggle={(event) => setExpanded(event.currentTarget.open)}
     >
       <summary>
-        {count} PowerPoint compatibility {count === 1 ? "notice" : "notices"}
+        {count} lưu ý về PowerPoint
       </summary>
       {expanded ? (
         <ul>
           {missingFonts.map((font) => (
             <li key={font}>
-              Font unavailable on this device. Arial or sans-serif will
-              substitute for {font}.
+              Thiết bị thiếu phông chữ. Arial hoặc phông không chân sẽ thay thế
+              cho {font}.
             </li>
           ))}
           {diagnostics.map((d, i) => (
@@ -88,10 +88,8 @@ export function SlideControls({ engine }: { engine: BoardEngine }) {
     session.slides.subscribe,
     session.slides.getSnapshot,
   );
-  const pages = useValue("slide lesson pages", () => editor.getPages(), [
-    editor,
-  ]);
-  const page = useValue("current slide page", () => editor.getCurrentPage(), [
+  const pages = useValue("các trang chiếu", () => editor.getPages(), [editor]);
+  const page = useValue("trang chiếu hiện tại", () => editor.getCurrentPage(), [
     editor,
   ]);
   const paper = validatePaper(page.meta.paper);
@@ -162,24 +160,24 @@ export function SlideControls({ engine }: { engine: BoardEngine }) {
     <div
       className="pptx-controls"
       role="group"
-      aria-label="PowerPoint presentation controls"
+      aria-label="Điều khiển trình chiếu PowerPoint"
     >
       <div
         className="pptx-status"
         aria-live="polite"
         data-testid="slide-build-status"
       >
-        <strong>{slide.title || "Untitled slide"}</strong>
+        <strong>{slide.title || "Trang chiếu chưa đặt tên"}</strong>
         <span>
-          Slide {position} of {deck.slides.length}
-          {slide.hidden ? " · hidden in source" : ""} · Build {frame.step} of{" "}
+          Trang chiếu {position} / {deck.slides.length}
+          {slide.hidden ? " · ẩn trong bản gốc" : ""} · Bước {frame.step} /{" "}
           {frame.last}
-          {frame.pending ? " · playing" : ""}
+          {frame.pending ? " · đang phát" : ""}
         </span>
       </div>
       <div className="pptx-control-scroll">
         <SlideButton
-          label="Previous slide"
+          label="Trang chiếu trước"
           icon="previousSlide"
           disabled={!neighbours.prev}
           onClick={() =>
@@ -187,19 +185,19 @@ export function SlideControls({ engine }: { engine: BoardEngine }) {
           }
         />
         <SlideButton
-          label="Previous build"
+          label="Bước trước"
           icon="previousBuild"
           disabled={!frame.step}
           onClick={() => session.slides.previous()}
         />
         <SlideButton
-          label="Next build"
+          label="Bước tiếp theo"
           icon="nextBuild"
           disabled={frame.step === frame.last && !frame.pending}
           onClick={() => session.slides.next()}
         />
         <SlideButton
-          label="Next slide"
+          label="Trang chiếu tiếp theo"
           icon="nextSlide"
           disabled={!neighbours.next}
           onClick={() =>
@@ -207,18 +205,18 @@ export function SlideControls({ engine }: { engine: BoardEngine }) {
           }
         />
         <SlideButton
-          label="Restart slide"
+          label="Phát lại trang chiếu"
           icon="restart"
           onClick={() => session.slides.restart()}
         />
         <SlideButton
-          label="Reveal all"
+          label="Hiện tất cả"
           icon="reveal"
           disabled={!frame.hidden.size}
           onClick={() => session.slides.revealAll()}
         />
         <SlideButton
-          label="Fit slide"
+          label="Vừa khung"
           icon="fit"
           onClick={() => {
             editor.updateViewportScreenBounds(editor.getContainer());

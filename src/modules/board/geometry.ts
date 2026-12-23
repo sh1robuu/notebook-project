@@ -113,7 +113,7 @@ export function splitStroke(
   radius: number,
 ): { changed: boolean; fragments: InkPoint[][] } {
   if (!Number.isFinite(radius) || radius < 0)
-    throw new Error("Invalid eraser radius");
+    throw new Error("Bán kính tẩy không hợp lệ");
   if (!points.length) return { changed: false, fragments: [] };
   if (points.length === 1) {
     const cut = cutRanges(points[0], points[0], sweep, radius).length > 0;

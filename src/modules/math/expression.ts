@@ -89,7 +89,7 @@ function lex(source: string): Token[] {
       });
     else if ("+-*/^!%();=".includes(normalized))
       tokens.push({ kind: "punctuation", text: normalized, position: index });
-    else fail("invalid", `Unexpected character “${char}”.`, index);
+    else fail("invalid", `Ký tự không hợp lệ “${char}”.`, index);
     index += (number ?? name ?? char).length;
   }
   tokens.push({ kind: "end", text: "", position: source.length });
@@ -128,7 +128,7 @@ class Parser {
 
   private expect(text: string) {
     if (this.peek().text !== text)
-      fail("invalid", `Expected “${text}”.`, this.peek().position);
+      fail("invalid", `Cần nhập “${text}”.`, this.peek().position);
     this.take();
   }
 
@@ -136,7 +136,7 @@ class Parser {
     const depth =
       1 + Math.max(0, ...children.map((child) => this.depths.get(child) ?? 0));
     if (++this.nodes > MAX_AST_NODES || depth > MAX_AST_DEPTH)
-      fail("limit", "This expression is too complex. Try a shorter one.");
+      fail("limit", "Biểu thức quá phức tạp. Hãy rút gọn.");
     this.depths.set(value, depth);
     return value;
   }
@@ -152,7 +152,7 @@ class Parser {
     if (this.peek().kind !== "end")
       fail(
         "invalid",
-        `Unexpected “${this.peek().text}”.`,
+        `Không thể dùng “${this.peek().text}”.`,
         this.peek().position,
       );
     return expression;
@@ -160,7 +160,7 @@ class Parser {
 
   private expression(min: number, depth: number): MathAst {
     if (depth > MAX_AST_DEPTH)
-      fail("limit", "Too many nested operations.", this.peek().position);
+      fail("limit", "Quá nhiều phép tính lồng nhau.", this.peek().position);
     let left = this.prefix(depth);
     while (true) {
       const token = this.peek();
@@ -195,7 +195,7 @@ class Parser {
   private prefix(depth: number): MathAst {
     const token = this.peek();
     if (token.kind === "end")
-      fail("invalid", "Enter a number, variable, or function.", token.position);
+      fail("invalid", "Nhập số, biến hoặc hàm số.", token.position);
     this.take();
     if (token.text === "+" || token.text === "-") {
       const arg = this.expression(25, depth + 1);
@@ -209,29 +209,25 @@ class Parser {
     if (token.kind === "number") {
       const value = Number(token.text);
       if (!Number.isFinite(value))
-        fail("limit", "A number is too large to evaluate.", token.position);
+        fail("limit", "Số quá lớn để tính.", token.position);
       if (value === 0 && /[1-9]/.test(token.text.split(/[eE]/)[0]))
-        fail("limit", "A number is too small to evaluate.", token.position);
+        fail("limit", "Số quá nhỏ để tính.", token.position);
       return this.node({ kind: "number", value, raw: token.text });
     }
     if (token.kind !== "name")
-      fail("invalid", `Unexpected “${token.text}”.`, token.position);
+      fail("invalid", `Không thể dùng “${token.text}”.`, token.position);
     if (token.text === "pi" || token.text === "e")
       return this.node({ kind: "symbol", name: token.text });
     if (token.text === "x") {
       if (!this.allowVariable)
-        fail(
-          "unsupported",
-          "This calculation needs a number in place of x.",
-          token.position,
-        );
+        fail("unsupported", "Hãy thay x bằng một số.", token.position);
       this.variables.add("x");
       return this.node({ kind: "symbol", name: "x" });
     }
     if (!calls.has(token.text))
       fail(
         "unsupported",
-        `“${token.text}” is not a supported function or variable.`,
+        `“${token.text}” không phải hàm hoặc biến được hỗ trợ.`,
         token.position,
       );
     const name = token.text as MathCallName;
@@ -328,14 +324,14 @@ export function parseExpression(
   }: { angleMode?: AngleMode; allowVariable?: boolean } = {},
 ): MathResult<ParsedExpression> {
   if (typeof source !== "string")
-    return { status: "invalid", message: "Enter an expression." };
+    return { status: "invalid", message: "Nhập biểu thức." };
   if (source.length > MAX_EXPRESSION_LENGTH)
     return {
       status: "limit",
-      message: `Use at most ${MAX_EXPRESSION_LENGTH} characters.`,
+      message: `Dùng tối đa ${MAX_EXPRESSION_LENGTH} ký tự.`,
     };
   if (angleMode !== "RAD" && angleMode !== "DEG")
-    return { status: "invalid", message: "Choose radians or degrees." };
+    return { status: "invalid", message: "Chọn radian hoặc độ." };
   try {
     const parser = new Parser(lex(source), allowVariable);
     const ast = parser.parse();
@@ -358,12 +354,9 @@ export function parseExpression(
 }
 
 function finite(value: number, underflow = false): number {
-  if (Number.isNaN(value))
-    fail("undefined", "The result is not a real number.");
-  if (!Number.isFinite(value))
-    fail("limit", "The result is too large to represent.");
-  if (value === 0 && underflow)
-    fail("limit", "The result is too small to represent.");
+  if (Number.isNaN(value)) fail("undefined", "Kết quả không phải số thực.");
+  if (!Number.isFinite(value)) fail("limit", "Kết quả quá lớn.");
+  if (value === 0 && underflow) fail("limit", "Kết quả quá nhỏ.");
   return value === 0 ? 0 : value;
 }
 
@@ -376,8 +369,7 @@ function call(name: MathCallName, args: number[], mode: AngleMode): number {
     case "ln":
     case "log":
     case "log10":
-      if (value <= 0)
-        fail("undefined", "Logarithms require a positive argument.");
+      if (value <= 0) fail("undefined", "Đối số của lôgarit phải dương.");
       return name === "ln" ? Math.log(value) : Math.log10(value);
     case "exp":
       return finite(Math.exp(value), true);
@@ -385,9 +377,9 @@ function call(name: MathCallName, args: number[], mode: AngleMode): number {
       return Math.abs(value);
     case "root": {
       if (!Number.isInteger(degree) || degree < 1 || degree > 1024)
-        fail("unsupported", "Use an integer root degree from 1 to 1024.");
+        fail("unsupported", "Bậc căn phải là số nguyên từ 1 đến 1.024.");
       if (value < 0 && degree % 2 === 0)
-        fail("undefined", "An even root of a negative number is not real.");
+        fail("undefined", "Căn bậc chẵn của số âm không phải số thực.");
       if (degree === 2) return Math.sqrt(value);
       if (degree === 3) return Math.cbrt(value);
       return Math.sign(value) * Math.pow(Math.abs(value), 1 / degree);
@@ -402,17 +394,14 @@ function call(name: MathCallName, args: number[], mode: AngleMode): number {
     case "cos":
     case "tan": {
       if (Math.abs(value) > MAX_TRIG_ARGUMENT)
-        fail(
-          "limit",
-          "The trigonometric argument is too large to evaluate reliably.",
-        );
+        fail("limit", "Góc quá lớn để tính chính xác.");
       const radians = mode === "DEG" ? (value % 360) * (Math.PI / 180) : value;
       if (
         name === "tan" &&
         Math.abs(Math.cos(radians)) <=
           4 * Number.EPSILON * Math.max(1, Math.abs(radians))
       )
-        fail("undefined", "Tangent is undefined at this angle.");
+        fail("undefined", "Tang không xác định tại góc này.");
       return Math[name](radians);
     }
   }
@@ -427,16 +416,13 @@ function binary(op: BinaryOperator, left: number, right: number): number {
     case "*":
       return finite(left * right, left !== 0 && right !== 0);
     case "/":
-      if (right === 0) fail("undefined", "Division by zero is undefined.");
+      if (right === 0) fail("undefined", "Không thể chia cho 0.");
       return finite(left / right, left !== 0);
     case "^":
       if (left === 0 && right <= 0)
-        fail("undefined", "Zero to a nonpositive power is undefined.");
+        fail("undefined", "Không thể nâng 0 lên lũy thừa không dương.");
       if (left < 0 && !Number.isSafeInteger(right))
-        fail(
-          "undefined",
-          "Use an integer exponent for a negative base, or an explicit odd root.",
-        );
+        fail("undefined", "Với cơ số âm, dùng số mũ nguyên hoặc căn bậc lẻ.");
       return finite(Math.pow(left, right), left !== 0);
   }
 }
@@ -453,10 +439,7 @@ export function evaluateAst(
       --budget.remaining < 0 ||
       depth > MAX_AST_DEPTH
     )
-      fail(
-        "limit",
-        "The calculation was cancelled or exceeded its work limit.",
-      );
+      fail("limit", "Đã hủy hoặc vượt giới hạn tính toán.");
     switch (node.kind) {
       case "number":
         return node.value;
@@ -482,11 +465,10 @@ export function evaluateAst(
         const value = visit(node.arg, depth + 1);
         if (node.op === "%") return finite(value / 100, value !== 0);
         if (!Number.isInteger(value) || value < 0)
-          fail("undefined", "Factorial requires a nonnegative integer.");
-        if (value > 170) fail("limit", "Factorial is supported up to 170!.");
+          fail("undefined", "Giai thừa cần số nguyên không âm.");
+        if (value > 170) fail("limit", "Chỉ hỗ trợ giai thừa đến 170!.");
         budget.remaining -= value;
-        if (budget.remaining < 0)
-          fail("limit", "The calculation exceeded its work limit.");
+        if (budget.remaining < 0) fail("limit", "Đã vượt giới hạn tính toán.");
         let product = 1;
         for (let factor = 2; factor <= value; factor++) product *= factor;
         return product;
@@ -494,8 +476,7 @@ export function evaluateAst(
     }
   }
   try {
-    if (!Number.isFinite(x))
-      fail("invalid", "The variable value must be finite.");
+    if (!Number.isFinite(x)) fail("invalid", "Giá trị biến phải hữu hạn.");
     return { status: "supported", value: finite(visit(ast, 0)), warnings: [] };
   } catch (error) {
     if (error instanceof MathFailure) return error.result;
@@ -509,6 +490,6 @@ export function evaluateExpression(
   budget?: EvaluationBudget,
 ): MathResult<number> {
   if (x === undefined && expression.variables.length)
-    return { status: "invalid", message: "Enter a value for x." };
+    return { status: "invalid", message: "Nhập giá trị của x." };
   return evaluateAst(expression.ast, x ?? 0, expression.angleMode, budget);
 }

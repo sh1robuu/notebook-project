@@ -68,19 +68,18 @@ self.onmessage = async (event: MessageEvent<PdfExportJob>) => {
             width: b.w * u,
             height: b.h * u,
           });
-        } else
-          throw new Error("An annotation layer is missing. Export cancelled.");
+        } else throw new Error("Đã hủy xuất vì thiếu lớp ghi chú.");
       }
       self.postMessage({ progress: n + 1, total: job.pages.length });
     }
     const bytes = await out.save();
     if (bytes.length > 250_000_000)
-      throw new Error("Generated PDF exceeds 250 MB. Export a smaller range.");
+      throw new Error("PDF đã tạo vượt quá 250 MB. Hãy giảm số trang.");
     self.postMessage({ ok: true, bytes }, { transfer: [bytes.buffer] });
   } catch (e) {
     self.postMessage({
       ok: false,
-      error: e instanceof Error ? e.message : "PDF writer failed.",
+      error: e instanceof Error ? e.message : "Không ghi được PDF.",
     });
   }
 };

@@ -113,7 +113,7 @@ export function BoardScreen({ workspace }: { workspace: LocalWorkspace }) {
         ) : (
           <header className="command-bar board-opening">
             <h1>{product.name}</h1>
-            <p role="status">Opening your board…</p>
+            <p role="status">Đang mở bảng…</p>
           </header>
         )}
         {active && !(ui.reading && ui.active === "main") ? (
@@ -121,8 +121,8 @@ export function BoardScreen({ workspace }: { workspace: LocalWorkspace }) {
         ) : (
           <div className="drawing-bar drawing-status" role="status">
             {ui.reading && active
-              ? "Reading PDF text. Use Annotate PDF to return to editing."
-              : "Opening surface…"}
+              ? "Đang đọc PDF. Chọn Ghi chú trên PDF để tiếp tục chỉnh sửa."
+              : "Đang mở vùng viết…"}
             {ui.reading && active ? (
               <div className="draw-group scratch-command">
                 <ScratchpadControls session={session} section="toggle" />
@@ -142,7 +142,7 @@ export function BoardScreen({ workspace }: { workspace: LocalWorkspace }) {
         ) : null}
         {ui.extension || ui.message ? (
           <div className="notebook-notice" role="status">
-            {ui.message || "Extension armed · swipe upward on the main board"}
+            {ui.message || "Vuốt lên trên bảng chính để thêm trang"}
           </div>
         ) : null}
         <div className="work-area">
@@ -198,7 +198,7 @@ function EditorSurface({
     <Tag
       className={`board-sheet ${surface === "scratchpad" ? "scratch-surface" : "main-surface"}`}
       data-testid={surface === "main" ? "main-surface" : "scratch-surface"}
-      aria-label={surface === "main" ? "Teaching whiteboard" : "Scratchpad"}
+      aria-label={surface === "main" ? "Bảng giảng" : "Bảng nháp"}
       onPointerDownCapture={(e) => {
         if (epoch !== session.state.editorEpoch) {
           e.preventDefault();
@@ -213,8 +213,8 @@ function EditorSurface({
     >
       {surface === "scratchpad" ? (
         <div className="scratch-heading">
-          <strong>Scratchpad</strong>
-          <span>Independent surface</span>
+          <strong>Bảng nháp</strong>
+          <span>Vùng viết riêng</span>
         </div>
       ) : null}
       <div
@@ -231,6 +231,7 @@ function EditorSurface({
         <PdfSessionContext.Provider value={session}>
           <WordSourcesContext.Provider value={session.wordSources}>
             <Tldraw
+              locale="vi"
               hideUi
               components={canvasComponents}
               initialState="draw"
@@ -289,24 +290,23 @@ function BoardFooter({ engine }: { engine: BoardEngine }) {
     <footer className="board-footer">
       <div className="notebook-tab">
         <Icon name={engine.surface === "main" ? "notebook" : "scratch"} />
-        <span>{engine.surface === "main" ? "Main board" : "Scratchpad"}</span>
+        <span>{engine.surface === "main" ? "Bảng chính" : "Bảng nháp"}</span>
       </div>
       {engine.surface === "main" ? <PageNavigation /> : null}
       <div className="board-scope">
         <span data-testid="stroke-count">
-          {editing.ink.toLocaleString()}{" "}
-          {editing.ink === 1 ? "stroke" : "strokes"}
+          {editing.ink.toLocaleString("vi-VN")} nét
         </span>
         {editing.objects ? (
           <span data-testid="object-count">
-            {editing.objects} {editing.objects === 1 ? "object" : "objects"}
+            {editing.objects.toLocaleString("vi-VN")} đối tượng
           </span>
         ) : null}
       </div>
-      <div className="zoom-controls" role="group" aria-label="Board zoom">
+      <div className="zoom-controls" role="group" aria-label="Thu phóng bảng">
         <button
-          aria-label="Zoom out"
-          title="Zoom out"
+          aria-label="Thu nhỏ"
+          title="Thu nhỏ"
           onClick={() => engine.zoom("out")}
           disabled={state.zoom <= 0.25}
         >
@@ -314,23 +314,23 @@ function BoardFooter({ engine }: { engine: BoardEngine }) {
         </button>
         <button
           data-testid="zoom-level"
-          aria-label="Reset zoom"
-          title="Reset zoom to 100%"
+          aria-label="Đặt lại mức thu phóng"
+          title="Đưa về 100%"
           onClick={() => engine.zoom("reset")}
         >
           {Math.round(state.zoom * 100)}%
         </button>
         <button
-          aria-label="Zoom in"
-          title="Zoom in"
+          aria-label="Phóng to"
+          title="Phóng to"
           disabled={state.zoom >= 4}
           onClick={() => engine.zoom("in")}
         >
           <Icon name="plus" />
         </button>
         <button
-          aria-label="Fit drawing"
-          title="Fit drawing"
+          aria-label="Vừa nội dung"
+          title="Vừa nội dung"
           onClick={() => engine.zoom("fit")}
         >
           <Icon name="fit" />

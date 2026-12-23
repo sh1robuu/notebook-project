@@ -129,7 +129,7 @@ dialog.interactive-dialog[data-docked="true"] {
   height: clamp(170px, 30dvh, 520px);
   border: 1px solid var(--edge);
   border-radius: 5px;
-  background: #fff;
+  background-color: var(--nb-paper);
 }
 
 .interactive-dialog[data-expanded="true"] .interactive-static-frame {

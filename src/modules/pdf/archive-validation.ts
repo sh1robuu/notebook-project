@@ -25,7 +25,7 @@ export async function validateArchivedPdfs(
       result.source.sha256 !== source.sha256
     )
       throw new Error(
-        "Archived PDF geometry or source content differs from its manifest. Current lesson is unchanged.",
+        "Kích thước hoặc nội dung PDF khác với thông tin trong bản sao. Bài giảng vẫn giữ nguyên.",
       );
     if (result.password !== undefined) passwords[source.id] = result.password;
   }

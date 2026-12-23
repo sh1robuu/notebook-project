@@ -4,15 +4,15 @@ import type { CommandRegistry } from "../commands.ts";
 const topics = [
   [
     "Chuẩn bị bài",
-    "Tạo bài mới trong Bài giảng. Dùng bút, bút tô hoặc tẩy, rồi chuyển sang Select để kéo, đổi kích thước và nhóm đối tượng. Dùng các nút trang để tách nội dung theo tiết học.",
+    "Tạo bài mới trong Bài giảng. Dùng bút, bút tô hoặc tẩy, rồi dùng công cụ Chọn để kéo, đổi kích thước và nhóm đối tượng. Dùng các nút trang để tách nội dung theo tiết học.",
   ],
   [
     "Bảng nháp và trình chiếu",
-    "Mở Scratchpad để tính nháp mà không thay đổi trang chính. Present ẩn công cụ viết. Dùng laser để chỉ bài. Các dấu laser không xuất hiện trong bản in.",
+    "Mở Bảng nháp để tính nháp mà không thay đổi trang chính. Chế độ trình chiếu ẩn các công cụ viết. Dùng laser để chỉ bài. Các dấu laser không xuất hiện trong bản in.",
   ],
   [
     "Tài liệu và công cụ toán",
-    "Nhập PDF, DOCX hoặc PPTX từ thanh công cụ. Word Terminal hỗ trợ phần cấu trúc và phương trình đã nhận diện. Một số MathType, định dạng Word và hiệu ứng PowerPoint chỉ có bản xem gần đúng. Math tools có đồ thị, bảng biến thiên cho các họ hàm hỗ trợ và máy tính DEG/RAD.",
+    "Nhập PDF, DOCX hoặc PPTX từ thanh công cụ. Soạn bài từ Word cho phép sửa văn bản và phương trình đã nhận diện. Một số MathType, định dạng Word và hiệu ứng PowerPoint chỉ có bản xem gần đúng. Công cụ toán có đồ thị, bảng biến thiên cho các họ hàm hỗ trợ và máy tính DEG/RAD.",
   ],
   [
     "Mô phỏng và dự đoán",
@@ -20,7 +20,7 @@ const topics = [
   ],
   [
     "Sao lưu và phục hồi",
-    "Download lesson tạo tệp .teachboard. Kiểm tra tệp đã tải rồi giữ ở một nơi khác. Khi lỗi lưu, thử lại hoặc tải bản phục hồi trước khi đóng tab. Dùng Open lesson để kiểm tra và nhập tệp thành một bài mới.",
+    "Tải bản sao bài giảng để tạo tệp .teachboard. Kiểm tra tệp đã tải rồi giữ ở một nơi khác. Khi lỗi lưu, thử lại hoặc tải bản phục hồi trước khi đóng tab. Dùng Mở bài giảng để kiểm tra và nhập tệp thành một bài mới.",
   ],
   [
     "Cài ứng dụng và dùng ngoại tuyến",

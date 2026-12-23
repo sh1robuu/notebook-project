@@ -43,13 +43,13 @@ export function CommandBar({
 
   return (
     <>
-      <header className="command-bar" aria-label="Lesson commands">
+      <header className="command-bar" aria-label="Công cụ bài giảng">
         <h1 className="sr-only">{product.name}</h1>
         <div className="command-group command-start">
           <a
             className="notebook-brand"
             href="/"
-            aria-label={product.name + " home"}
+            aria-label={"Trang chủ " + product.name}
             title={product.name}
           >
             <img src="/mark.svg" width="23" height="23" alt="" />
@@ -60,7 +60,7 @@ export function CommandBar({
         <LessonTitle engine={engine} />
         <HistoryControls engine={engine} />
         <AdaptiveTools
-          label="Lesson and view commands"
+          label="Bài giảng và chế độ xem"
           className="command-extra"
         >
           <div className="command-group">
@@ -72,8 +72,8 @@ export function CommandBar({
               <summary
                 className="chrome-control"
                 role="button"
-                aria-label="Documents"
-                title="Documents"
+                aria-label="Tài liệu"
+                title="Tài liệu"
               >
                 <Icon name="documents" />
                 <Icon name="chevron" />
@@ -95,8 +95,8 @@ export function CommandBar({
             href="/classroom"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="GroupHub"
-            title="GroupHub · account and rooms (opens in a new tab)"
+            aria-label="Phòng học"
+            title="Phòng học và tài khoản (mở trong thẻ mới)"
           >
             <Icon name="people" />
           </a>
@@ -123,13 +123,13 @@ function LessonTitle({ engine }: { engine: BoardEngine }) {
   return (
     <div className="command-identity">
       <label className="sr-only" htmlFor="lesson-title">
-        Lesson title
+        Tên bài giảng
       </label>
       <input
         id="lesson-title"
         value={title}
         maxLength={120}
-        placeholder="Untitled lesson"
+        placeholder="Bài giảng chưa đặt tên"
         disabled={readOnly}
         onChange={(event) => engine.setTitle(event.target.value)}
       />
@@ -147,11 +147,11 @@ function HistoryControls({ engine }: { engine: BoardEngine }) {
     () => engine.getSnapshot().canRedo && !engine.getSnapshot().readOnly,
   );
   return (
-    <div className="command-group" role="group" aria-label="Drawing history">
+    <div className="command-group" role="group" aria-label="Lịch sử chỉnh sửa">
       <button
         type="button"
-        aria-label="Undo"
-        title="Undo (Ctrl/Cmd+Z)"
+        aria-label="Hoàn tác"
+        title="Hoàn tác (Ctrl/Cmd+Z)"
         disabled={!undo}
         onClick={() => engine.undo()}
       >
@@ -159,8 +159,8 @@ function HistoryControls({ engine }: { engine: BoardEngine }) {
       </button>
       <button
         type="button"
-        aria-label="Redo"
-        title="Redo (Ctrl/Cmd+Shift+Z)"
+        aria-label="Làm lại"
+        title="Làm lại (Ctrl/Cmd+Shift+Z)"
         disabled={!redo}
         onClick={() => engine.redo()}
       >

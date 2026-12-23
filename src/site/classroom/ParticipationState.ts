@@ -65,7 +65,7 @@ export function participationError(error: unknown) {
         return "Giáo viên yêu cầu ghi nguồn cho bài làm này. Bản nháp vẫn còn.";
       case "submission_locked":
       case "task_locked":
-        return "Bài tập đã khóa nộp. Bản nháp vẫn còn trên thiết bị.";
+        return "Bài tập đã ngừng nhận bài. Bản nháp vẫn còn trên thiết bị.";
       case "stale_task":
       case "stale_revision":
         return "Giáo viên vừa cập nhật bài tập. Xem nội dung mới trước khi gửi lại.";

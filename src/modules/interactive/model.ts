@@ -58,13 +58,13 @@ export function validateInteractiveMaterial(
         ].includes(key) && !(key === "entry" && input.kind === "html"),
     )
   )
-    throw new Error("Invalid interactive material.");
+    throw new Error("Mô phỏng không hợp lệ.");
   if (
     input.kind === "html" &&
     (typeof input.entry !== "string" ||
       !/\.html?$/i.test(safePackagePath(input.entry)))
   )
-    throw new Error("Invalid interactive entry path.");
+    throw new Error("Đường dẫn mở mô phỏng không hợp lệ.");
   if (input.state !== undefined) {
     const state = input.state;
     if (
@@ -74,7 +74,7 @@ export function validateInteractiveMaterial(
       input.kind !== "html" ||
       !finiteParameter(state.value)
     )
-      throw new Error("Invalid interactive runtime state.");
+      throw new Error("Trạng thái mô phỏng không hợp lệ.");
   }
   if (input.prediction !== undefined) validatePrediction(input.prediction);
   return input as InteractiveMaterial;

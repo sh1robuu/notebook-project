@@ -1,22 +1,22 @@
 .classroom {
-  --classroom-ground: #f5f3f3;
-  --classroom-paper: #fff;
-  --classroom-ink: #28262a;
-  --classroom-muted: #625d65;
-  --classroom-edge: #e6e2e5;
+  --classroom-ground: var(--nb-canvas);
+  --classroom-paper: var(--nb-paper);
+  --classroom-ink: var(--nb-ink);
+  --classroom-muted: var(--nb-muted);
+  --classroom-edge: var(--nb-line);
   --classroom-control: #918a92;
-  --classroom-accent: #821a29;
-  --classroom-active: #f8edef;
-  --classroom-hover: #f2eff1;
+  --classroom-accent: var(--nb-brand);
+  --classroom-active: var(--nb-tint);
+  --classroom-hover: var(--nb-tint);
   --classroom-danger: #96231d;
-  --classroom-bar-height: 48px;
-  --classroom-target: 34px;
-  --classroom-radius: 6px;
+  --classroom-bar-height: 58px;
+  --classroom-target: 38px;
+  --classroom-radius: var(--nb-radius);
   --classroom-inset: 18px;
   min-height: 100dvh;
   background: var(--classroom-ground);
   color: var(--classroom-ink);
-  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-family: var(--nb-font);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -56,14 +56,14 @@
   padding: 5px 10px;
   border: 1px solid var(--classroom-control);
   border-radius: var(--classroom-radius);
-  background: var(--classroom-paper);
+  background-color: var(--classroom-paper);
   text-decoration: none;
   line-height: 1.35;
   cursor: pointer;
   touch-action: manipulation;
 }
 
-.classroom :is(button, .classroom-button, summary):hover {
+.classroom :is(button:enabled, .classroom-button, summary):hover {
   background: var(--classroom-hover);
 }
 
@@ -77,12 +77,13 @@
 .classroom .classroom-primary {
   background: var(--classroom-accent);
   border-color: var(--classroom-accent);
-  color: #fff;
+  color: var(--nb-paper);
   font-weight: 600;
 }
 
-.classroom .classroom-primary:hover {
-  background: #6c1220;
+.classroom .classroom-primary:not(:disabled):hover {
+  background: var(--nb-brand-hover);
+  border-color: var(--nb-brand-hover);
 }
 
 .classroom .classroom-primary:disabled {
@@ -101,11 +102,11 @@
   padding: 5px 8px;
   border: 1px solid var(--classroom-control);
   border-radius: var(--classroom-radius);
-  background: var(--classroom-paper);
+  background-color: var(--classroom-paper);
 }
 
 .classroom :is(input, select):disabled {
-  background: #f6f4f5;
+  background-color: #f6f4f5;
 }
 
 .classroom label {
@@ -113,7 +114,16 @@
   gap: 5px;
 }
 
-.classroom :where(a, button, input, select, summary, [tabindex]):focus-visible {
+.classroom
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex]
+  ):focus-visible {
   outline: 2px solid var(--classroom-accent);
   outline-offset: 2px;
 }
@@ -239,8 +249,8 @@
   padding: 14px;
   border: 1px solid var(--classroom-edge);
   border-radius: var(--classroom-radius);
-  background: var(--classroom-paper);
-  box-shadow: 0 6px 24px #28262a1a;
+  background-color: var(--classroom-paper);
+  box-shadow: var(--nb-shadow);
   overflow-wrap: anywhere;
 }
 
@@ -339,7 +349,7 @@
 .classroom-panel,
 .classroom-room {
   min-width: 0;
-  background: var(--classroom-paper);
+  background-color: var(--classroom-paper);
 }
 
 .classroom-room,
@@ -347,7 +357,7 @@
 .classroom-auth,
 .classroom-join > .classroom-panel {
   border: 1px solid var(--classroom-edge);
-  border-radius: 10px;
+  border-radius: var(--nb-radius);
 }
 
 .classroom-room {
@@ -436,7 +446,7 @@
 
 .classroom-room-heading {
   border-bottom: 1px solid var(--classroom-edge);
-  border-radius: 10px 10px 0 0;
+  border-radius: var(--nb-radius) 10px 0 0;
   padding-block: 13px 8px;
 }
 
@@ -585,8 +595,8 @@
   padding: 12px;
   border: 1px solid var(--classroom-edge);
   border-radius: var(--classroom-radius);
-  box-shadow: 0 6px 24px #28262a1a;
-  background: var(--classroom-paper);
+  box-shadow: var(--nb-shadow);
+  background-color: var(--classroom-paper);
 }
 
 .classroom-invitation {
@@ -671,17 +681,17 @@
   font-size: 12px;
 }
 
-.classroom dialog {
+.classroom dialog:not(.quiz-projection) {
   width: min(460px, calc(100vw - 32px));
   margin: auto;
   padding: var(--classroom-inset);
   border: 1px solid var(--classroom-edge);
-  border-radius: 10px;
+  border-radius: var(--nb-radius);
   color: var(--classroom-ink);
-  background: var(--classroom-paper);
+  background-color: var(--classroom-paper);
 }
 
-.classroom dialog p {
+.classroom dialog:not(.quiz-projection) p {
   margin-top: 8px;
 }
 
@@ -877,5 +887,118 @@
   .classroom:not([data-student]) .wordmark {
     justify-content: center;
     min-width: var(--classroom-target);
+  }
+}
+
+.classroom :is(input, select, textarea, button, label, fieldset) {
+  min-inline-size: 0;
+  box-sizing: border-box;
+}
+.classroom :is(button, summary, .classroom-button, input, textarea) {
+  transition:
+    border-color 0.16s,
+    background-color 0.16s,
+    color 0.16s;
+}
+.classroom :is(input, textarea, select):enabled:is(:hover, :focus-visible),
+.classroom button:enabled:hover {
+  border-color: var(--nb-brand);
+}
+.classroom :is(input[type="checkbox"], input[type="radio"]) {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  accent-color: var(--nb-brand);
+}
+.classroom :is(input, textarea)::placeholder {
+  color: var(--nb-muted);
+}
+.classroom :is(summary, button, .classroom-button) {
+  overflow-wrap: anywhere;
+}
+.classroom
+  :is(
+    details[open] > summary,
+    .classroom-back:hover,
+    .classroom-auth > a:not(.classroom-button)
+  ) {
+  color: var(--nb-brand-hover);
+  text-underline-offset: 0.2em;
+}
+.classroom-bar {
+  background: var(--nb-paper);
+  border-bottom: 1px solid var(--nb-line);
+}
+.classroom-brand h1 {
+  color: var(--nb-brand-hover);
+  font-size: 14px;
+}
+.classroom-auth,
+.classroom-join > .classroom-panel,
+.classroom dialog:not(.quiz-projection) {
+  padding: clamp(18px, 4vw, 30px);
+  border-radius: 16px;
+  box-shadow: var(--nb-shadow);
+}
+.classroom-auth > .classroom-button,
+.classroom-join-panel > .classroom-form > button {
+  width: 100%;
+  min-height: 46px;
+}
+.classroom-auth > .classroom-button,
+.classroom-join-panel > .classroom-form {
+  margin-top: 20px;
+}
+.classroom-join-panel > .classroom-form {
+  gap: 16px;
+}
+.classroom-join-panel > .classroom-form input {
+  min-height: 46px;
+  padding-inline: 12px;
+}
+.classroom-join-panel > .classroom-form label {
+  font-weight: 600;
+}
+.classroom-join-panel > .classroom-form input {
+  font-weight: 400;
+}
+.classroom-join-panel > .classroom-form + .classroom-muted {
+  text-align: center;
+}
+.classroom .classroom-notice {
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.classroom .classroom-room {
+  margin-top: 8px;
+}
+.classroom .classroom-rail-heading {
+  padding-block: 4px;
+}
+.classroom .classroom-rail-heading h2 {
+  min-width: 95px;
+}
+.classroom [aria-current="true"] {
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .classroom :is(input, textarea, select) {
+    font-size: 16px;
+  }
+  .classroom .classroom-person-actions .classroom-form {
+    width: min(276px, calc(100vw - 58px));
+  }
+  .classroom .classroom-bar nav {
+    flex: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .classroom *,
+  .classroom *::after,
+  .caller-panel * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
   }
 }

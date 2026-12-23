@@ -66,8 +66,8 @@ export function BoardClassroom({ engine }: { engine: BoardEngine }) {
             type="button"
             aria-haspopup="dialog"
             className="chrome-control"
-            aria-label="Live Quiz"
-            title="Live Quiz"
+            aria-label="Kiểm tra trực tiếp"
+            title="Kiểm tra trực tiếp"
             onClick={() => setOpening({ section: "quiz" })}
           >
             <Icon name="quiz" />

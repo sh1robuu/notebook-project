@@ -28,12 +28,12 @@ export default function TeacherTutor({ room, csrfToken, onDenied }: { room: Room
       </nav>
       <div className="study-status">
         <div className="study-flow"><strong>{view.enabled ? "Đang mở" : "Gia sư đang tắt"}</strong><span className="study-badge">{providerStates[view.providerStatus]}</span></div>
-        {!view.providers.length && <p>Máy chủ chưa cấp mô hình. Chỉ quản trị viên được cấu hình API trong môi trường thử nghiệm. Không nhập khóa tại đây. Bạn vẫn có thể chấm bài thủ công ở Chấm &amp; nhận xét.</p>}
+        {!view.providers.length && <p>Máy chủ chưa cấp mô hình. Chỉ quản trị viên được cấu hình API trong môi trường thử nghiệm. Không nhập khóa tại đây. Bạn vẫn có thể chấm bài thủ công ở Chấm và nhận xét.</p>}
         <label>Yêu cầu của phòng hôm nay · {view.usage.roomRequests}/{view.usage.roomRequestLimit}<progress value={view.usage.roomRequests} max={view.usage.roomRequestLimit}/></label>
         {view.usage.roomRequests >= view.usage.roomRequestLimit && <p role="status">Đã hết hạn mức. Thử lại sau 0 giờ UTC hoặc chấm thủ công.</p>}
         <details><summary>Giới hạn sử dụng</summary>
         <p>Mỗi ngày UTC, tối đa {view.usage.teacherRequestLimit} yêu cầu mỗi giáo viên và {view.usage.providerRequestLimit} toàn hệ thống. Phòng xử lý đồng thời {view.usage.concurrencyLimit} tác vụ, tối đa {view.usage.timeoutSeconds} giây mỗi tác vụ.</p>
-        <p>Giới hạn theo yêu cầu. Chưa có ngân sách tiền hoặc token theo ngày. Token và chi phí chỉ hiện nếu mô hình báo cáo.</p></details>
+        <p>Hạn mức tính theo số yêu cầu. Chi phí và số đơn vị văn bản chưa có giới hạn theo ngày và chỉ hiển thị nếu mô hình cung cấp số liệu.</p></details>
       </div>
       {view.activity && <div className="study-flow">
         <strong>{view.activity.title} · bản {view.activity.version}</strong>
@@ -99,7 +99,7 @@ function TutorSetup({ activity, providers, revision, allowGroup, busy, send, dra
       <div className="study-flow">
         {(["text", "math", "image"] as const).map((item) => <label key={item} className="study-choice">
           <input type="checkbox" checked={inputs.includes(item)} disabled={item === "image" && !selected?.supportsImages} onChange={(event) => setInputs((items) => event.target.checked ? [...items, item] : items.filter((v) => v !== item))} />
-          {{ text: "Văn bản", math: "Công thức", image: "Ảnh để chép lời" }[item]}
+          {{ text: "Văn bản", math: "Công thức", image: "Nhận dạng chữ trong ảnh" }[item]}
         </label>)}
       </div>
     </fieldset>
@@ -146,7 +146,7 @@ function ReviewJob({ job, view, label, busy, send, cancel }: { job: TeacherTutor
     {suggestion && <div className="study-job"><strong>Gợi ý từ AI · {suggestion.criterionMet ? "Đạt" : "Chưa đạt"}{suggestion.uncertain ? " · cần kiểm tra" : ""}</strong><p className="study-prose"><QuizText text={suggestion.feedback} /></p><p className="study-prose"><QuizText text={suggestion.explanation} /></p></div>}
     {job.result?.kind === "transcribe" && <p className="study-prose">Nội dung nhận dạng{job.result.uncertain ? " (chưa chắc chắn)" : ""}: <QuizText text={job.result.text} /></p>}
     {job.result?.kind === "reference" && <p className="study-prose">Bản đáp án gợi ý: <QuizText text={job.result.draft} /></p>}
-    <p className="classroom-muted">Token vào: {job.usage.inputTokens ?? "không báo"}; token ra: {job.usage.outputTokens ?? "không báo"}. {job.usage.estimatedMicrousd === null ? "Không có số chi phí." : `Ước tính: ${(job.usage.estimatedMicrousd / 1_000_000).toFixed(6)} USD.`}</p>
+    <p className="classroom-muted">Số đơn vị đầu vào: {job.usage.inputTokens ?? "không báo"} · đầu ra: {job.usage.outputTokens ?? "không báo"}. {job.usage.estimatedMicrousd === null ? "Không có số chi phí." : `Ước tính: ${(job.usage.estimatedMicrousd / 1_000_000).toFixed(6)} USD.`}</p>
     {(job.state === "RUNNING" || job.state === "QUEUED") && <div className="study-flow"><button type="button" onClick={cancel}>Hủy tác vụ</button></div>}
     {job.kind === "assess" && !["RUNNING","QUEUED","CANCELLED"].includes(job.state) && <form className="study-form" onSubmit={(event) => { event.preventDefault(); send({ type: "review", jobId: job.id, expectedRevision: job.revision, criterionMet: decision !== "reject" && met, feedback, reason, decision, release }); }}>
       <fieldset disabled={busy}><legend>Quyết định của giáo viên</legend>

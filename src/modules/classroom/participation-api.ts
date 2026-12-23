@@ -170,7 +170,7 @@ function sendBytes(
       reject(new ClassroomError(0, "upload"));
     request.onabort = () =>
       reject(
-        signal?.reason ?? new DOMException("Upload cancelled.", "AbortError"),
+        signal?.reason ?? new DOMException("Đã hủy tải lên.", "AbortError"),
       );
     request.onloadend = () => signal?.removeEventListener("abort", abort);
     signal?.addEventListener("abort", abort, { once: true });

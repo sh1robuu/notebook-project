@@ -1,7 +1,8 @@
 import { classroomEnabled, participationEnabled } from "../config/classroom.ts";
 import { Showcase } from "./Showcase.tsx";
 import { SiteLayout, EditorAction, Arrow } from "./SiteLayout.tsx";
-import { ProductImage } from "./ProductImage.tsx";
+import { LessonPreview } from "./LessonPreview.tsx";
+import { useEffect } from "react";
 
 const questions = [
   [
@@ -37,15 +38,29 @@ const questions = [
     "Tải tệp .teachboard để mở và chỉnh sửa lại trên máy khác. Khi muốn gửi bản chỉ để xem, hãy xuất PDF hoặc PNG.",
   ],
 ];
-const steps = [
-  "Giáo viên đăng nhập Google và mở phòng.",
-  "Học sinh quét mã QR hoặc nhập mã mời.",
-  "Giáo viên giao bài cho lớp.",
-  "Học sinh gửi bài làm từ thiết bị của mình.",
-  "Giáo viên xem, so sánh và chọn bài để trình chiếu.",
-];
-
 export function LandingPage({ editorAvailable }: { editorAvailable: boolean }) {
+  useEffect(() => {
+    if (
+      !("IntersectionObserver" in window) ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          if (isIntersecting) {
+            target.classList.add("arrived");
+            observer.unobserve(target);
+          }
+        }
+      },
+      { threshold: 0.09 },
+    );
+    document
+      .querySelectorAll("[data-arrive]")
+      .forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
   return (
     <SiteLayout available={editorAvailable} home>
       <main id="noi-dung">
@@ -56,104 +71,107 @@ export function LandingPage({ editorAvailable }: { editorAvailable: boolean }) {
         >
           <div className="hero-intro">
             <h1 id="hero-title">
-              Bảng giảng dạy
+              Bảng giảng cho
               <br />
-              <span>điện tử</span>
+              <em>
+                mỗi tiết học
+                <svg
+                  viewBox="0 0 368 26"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path d="M4 20 Q124 -3 362 10 Q170 7 58 23" />
+                </svg>
+              </em>
             </h1>
             <p>
-              Noteboard giúp giáo viên viết bảng, trình bày bài giảng và tương
-              tác với học sinh ngay trong tiết học.
+              Viết tay, vẽ đồ thị và ghi chú lên tài liệu ngay trong trình
+              duyệt. Mở thêm bảng nháp khi cả lớp muốn thử một cách giải khác.
             </p>
             <div className="hero-actions">
               <EditorAction available={editorAvailable} />
               <a className="text-link" href="#tinh-nang">
-                Khám phá tính năng <Arrow />
+                Xem tính năng <Arrow />
               </a>
             </div>
+            <small>Không cần cài đặt hay đăng nhập để viết bảng.</small>
           </div>
-          <figure className="hero-picture" data-ui>
-            <a
-              href="/product/overview.webp"
-              aria-label="Xem ảnh lớn của bảng giảng"
-            >
-              <ProductImage
-                hero
-                name="overview"
-                alt="Bảng kẻ ngang với đồ thị parabol, lời giải và các nét bút chú thích."
-              />
+          <LessonPreview />
+        </section>
+        <section className="showcase-section" id="tinh-nang">
+          <div className="site-frame" data-arrive>
+            <h2>Trên bảng có gì?</h2>
+            <Showcase />
+          </div>
+        </section>
+        <section
+          className="workflow-section site-frame"
+          id="lop-hoc"
+          data-arrive
+        >
+          <div className="workflow-copy">
+            <h2>Cả lớp cùng giải bài</h2>
+            <p>
+              {classroomEnabled
+                ? participationEnabled
+                  ? "Giao bài ngay trong giờ học. Xem lời giải của từng em rồi chọn những cách làm khác nhau để cả lớp cùng thảo luận."
+                  : "Mở phòng để học sinh tham gia bằng mã mời. Phiên bản này chưa hỗ trợ nộp bài."
+                : "Phiên bản này chưa mở phòng học trực tuyến. Bạn vẫn có thể dùng bảng cá nhân để giảng bài."}
+            </p>
+            <a className="text-link" href="#bat-dau">
+              {classroomEnabled ? "Cách vào lớp" : "Cách mở bảng"} <Arrow />
             </a>
-          </figure>
+          </div>
+          <ol className="workflow-list">
+            {[
+              "Giáo viên đăng nhập bằng Google và tạo phòng.",
+              "Học sinh quét mã QR hoặc nhập mã mời.",
+              ...(participationEnabled
+                ? [
+                    "Học sinh gửi bài từ điện thoại hoặc máy tính.",
+                    "Giáo viên chọn bài để trình chiếu.",
+                  ]
+                : []),
+            ].map((step, i) => (
+              <li key={step}>
+                <span aria-hidden="true">{i + 1}</span>
+                {step}
+              </li>
+            ))}
+          </ol>
         </section>
-        <section className="site-frame showcase-section" id="tinh-nang">
-          <h2>Từ nét bút đến bài giảng</h2>
-          <Showcase />
-        </section>
-        <section className="workflow-section" id="lop-hoc">
-          <div className="site-frame workflow-inner">
-            <div>
-              <h2>Cùng lớp chữa bài</h2>
-              <p>
-                {classroomEnabled
-                  ? participationEnabled
-                    ? "Mở phòng để học sinh tham gia từ điện thoại."
-                    : "Bạn có thể mở phòng và mời học sinh. Tính năng giao và nhận bài chưa được bật ở đây."
-                  : "Lớp học trực tuyến chưa được bật trên phiên bản này."}
-              </p>
-              <a href="#bat-dau" className="text-link">
-                Cách vào lớp <Arrow />
+        <section id="bat-dau" className="start-section">
+          <div className="site-frame" data-arrive>
+            <h2>Bạn muốn bắt đầu từ đâu?</h2>
+            <div className="start-links">
+              <a href={editorAvailable ? "/app" : "/help"}>
+                Bảng cá nhân <Arrow />
+                <span>
+                  Viết ngay trên trình duyệt. Bài giảng tự lưu trên máy này.
+                </span>
               </a>
+              {classroomEnabled && (
+                <>
+                  <a href="/classroom">
+                    Giáo viên <Arrow />
+                    <span>
+                      Đăng nhập bằng Google để tạo phòng và lấy mã mời.
+                    </span>
+                  </a>
+                  <a href="/join">
+                    Học sinh <Arrow />
+                    <span>Nhập mã mời của thầy cô và điền tên để vào lớp.</span>
+                  </a>
+                </>
+              )}
             </div>
-            <ol className="workflow-list">
-              {steps.map((step, i) => (
-                <li key={step}>
-                  <span aria-hidden="true">{i + 1}</span>
-                  {step}
-                </li>
-              ))}
-            </ol>
           </div>
         </section>
-        <section className="site-frame ai-section" id="tro-giang">
-          <h2>Ai duyệt phản hồi của AI?</h2>
-          <p>
-            Khi dịch vụ AI được bật, giáo viên đặt mục tiêu và duyệt câu hỏi
-            trước khi học sinh trả lời. AI có thể gợi ý nhận xét. Giáo viên kiểm
-            tra kết quả và quyết định điểm cuối cùng.
-          </p>
-        </section>
-        <section className="site-frame start-section" id="bat-dau">
-          <h2>Bạn muốn bắt đầu từ đâu?</h2>
+        <section className="faq-section site-frame" id="hoi-dap" data-arrive>
           <div>
-            <a href={editorAvailable ? "/app" : "/help"}>
-              Bảng cá nhân <Arrow />
-              <span>Viết ngay trên trình duyệt, không cần tài khoản.</span>
-            </a>
-            {classroomEnabled ? (
-              <>
-                <a href="/classroom">
-                  Giáo viên <Arrow />
-                  <span>Đăng nhập bằng Google để tạo phòng và lấy mã mời.</span>
-                </a>
-                <a href="/join">
-                  Học sinh <Arrow />
-                  <span>
-                    Nhập mã mời của giáo viên hoặc quét mã QR trên bảng.
-                  </span>
-                </a>
-              </>
-            ) : (
-              <p>
-                Giáo viên và học sinh cần dùng phiên bản có bật lớp học để tạo
-                phòng và nhập mã mời.
-              </p>
-            )}
-          </div>
-        </section>
-        <section className="faq-section site-frame" id="hoi-dap">
-          <div className="faq-heading">
             <h2>Câu hỏi thường gặp</h2>
-            <a className="text-link" href="/help">
-              Hướng dẫn sử dụng <Arrow />
+            <a href="/help" className="text-link">
+              Đọc hướng dẫn <Arrow />
             </a>
           </div>
           <div className="faq-list">
@@ -166,12 +184,21 @@ export function LandingPage({ editorAvailable }: { editorAvailable: boolean }) {
                 <p>{a}</p>
               </details>
             ))}
+            <details id="tro-giang">
+              <summary>
+                Ai duyệt nhận xét của AI?<span aria-hidden="true">+</span>
+              </summary>
+              <p>
+                Khi bật trợ giảng AI, giáo viên kiểm tra câu hỏi, duyệt nhận xét
+                và quyết định điểm cuối cùng.
+              </p>
+            </details>
           </div>
         </section>
         <section className="closing-section">
-          <div className="site-frame closing-inner">
-            <h2>Viết trang đầu tiên</h2>
-            <EditorAction available={editorAvailable} label="Thử Noteboard" />
+          <div className="site-frame closing-inner" data-arrive>
+            <h2>Thử viết vài dòng lên bảng</h2>
+            <EditorAction available={editorAvailable} />
           </div>
         </section>
       </main>

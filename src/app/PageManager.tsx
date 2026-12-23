@@ -1,3 +1,6 @@
+function pageLabel(name: string) {
+  return name.replace(/^Page (\d+)$/, "Trang $1");
+}
 import {
   createContext,
   useCallback,
@@ -131,13 +134,13 @@ export function PageManager({
         aria-labelledby="delete-page-title"
         onCancel={() => setDeleting(null)}
       >
-        <h2 id="delete-page-title">Delete this page?</h2>
+        <h2 id="delete-page-title">Xóa trang này?</h2>
         <p>
-          Objects on this page will be removed. Scratchpad content stays. You
-          can undo this while the lesson is open.
+          Mọi đối tượng trên trang sẽ bị xóa. Bảng nháp vẫn được giữ nguyên. Bạn
+          có thể hoàn tác trước khi đóng bài giảng.
         </p>
         <div className="dialog-actions">
-          <button onClick={() => setDeleting(null)}>Cancel</button>
+          <button onClick={() => setDeleting(null)}>Hủy</button>
           <button
             className="danger"
             onClick={() => {
@@ -145,7 +148,7 @@ export function PageManager({
               setDeleting(null);
             }}
           >
-            Confirm delete page
+            Xóa trang
           </button>
         </div>
       </dialog>
@@ -173,7 +176,7 @@ function usePages(engine: BoardEngine) {
 export function PageRailToggle() {
   const ui = useContext(PageContext);
   if (!ui?.available) return null;
-  const name = ui.open ? "Hide page list" : "Show page list";
+  const name = ui.open ? "Ẩn danh sách trang" : "Hiện danh sách trang";
   return (
     <button
       type="button"
@@ -224,7 +227,7 @@ function ThumbnailRail({ ui }: { ui: PageUI }) {
     <aside
       className="page-rail"
       id="page-thumbnail-rail"
-      aria-label="Page thumbnails"
+      aria-label="Ảnh thu nhỏ các trang"
       data-board-controls
       onKeyDown={(event) => {
         if (event.key !== "Escape" || docked) return;
@@ -235,7 +238,7 @@ function ThumbnailRail({ ui }: { ui: PageUI }) {
     >
       <div className="page-rail-heading">
         <span>
-          Pages <small>{pages.length}</small>
+          Trang <small>{pages.length}</small>
         </span>
         <AddPage
           engine={engine}
@@ -246,7 +249,7 @@ function ThumbnailRail({ ui }: { ui: PageUI }) {
         ref={scroller}
         className="page-list"
         role="list"
-        aria-label="Page previews"
+        aria-label="Xem trước các trang"
         onScroll={(event) => {
           const top = event.currentTarget.scrollTop;
           setView((previous) => ({ ...previous, top }));
@@ -270,8 +273,8 @@ function ThumbnailRail({ ui }: { ui: PageUI }) {
                 <button
                   type="button"
                   className="page-preview-button"
-                  title={page.name}
-                  aria-label={`Page ${number}: ${page.name}`}
+                  title={pageLabel(page.name)}
+                  aria-label={`Trang ${number} · ${pageLabel(page.name)}`}
                   aria-current={page.id === current.id ? "page" : undefined}
                   onClick={(event) => {
                     engine.pages.navigate(page.id);
@@ -303,22 +306,22 @@ function ThumbnailRail({ ui }: { ui: PageUI }) {
         <div
           className="page-rail-actions"
           role="group"
-          aria-label="Selected page actions"
+          aria-label="Thao tác với trang đã chọn"
         >
           <PageButton
-            name="Move selected page up"
+            name="Di chuyển trang đã chọn lên trên"
             icon="up"
             disabled={index === 0}
             onClick={() => engine.pages.move(-1)}
           />
           <PageButton
-            name="Move selected page down"
+            name="Di chuyển trang đã chọn xuống dưới"
             icon="down"
             disabled={index === pages.length - 1}
             onClick={() => engine.pages.move(1)}
           />
           <PageButton
-            name="Remove selected page"
+            name="Xóa trang đã chọn"
             icon="trash"
             disabled={pages.length === 1}
             onClick={() => confirmDelete(current.id)}
@@ -340,28 +343,28 @@ function Navigation({ ui }: { ui: PageUI }) {
   return (
     <nav
       className="page-navigation"
-      aria-label="Lesson pages"
+      aria-label="Các trang bài giảng"
       data-board-controls
     >
       <PageButton
-        name="Previous page"
+        name="Trang trước"
         icon="previousBuild"
         disabled={index === 0}
         onClick={() => engine.pages.step(-1)}
       />
       <span data-testid="page-position" aria-live="polite">
-        Page {index + 1} of {pages.length}
+        Trang {index + 1} trên {pages.length}
       </span>
       <PageButton
-        name="Next page"
+        name="Trang sau"
         icon="nextBuild"
         disabled={index === pages.length - 1}
         onClick={() => engine.pages.step(1)}
       />
       <select
         className="page-jump"
-        title="Jump to page"
-        aria-label="Jump to page"
+        title="Đến trang"
+        aria-label="Đến trang"
         value={current.id}
         onChange={(event) =>
           engine.pages.navigate(event.target.value as TLPageId)
@@ -369,7 +372,7 @@ function Navigation({ ui }: { ui: PageUI }) {
       >
         {pages.map((page, pageIndex) => (
           <option key={page.id} value={page.id}>
-            {pageIndex + 1} · {page.name}
+            {pageIndex + 1} · {pageLabel(page.name)}
           </option>
         ))}
       </select>
@@ -422,7 +425,7 @@ function AddPage({
 }) {
   return (
     <PageButton
-      name="Add page"
+      name="Thêm trang"
       icon="pagePlus"
       disabled={disabled}
       onClick={() => engine.pages.add()}
@@ -451,14 +454,14 @@ function PageSettings({ ui }: { ui: PageUI }) {
       <summary
         className="page-icon-control"
         role="button"
-        title="Page settings"
-        aria-label="Page settings"
+        title="Cài đặt trang"
+        aria-label="Cài đặt trang"
         ref={summary}
       >
         <Icon name="more" />
       </summary>
       <div className="page-settings">
-        <strong>Page {index + 1}</strong>
+        <strong>Trang {index + 1}</strong>
         <div className="page-settings-actions">
           <button
             type="button"
@@ -467,41 +470,41 @@ function PageSettings({ ui }: { ui: PageUI }) {
               engine.pages.fitWidth();
             }}
           >
-            Fit page width
+            Vừa chiều rộng trang
           </button>
           <button
             type="button"
             disabled={readonly || pages.length >= MAX_PAGES}
             onClick={() => engine.pages.duplicate()}
           >
-            Duplicate page
+            Nhân bản trang
           </button>
           <button
             type="button"
             disabled={readonly || index === 0}
             onClick={() => engine.pages.move(-1)}
           >
-            Move page earlier
+            Chuyển trang lên
           </button>
           <button
             type="button"
             disabled={readonly || index === pages.length - 1}
             onClick={() => engine.pages.move(1)}
           >
-            Move page later
+            Chuyển trang xuống
           </button>
           <button
             type="button"
             disabled={readonly || pages.length === 1}
             onClick={() => confirmDelete(current.id)}
           >
-            Delete page
+            Xóa trang
           </button>
         </div>
         <label>
-          Paper style
+          Kiểu giấy
           <select
-            aria-label="Paper style"
+            aria-label="Kiểu giấy"
             disabled={paperDisabled}
             value={paper.pattern ?? "blank"}
             onChange={(event) => {
@@ -513,15 +516,15 @@ function PageSettings({ ui }: { ui: PageUI }) {
               });
             }}
           >
-            <option value="blank">Blank</option>
-            <option value="ruled">Ruled notebook</option>
-            <option value="grid">Grid</option>
-            <option value="dotted">Dotted</option>
+            <option value="blank">Giấy trắng trơn</option>
+            <option value="ruled">Kẻ ngang</option>
+            <option value="grid">Ô vuông</option>
+            <option value="dotted">Chấm bi</option>
           </select>
         </label>
         {paper.pattern === "ruled" ? (
           <label>
-            Title guide
+            Khung tiêu đề
             <input
               type="checkbox"
               checked={!!paper.titleGuide}
@@ -533,9 +536,9 @@ function PageSettings({ ui }: { ui: PageUI }) {
           </label>
         ) : null}
         <label>
-          Paper color
+          Màu giấy
           <select
-            aria-label="Paper color"
+            aria-label="Màu giấy"
             disabled={paperDisabled}
             value={paper.color}
             onChange={(event) =>
@@ -544,15 +547,15 @@ function PageSettings({ ui }: { ui: PageUI }) {
               })
             }
           >
-            <option value="white">White</option>
-            <option value="dark">Dark</option>
-            <option value="green">Green</option>
+            <option value="white">Trắng</option>
+            <option value="dark">Tối</option>
+            <option value="green">Xanh lá</option>
           </select>
         </label>
         <label>
-          Paper size
+          Khổ giấy
           <select
-            aria-label="Paper size"
+            aria-label="Khổ giấy"
             disabled={paperDisabled}
             value={
               paper.kind !== "blank"
@@ -571,18 +574,18 @@ function PageSettings({ ui }: { ui: PageUI }) {
           >
             {paper.kind !== "blank" ? (
               <option value={paper.kind}>
-                {paper.kind === "pdf" ? "PDF" : "Slide"} ·{" "}
+                {paper.kind === "pdf" ? "PDF" : "Trang chiếu"} ·{" "}
                 {Math.round(paper.width)} × {Math.round(paper.height)}
               </option>
             ) : null}
-            <option value="board">Board · 1280 × 960</option>
+            <option value="board">Bảng · 1280 × 960</option>
             <option value="a4">A4 · 1123 × 794</option>
           </select>
         </label>
         <label>
-          Paper orientation
+          Hướng giấy
           <select
-            aria-label="Paper orientation"
+            aria-label="Hướng giấy"
             disabled={paperDisabled}
             value={paper.width >= paper.height ? "landscape" : "portrait"}
             onChange={(event) => {
@@ -596,14 +599,14 @@ function PageSettings({ ui }: { ui: PageUI }) {
                 });
             }}
           >
-            <option value="landscape">Landscape</option>
-            <option value="portrait">Portrait</option>
+            <option value="landscape">Ngang</option>
+            <option value="portrait">Dọc</option>
           </select>
         </label>
         {paper.kind === "blank" ? (
           <p>
-            Paper guides stay with the lesson. PDF and PNG exports use the paper
-            color without guides.
+            Các đường kẻ được lưu cùng bài giảng. Khi xuất PDF hoặc PNG, chỉ màu
+            giấy được giữ lại.
           </p>
         ) : null}
         <button
@@ -621,11 +624,11 @@ function PageSettings({ ui }: { ui: PageUI }) {
             summary.current?.focus();
           }}
         >
-          {state.extension ? "Cancel page extension" : "Arm page extension"}
+          {state.extension
+            ? "Tắt vuốt để thêm trang"
+            : "Bật vuốt để thêm trang"}
         </button>
-        <p>
-          Arm the extension and swipe up on the last page to add a blank page.
-        </p>
+        <p>Bật tùy chọn này rồi vuốt lên ở trang cuối để thêm trang trắng.</p>
       </div>
     </details>
   );
@@ -656,7 +659,7 @@ function Preview({
     <span className="page-preview-frame">
       {url ? (
         <img
-          alt={`Preview of page ${number}`}
+          alt={`Xem trước trang ${number}`}
           src={url}
           width={112}
           height={83}
@@ -664,7 +667,7 @@ function Preview({
         />
       ) : (
         <span className="page-preview-pending" aria-hidden="true">
-          Preview…
+          Đang tải…
         </span>
       )}
     </span>

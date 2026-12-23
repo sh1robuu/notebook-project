@@ -40,14 +40,13 @@ export function replaceBlock(
         : block;
     });
   const next = updateContainers(model, map);
-  if (!found)
-    throw new Error("The source block is missing. Reopen the current draft.");
+  if (!found) throw new Error("Thiếu khối gốc. Hãy mở lại bản nháp.");
   return validateDocument(next);
 }
 export function insertParagraph(
   model: DocumentModel,
   afterId: string | null,
-  text = "New explanation",
+  text = "Lời giải thích mới",
 ): { document: DocumentModel; blockId: string } {
   const blockId = "block:" + crypto.randomUUID();
   const block: ParagraphBlock = {
@@ -64,9 +63,7 @@ export function insertParagraph(
     ? copy.blocks.findIndex((block) => block.id === afterId)
     : copy.blocks.length - 1;
   if (afterId && index < 0)
-    throw new Error(
-      "Select a top-level block before inserting an explanation.",
-    );
+    throw new Error("Chọn một khối cấp cao nhất để thêm lời giải thích.");
   copy.blocks.splice(index + 1, 0, block);
   copy.revision++;
   return { document: validateDocument(copy), blockId };
@@ -96,7 +93,7 @@ export function deleteBlock(model: DocumentModel, id: string): DocumentModel {
           : block,
       );
   const next = updateContainers(model, map);
-  if (!found) throw new Error("The source block is missing.");
+  if (!found) throw new Error("Thiếu khối gốc.");
   const remaining = new Set(walkBlocks(next).map((block) => block.id));
   for (const section of next.sections)
     if (section.afterBlockId && !remaining.has(section.afterBlockId))

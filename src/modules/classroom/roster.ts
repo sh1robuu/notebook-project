@@ -307,7 +307,7 @@ export function randomInteger(bound: number, readWord = randomWord): number {
   do {
     word = readWord();
     if (!Number.isInteger(word) || word < 0 || word >= space)
-      throw new RangeError("Random word is outside uint32 range.");
+      throw new RangeError("Giá trị ngẫu nhiên nằm ngoài phạm vi số nguyên 32 bit không dấu.");
   } while (word >= limit);
   return word % bound;
 }

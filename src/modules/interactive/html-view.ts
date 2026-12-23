@@ -91,11 +91,11 @@ const folderOf = (path: string) => path.slice(0, path.lastIndexOf("/") + 1);
 
 function decodeText(bytes: Uint8Array, limit: number, description: string) {
   if (bytes.length > limit)
-    throw new Error(description + " exceeds its text limit.");
+    throw new Error(description + " vượt giới hạn văn bản.");
   try {
     return decoder.decode(bytes);
   } catch {
-    throw new Error(description + " must use UTF-8.");
+    throw new Error(description + " phải dùng UTF-8.");
   }
 }
 
@@ -154,7 +154,7 @@ function binaryResource(path: string, bytes: Uint8Array): BinaryResource {
         return { mime: "video/webm" };
       break;
   }
-  throw new Error("Unsupported or invalid package media.");
+  throw new Error("Tệp đa phương tiện không hợp lệ.");
 }
 
 function resolveLocalPath(base: string, raw: string) {
@@ -164,7 +164,7 @@ function resolveLocalPath(base: string, raw: string) {
     /^[/?#]/.test(raw) ||
     /[\\:\u0000-\u001f\u007f?#]/.test(raw)
   )
-    throw new Error("Expected a relative package path.");
+    throw new Error("Cần đường dẫn tương đối trong gói.");
   const resolved = folderOf(base).split("/").filter(Boolean);
   for (const token of raw.split("/")) {
     const part = decodeURIComponent(token);
@@ -173,10 +173,10 @@ function resolveLocalPath(base: string, raw: string) {
       /[\\/:?#\u0000-\u001f\u007f]/.test(part) ||
       ((part === "." || part === "..") && part !== token)
     )
-      throw new Error("Malformed package resource path.");
+      throw new Error("Đường dẫn không hợp lệ.");
     if (part === ".") continue;
     if (part === "..") {
-      if (!resolved.length) throw new Error("Resource escapes the package.");
+      if (!resolved.length) throw new Error("Tài nguyên nằm ngoài gói.");
       resolved.pop();
     } else resolved.push(part);
   }
@@ -189,7 +189,7 @@ export function compileHtml(
   diagnose: (code: HtmlDiagnostic["code"], message: string) => void,
 ) {
   const document = parse(
-    decodeText(files.get(entry)!, MAX_HTML_BYTES, "Entry HTML"),
+    decodeText(files.get(entry)!, MAX_HTML_BYTES, "Tệp HTML chính"),
   );
   const casePaths = new Map(
     [...files.keys()].map((path) => [path.toLowerCase(), path]),
@@ -201,11 +201,10 @@ export function compileHtml(
   let styleChars = 0;
   let references = 0;
   function locate(base: string, raw: string) {
-    if (++references > 2_000)
-      throw new Error("HTML resource reference limit exceeded.");
+    if (++references > 2_000) throw new Error("Quá nhiều liên kết tài nguyên.");
     const reference = raw.trim();
     if (/^(?:https?:)?\/\//i.test(reference)) {
-      diagnose("network", "External resource blocked: " + reference);
+      diagnose("network", "Đã chặn tài nguyên ngoài: " + reference);
       return;
     }
     let path: string;
@@ -214,7 +213,7 @@ export function compileHtml(
     } catch {
       diagnose(
         "unsupported",
-        "Unsafe or unsupported resource path: " + reference,
+        "Đường dẫn không an toàn hoặc chưa hỗ trợ: " + reference,
       );
       return;
     }
@@ -224,9 +223,13 @@ export function compileHtml(
     if (matching)
       diagnose(
         "case",
-        "Case mismatch: " + path + " (package contains " + matching + ").",
+        "Sai chữ hoa hoặc chữ thường: " +
+          path +
+          " (trong gói có " +
+          matching +
+          ").",
       );
-    else diagnose("missing", "Missing resource: " + path);
+    else diagnose("missing", "Thiếu tài nguyên: " + path);
   }
 
   function embed(base: string, ref: string, kinds: ResourceKind[]) {
@@ -239,19 +242,17 @@ export function compileHtml(
       try {
         format = binaryResource(path, bytes);
       } catch {
-        diagnose("unsupported", "Unsupported or invalid local media: " + path);
+        diagnose("unsupported", "Tệp đa phương tiện không hợp lệ: " + path);
         return;
       }
       if (!kinds.some((kind) => format.mime.startsWith(kind + "/"))) {
-        diagnose("unsupported", "Unexpected resource type: " + path);
+        diagnose("unsupported", "Sai loại tài nguyên: " + path);
         return;
       }
       binaryBytes += bytes.length;
       pixels += format.pixels ?? 0;
       if (binaryBytes > MAX_INLINE_BYTES || pixels > MAX_INLINE_PIXELS)
-        throw new Error(
-          "Referenced HTML media exceeds the preview memory limit.",
-        );
+        throw new Error("Tệp đa phương tiện vượt giới hạn bộ nhớ xem trước.");
       binary = {
         mime: format.mime,
         url: "data:" + format.mime + ";base64," + base64(bytes),
@@ -259,7 +260,7 @@ export function compileHtml(
       binaries.set(path, binary);
     }
     if (!kinds.some((kind) => binary.mime.startsWith(kind + "/"))) {
-      diagnose("unsupported", "Unexpected resource type: " + path);
+      diagnose("unsupported", "Sai loại tài nguyên: " + path);
       return;
     }
     return binary;
@@ -267,10 +268,10 @@ export function compileHtml(
 
   function css(source: string, path: string) {
     if (source.length > MAX_STYLE_BYTES)
-      throw new Error("HTML style exceeds its text limit.");
+      throw new Error("Mã định dạng HTML quá dài.");
     styleChars += source.length;
     if (styleChars > 1_000_000)
-      throw new Error("Combined HTML styles exceed the text limit.");
+      throw new Error("Tổng mã định dạng HTML quá dài.");
     // Allow only ordinary url() literals. In particular, image-set() can
     // load a quoted data URL without calling url(), bypassing asset checks.
     const withoutComments = source.replace(/\/\*[\s\S]*?\*\//g, " ");
@@ -281,23 +282,19 @@ export function compileHtml(
     ) {
       diagnose(
         "unsupported",
-        "CSS imports, escaped and dynamic resource references are unsupported: " +
-          path,
+        "Chưa hỗ trợ liên kết CSS động, ký tự thoát hoặc lệnh nhập: " + path,
       );
       for (const external of withoutComments.matchAll(
         /(?:https?:)?\/\/[^\s)"';]+/gi,
       )) {
         if (++references > 2_000)
-          throw new Error("HTML resource reference limit exceeded.");
-        diagnose("network", "External resource blocked: " + external[0]);
+          throw new Error("Quá nhiều liên kết tài nguyên.");
+        diagnose("network", "Đã chặn tài nguyên ngoài: " + external[0]);
       }
       return "";
     }
     if (/<\/?style\b|<\/?script\b/i.test(source)) {
-      diagnose(
-        "unsupported",
-        "CSS contains an unsafe markup delimiter: " + path,
-      );
+      diagnose("unsupported", "CSS chứa dấu phân cách không an toàn: " + path);
       return "";
     }
     let added = 0;
@@ -315,7 +312,7 @@ export function compileHtml(
         if (!url) return "none";
         added += url.length;
         if (added > MAX_VIEW_CHARS)
-          throw new Error("Compiled HTML preview exceeds its size limit.");
+          throw new Error("Bản xem trước HTML quá lớn.");
         return 'url("' + url + '")';
       },
     );
@@ -329,8 +326,7 @@ export function compileHtml(
   let chars = parts.reduce((sum, part) => sum + part.length, 0);
   const append = (part: string) => {
     chars += part.length;
-    if (chars > MAX_VIEW_CHARS)
-      throw new Error("Compiled HTML preview exceeds its size limit.");
+    if (chars > MAX_VIEW_CHARS) throw new Error("Bản xem trước HTML quá lớn.");
     parts.push(part);
   };
   let nodes = 0;
@@ -340,7 +336,7 @@ export function compileHtml(
     depth: number,
   ) {
     if (++nodes > 20_000 || depth > 100)
-      throw new Error("HTML node/depth limit exceeded.");
+      throw new Error("HTML quá nhiều phần tử hoặc cấp lồng nhau.");
     if (node.nodeName === "#text" && "value" in node) {
       if (parent !== "head") append(escape(node.value));
       return;
@@ -353,11 +349,11 @@ export function compileHtml(
     if (node.namespaceURI !== HTML_NS || drop.has(tag)) {
       diagnose(
         "unsupported",
-        "Removed <" +
+        "Đã bỏ <" +
           tag +
           ">." +
           (tag === "script"
-            ? " Authored JavaScript, modules and dynamic imports are disabled."
+            ? " Đã tắt JavaScript, mô-đun và lệnh nhập động."
             : ""),
       );
       if (tag === "script" && attrs.get("src"))
@@ -367,7 +363,10 @@ export function compileHtml(
     if (tag === "title") return;
     if (tag === "base" || tag === "meta") {
       if (tag === "base" || attrs.has("http-equiv"))
-        diagnose("unsupported", "Removed <" + tag + "> navigation or policy.");
+        diagnose(
+          "unsupported",
+          "Đã bỏ <" + tag + "> liên quan đến điều hướng hoặc chính sách.",
+        );
       return;
     }
     if (tag === "style" || tag === "link") {
@@ -385,23 +384,23 @@ export function compileHtml(
           let style = styles.get(source.path);
           if (style === undefined) {
             style = css(
-              decodeText(source.bytes, MAX_STYLE_BYTES, "Stylesheet"),
+              decodeText(source.bytes, MAX_STYLE_BYTES, "Tệp định dạng"),
               source.path,
             );
             styles.set(source.path, style);
           }
           append("<style>" + style + "</style>");
         } else if (source)
-          diagnose("unsupported", "Expected a local CSS file: " + source.path);
+          diagnose("unsupported", "Cần tệp CSS cục bộ: " + source.path);
       } else {
-        diagnose("unsupported", "Removed unsupported link resource.");
+        diagnose("unsupported", "Đã bỏ liên kết chưa hỗ trợ.");
         if (attrs.get("href")) locate(entry, attrs.get("href")!);
       }
       return;
     }
     if (!tags.has(tag)) {
       if (tag !== "html" && tag !== "head" && tag !== "body")
-        diagnose("unsupported", "Removed unsupported <" + tag + "> behavior.");
+        diagnose("unsupported", "Đã bỏ chức năng của <" + tag + ">.");
       if (
         tag === "a" &&
         attrs.get("href") &&
@@ -413,14 +412,11 @@ export function compileHtml(
     }
     const inputType = (attrs.get("type") ?? "text").toLowerCase();
     if (tag === "input" && !allowedInputs.has(inputType)) {
-      diagnose("unsupported", "Removed unsupported input type: " + inputType);
+      diagnose("unsupported", "Đã bỏ kiểu nhập chưa hỗ trợ: " + inputType);
       return;
     }
     if (tag === "source" && parent !== "audio" && parent !== "video") {
-      diagnose(
-        "unsupported",
-        "Only audio/video source elements are supported.",
-      );
+      diagnose("unsupported", "Chỉ hỗ trợ nguồn âm thanh và video.");
       return;
     }
     append("<" + tag);
@@ -430,7 +426,7 @@ export function compileHtml(
         name === "srcset" ||
         name === "contenteditable"
       ) {
-        diagnose("unsupported", "Removed unsupported HTML attribute: " + name);
+        diagnose("unsupported", "Đã bỏ thuộc tính HTML chưa hỗ trợ: " + name);
       } else if (name === "style") {
         append(attr("style", css(value, entry)));
       } else if (

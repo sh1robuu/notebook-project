@@ -124,7 +124,7 @@ export class WordTeachingController {
       );
     // Current-page session changes need the same synchronous reactive tracking as
     // page metadata; a frame-throttled store listener can publish the prior page.
-    this.#dispose = react("Word teaching page", () => this.#sync());
+    this.#dispose = react("Trang dạy từ Word", () => this.#sync());
     this.#shapeDisposers.push(
       editor.sideEffects.registerBeforeCreateHandler("shape", (shape) =>
         this.#anchorRecord(shape),

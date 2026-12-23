@@ -1,9 +1,9 @@
 .science-room {
-  --teal: #09685e;
-  --edge: #d8e3e8;
+  --sc-accent: var(--nb-brand);
+  --edge: var(--nb-line);
   box-sizing: border-box;
-  color: #16344a;
-  background: white;
+  color: var(--nb-ink);
+  background-color: var(--nb-paper);
   max-width: 98vw;
   width: 1180px;
   height: min(90dvh, 900px);
@@ -12,10 +12,8 @@
   border-radius: 16px;
   padding: 0;
   margin: auto;
-  box-shadow: 0 16px 80px #0c203747;
-  font:
-    14px/1.5 system-ui,
-    sans-serif;
+  box-shadow: var(--nb-shadow);
+  font: 14px/1.5 var(--nb-font);
 }
 .science-room[open] {
   display: flex;
@@ -31,12 +29,12 @@
 .science-room :is(button, input, select, textarea) {
   color: inherit;
   font: inherit;
-  border: 1px solid #c9d7de;
-  background: white;
+  border: 1px solid var(--nb-line);
+  background-color: var(--nb-paper);
   border-radius: 8px;
   min-height: 38px;
   padding: 6px 10px;
-  accent-color: var(--teal);
+  accent-color: var(--sc-accent);
 }
 .science-room input:is([type="range"], [type="checkbox"]) {
   min-height: 20px;
@@ -50,19 +48,19 @@
   font-weight: 600;
 }
 .science-room button:hover {
-  background: #edf6f6;
+  background: var(--nb-tint);
 }
 .science-room button:disabled {
   opacity: 0.5;
   cursor: default;
 }
 .science-room :is(.sc-primary, button[aria-pressed="true"]) {
-  background: var(--teal);
+  background: var(--sc-accent);
   color: white;
-  border-color: var(--teal);
+  border-color: var(--sc-accent);
 }
 .science-room :focus-visible {
-  outline: 3px solid #2686d2;
+  outline: 3px solid var(--nb-brand);
   outline-offset: 2px;
 }
 .science-room :is(header, footer, header > div),
@@ -127,11 +125,11 @@
   font-size: 17px;
 }
 .sc-item small {
-  color: var(--teal);
+  color: var(--sc-accent);
   font-weight: 650;
 }
 .sc-item span {
-  color: #526879;
+  color: var(--nb-muted);
 }
 .science-room .sc-star {
   position: absolute;
@@ -154,8 +152,8 @@
   margin-top: 0;
 }
 .sc-formula {
-  color: #115d59;
-  background: #ecf6f4;
+  color: var(--nb-brand-hover);
+  background: var(--nb-tint);
   border-radius: 8px;
   padding: 12px;
 }
@@ -214,7 +212,7 @@
 }
 .sc-readings span {
   font-size: 13px;
-  color: #526879;
+  color: var(--nb-muted);
 }
 .sc-readings b {
   font-size: 16px;
@@ -276,4 +274,14 @@
     min-height: 30px;
   }
 }
-@media(min-width:851px){.sc-model{grid-template-rows:minmax(0,1fr)}.sc-model>main,.sc-model>aside{overflow:auto;scrollbar-gutter:stable;padding-right:7px}}
+@media (min-width: 851px) {
+  .sc-model {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .sc-model > main,
+  .sc-model > aside {
+    overflow: auto;
+    scrollbar-gutter: stable;
+    padding-right: 7px;
+  }
+}

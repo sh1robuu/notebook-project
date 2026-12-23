@@ -35,7 +35,7 @@ const pngBytes = async (canvas: HTMLCanvasElement) =>
       await new Promise<Blob>((resolve, reject) =>
         canvas.toBlob(
           (blob) =>
-            blob ? resolve(blob) : reject(new Error("PNG encoding failed.")),
+            blob ? resolve(blob) : reject(new Error("Không tạo được ảnh PNG.")),
           "image/png",
         ),
       )
@@ -65,10 +65,7 @@ function selectedBounds(editor: Editor, ids: TLShapeId[]) {
     const b = editor.getShapePageBounds(id);
     if (b) result = result ? result.union(b) : b.clone();
   }
-  if (!result)
-    throw new Error(
-      "Select at least one object before exporting selected objects.",
-    );
+  if (!result) throw new Error("Hãy chọn ít nhất một đối tượng để xuất.");
   return result.expandBy(4);
 }
 function safeVector(svg: string) {
@@ -126,16 +123,12 @@ function worker(
     };
     const timer = setTimeout(() => {
       finish();
-      reject(
-        new Error(
-          "PDF export exceeded its 180 second deadline. Try a smaller range.",
-        ),
-      );
+      reject(new Error("Xuất PDF quá 180 giây. Hãy chọn ít trang hơn."));
     }, 180000);
     signal.addEventListener("abort", abort, { once: true });
     w.onmessage = (ev) => {
       if (ev.data.progress) {
-        progress(`Writing PDF page ${ev.data.progress} of ${ev.data.total}…`);
+        progress(`Đang ghi trang PDF ${ev.data.progress}/${ev.data.total}…`);
         return;
       }
       finish();
@@ -143,7 +136,7 @@ function worker(
     };
     w.onerror = () => {
       finish();
-      reject(new Error("The PDF writer worker could not finish."));
+      reject(new Error("Không thể ghi xong tệp PDF."));
     };
     try {
       w.postMessage(job);
@@ -168,7 +161,7 @@ export async function createExport(
     () =>
       lifetime.abort(
         new Error(
-          "Export exceeded its 180 second deadline. Use a smaller range or resolution.",
+          "Xuất tệp quá 180 giây. Hãy giảm số trang hoặc độ phân giải.",
         ),
       ),
     180000,
@@ -200,7 +193,7 @@ async function createExportJob(
 }> {
   checkAbort(signal);
   if (!options.background && !options.annotations)
-    throw new Error("Choose the page background, annotations, or both.");
+    throw new Error("Hãy chọn nền trang, ghi chú hoặc cả hai.");
   const runtime = new PdfRuntime();
   for (const [id, p] of Object.entries(passwords)) runtime.setPassword(id, p);
   let main: Awaited<ReturnType<typeof exportEditor>> | undefined,
@@ -212,7 +205,7 @@ async function createExportJob(
     allocatedPixels += size.width * size.height;
     if (allocatedPixels > 200_000_000)
       throw new Error(
-        "Export raster workload exceeds 200 million pixels. Use a smaller range.",
+        "Tổng số điểm ảnh vượt 200 triệu. Hãy giảm phạm vi xuất.",
       );
     return size;
   };
@@ -323,7 +316,7 @@ async function createExportJob(
     for (let n = 0; n < requests.length; n++) {
       checkAbort(signal);
       progress(
-        `Preparing page ${n + 1} of ${requests.length} from captured snapshot…`,
+        `Đang chuẩn bị trang ${n + 1}/${requests.length} từ bản đã ghi…`,
       );
       const req = requests[n],
         editor = await editorFor(req.surface);
@@ -339,7 +332,7 @@ async function createExportJob(
           : [],
       );
       if (options.background && paper.kind === "pptx" && !slide)
-        throw new Error("PowerPoint slide source is unavailable.");
+        throw new Error("Không tìm thấy tệp nguồn của trang chiếu PowerPoint.");
       let ids = [...editor.getPageShapeIds(req.id)],
         bounds = new Box(0, 0, paper.width, paper.height);
       if (options.scope === "selection") {
@@ -355,9 +348,7 @@ async function createExportJob(
           b.w <= 0 ||
           b.h <= 0
         )
-          throw new Error(
-            "Enter finite region coordinates and positive dimensions.",
-          );
+          throw new Error("Nhập tọa độ hữu hạn và kích thước lớn hơn 0.");
         bounds = new Box(b.x, b.y, b.w, b.h);
       }
       if (options.format === "png") {
@@ -521,7 +512,8 @@ async function createExportJob(
         for (const id of roots) {
           checkAbort(signal);
           const b = editor.getShapePageBounds(id);
-          if (!b) throw new Error("An annotation has no exportable bounds.");
+          if (!b)
+            throw new Error("Không xác định được vùng xuất của một ghi chú.");
           if (!b.collides(new Box(0, 0, paper.width, paper.height))) continue;
           const bounds = b.clone().expandBy(4),
             svg = await untilAbort(
@@ -534,7 +526,7 @@ async function createExportJob(
               }),
               signal,
             );
-          if (!svg) throw new Error("An annotation could not be exported.");
+          if (!svg) throw new Error("Không xuất được một ghi chú.");
           const layer: ExportLayer = {
             bounds: { x: bounds.x, y: bounds.y, w: bounds.w, h: bounds.h },
           };
@@ -555,14 +547,14 @@ async function createExportJob(
       progress,
     );
     checkAbort(signal);
-    progress("Reopening generated PDF to check page count and dimensions…");
+    progress("Đang mở lại PDF để kiểm tra số trang và kích thước…");
     const reopen = pdfTask(bytes);
     const cancel = () => void reopen.destroy();
     signal.addEventListener("abort", cancel, { once: true });
     try {
       const pdf = await reopen.promise;
       if (pdf.numPages !== output.length)
-        throw new Error("Generated PDF page count differs.");
+        throw new Error("Số trang PDF đã tạo không khớp.");
       for (let i = 0; i < output.length; i++) {
         checkAbort(signal);
         const v = (await pdf.getPage(i + 1)).getViewport({ scale: 1 }),
@@ -571,7 +563,7 @@ async function createExportJob(
           Math.abs(v.width - p.width * p.unit) > 0.01 ||
           Math.abs(v.height - p.height * p.unit) > 0.01
         )
-          throw new Error("Generated PDF page dimensions differ.");
+          throw new Error("Kích thước trang PDF đã tạo không khớp.");
       }
     } finally {
       signal.removeEventListener("abort", cancel);

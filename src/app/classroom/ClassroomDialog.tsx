@@ -91,7 +91,7 @@ export default function ClassroomDialog({
     const load = async () => {
       const current = await classroomApi.teacherSession(controller.signal);
       if (!current.teacher)
-        throw new Error("Đăng nhập GroupHub để mở hoạt động của lớp.");
+        throw new Error("Đăng nhập vào Phòng học để mở hoạt động của lớp.");
       if (
         current.teacher.entitlement !== "active" &&
         current.teacher.entitlement !== "trial"
@@ -158,7 +158,7 @@ export default function ClassroomDialog({
           <p role="alert">{error}</p>
           <div className="classroom-actions">
             <a href="/classroom" target="_blank" rel="noopener noreferrer">
-              Mở GroupHub
+              Mở phòng học
             </a>
             <button type="button" onClick={reload}>
               Thử lại
@@ -189,7 +189,7 @@ export default function ClassroomDialog({
           {!session.rooms.length && (
             <p>
               <a href="/classroom" target="_blank" rel="noopener noreferrer">
-                Tạo phòng trong GroupHub
+                Tạo phòng học
               </a>
             </p>
           )}

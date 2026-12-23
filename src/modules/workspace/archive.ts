@@ -11,7 +11,7 @@ function run(
 }> {
   if (signal?.aborted)
     return Promise.reject(
-      new DOMException("Archive checking cancelled.", "AbortError"),
+      new DOMException("Đã hủy kiểm tra tệp.", "AbortError"),
     );
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL("./archive.worker.ts", import.meta.url), {
@@ -25,15 +25,12 @@ function run(
     };
     const abort = () => {
       finish();
-      reject(new DOMException("Archive checking cancelled.", "AbortError"));
+      reject(new DOMException("Đã hủy kiểm tra tệp.", "AbortError"));
     };
     const timer = setTimeout(() => {
       finish();
       reject(
-        new WorkspaceError(
-          "timeout",
-          "The archive took too long to process. Current work is unchanged.",
-        ),
+        new WorkspaceError("timeout", "Xử lý tệp quá lâu. Bài vẫn giữ nguyên."),
       );
     }, 15000);
     signal?.addEventListener("abort", abort, { once: true });
@@ -53,7 +50,7 @@ function run(
       reject(
         new WorkspaceError(
           "archive",
-          "The archive worker could not finish. Current work is unchanged.",
+          "Không xử lý được tệp. Bài vẫn giữ nguyên.",
         ),
       );
     };

@@ -23,7 +23,10 @@ const MAX_PREVIEW_PIXELS = 2_000_000;
 export function validateInteractiveSources(input: unknown): InteractiveSources {
   if (input === undefined) return {};
   if (!object(input) || Object.keys(input).length > MAX_SOURCE_COUNT)
-    throw new WorkspaceError("source", "Invalid interactive source pool.");
+    throw new WorkspaceError(
+      "source",
+      "Danh sách nguồn mô phỏng không hợp lệ.",
+    );
   let total = 0;
   const result: InteractiveSources = {};
   for (const [id, source] of Object.entries(input)) {
@@ -45,15 +48,15 @@ export function validateInteractiveSources(input: unknown): InteractiveSources {
           ? MAX_PREVIEW_BYTES
           : MAX_INTERACTIVE_SOURCE_BYTES)
     )
-      throw new WorkspaceError("source", "Invalid interactive source.");
+      throw new WorkspaceError("source", "Nguồn mô phỏng không hợp lệ.");
     if (source.kind === "preview") {
       const image = readInteractivePreview(source.bytes);
       if (image.width * image.height > MAX_PREVIEW_PIXELS)
-        throw new WorkspaceError("limit", "Interactive preview is too large.");
+        throw new WorkspaceError("limit", "Ảnh xem trước quá lớn.");
     }
     total += source.bytes.length;
     if (total > MAX_POOL_BYTES)
-      throw new WorkspaceError("limit", "Interactive sources exceed 100 MB.");
+      throw new WorkspaceError("limit", "Nguồn mô phỏng vượt 100 MB.");
     result[id] = source as InteractiveSource;
   }
   return result;
@@ -64,10 +67,7 @@ export async function makeInteractiveSource(
   input: Uint8Array,
 ): Promise<InteractiveSource> {
   if (!input.length || input.length > MAX_INTERACTIVE_SOURCE_BYTES)
-    throw new WorkspaceError(
-      "limit",
-      "Interactive source is too large or empty.",
-    );
+    throw new WorkspaceError("limit", "Nguồn mô phỏng trống hoặc quá lớn.");
   const bytes = input.slice();
   const sha256 = await documentDigest(bytes);
   const id = `interactive:${sha256}`;
@@ -87,7 +87,7 @@ export async function verifyInteractiveSources(sources: InteractiveSources) {
     if ((await documentDigest(source.bytes)) !== source.sha256)
       throw new WorkspaceError(
         "integrity",
-        "Interactive source checksum differs. Current work is unchanged.",
+        "Nguồn mô phỏng không khớp. Bài vẫn giữ nguyên.",
       );
 }
 
@@ -119,7 +119,7 @@ export function referencedInteractiveSources(
       if (source?.kind !== kind || (snapshotId && preview?.kind !== "preview"))
         throw new WorkspaceError(
           "source",
-          "Missing or incompatible interactive source.",
+          "Thiếu nguồn mô phỏng hoặc nguồn không tương thích.",
         );
       used[source.id] = source;
       if (preview) used[preview.id] = preview;

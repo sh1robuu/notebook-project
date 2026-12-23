@@ -8,8 +8,7 @@ export const MAX_PACKAGE_ENTRIES = 2_000;
 const MAX_PART_BYTES = 16_000_000;
 export const safePackagePath = safeZipPath;
 export const unpackInteractiveZip = readBoundedZip;
-const limit = () =>
-  new Error("HTML package exceeds its file, size or expansion limit.");
+const limit = () => new Error("Gói HTML vượt giới hạn số tệp hoặc dung lượng.");
 
 export function packOriginalFiles(files: readonly InteractiveInputFile[]) {
   if (!files.length || files.length > MAX_PACKAGE_ENTRIES) throw limit();
@@ -20,7 +19,8 @@ export function packOriginalFiles(files: readonly InteractiveInputFile[]) {
   );
   for (const { path, bytes } of ordered) {
     const normalized = safePackagePath(path).toLowerCase();
-    if (seen.has(normalized)) throw new Error("Duplicate HTML package path.");
+    if (seen.has(normalized))
+      throw new Error("Trùng đường dẫn trong gói HTML.");
     seen.add(normalized);
     total += bytes.length;
     if (bytes.length > MAX_PART_BYTES || total > MAX_PACKAGE_BYTES)
@@ -39,7 +39,7 @@ export function packOriginalFiles(files: readonly InteractiveInputFile[]) {
 
 export function unpackHtmlZip(bytes: Uint8Array) {
   return unpackInteractiveZip(bytes, {
-    label: "HTML package",
+    label: "Gói HTML",
     maxPackageBytes: MAX_PACKAGE_BYTES,
     maxExpandedBytes: MAX_EXPANDED_BYTES,
     maxEntries: MAX_PACKAGE_ENTRIES,

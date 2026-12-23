@@ -172,14 +172,16 @@ export class EditingController {
       this.editor.run(fn);
       if (!withinCapacity(this.editor))
         throw new Error(
-          "Lesson capacity reached. The operation was cancelled without changing work.",
+          "Bài giảng đã đạt giới hạn. Đã hủy thao tác và giữ nguyên nội dung.",
         );
       this.editor.squashToMark(mark);
       return true;
     } catch (error) {
       this.editor.bailToMark(mark);
       this.notify(
-        error instanceof Error ? error.message : "The operation failed.",
+        error instanceof Error
+          ? error.message
+          : "Không thực hiện được thao tác.",
       );
       return false;
     }
@@ -417,16 +419,14 @@ export class EditingController {
   }
   saveEquation(source: string) {
     if (source.length > 4000) {
-      this.notify("Equation source exceeds 4,000 characters.");
+      this.notify("Mã công thức vượt quá 4.000 ký tự.");
       return;
     }
     const editing = this.state.equation;
     if (!editing) return;
     this.#publish({ equation: { ...editing, source } });
     if (!editing.id && !canCreateShapes(this.editor, [createShapeId()])) {
-      this.notify(
-        "The page object limit has been reached. Equation source is kept.",
-      );
+      this.notify("Trang đã đủ số đối tượng. Mã công thức vẫn được giữ lại.");
       return;
     }
     const success = this.command("equation source", () => {
@@ -448,7 +448,7 @@ export class EditingController {
         });
         if (!this.editor.getShape(id))
           throw new Error(
-            "The page object limit has been reached. Equation source is kept.",
+            "Trang đã đủ số đối tượng. Mã công thức vẫn được giữ lại.",
           );
         this.editor.setCurrentTool("select");
         this.editor.select(id);
@@ -502,7 +502,7 @@ export class EditingController {
           !this.editor.getCurrentPageShapeIds().has(previous.id)
         )
           throw new Error(
-            "This figure changed while the panel was open. Reopen it to edit the latest version.",
+            "Hình đã thay đổi trong lúc bảng công cụ đang mở. Hãy mở lại để sửa phiên bản mới nhất.",
           );
         this.editor.updateShape({
           id: previous.id,
@@ -513,7 +513,7 @@ export class EditingController {
       }
       const id = createShapeId();
       if (!canCreateShapes(this.editor, [id]))
-        throw new Error("The page object limit has been reached.");
+        throw new Error("Trang đã đủ số đối tượng.");
       const center = this.editor.getViewportPageBounds().center;
       this.editor.createShape({
         id,
@@ -522,8 +522,7 @@ export class EditingController {
         y: center.y - dimensions.h / 2,
         props: { ...dimensions, figure },
       });
-      if (!this.editor.getShape(id))
-        throw new Error("The figure could not be inserted.");
+      if (!this.editor.getShape(id)) throw new Error("Không chèn được hình.");
       this.editor.setCurrentTool("select");
       this.editor.select(id);
     });
@@ -539,7 +538,7 @@ export class EditingController {
     return this.command("insert calculation", () => {
       const id = createShapeId();
       if (!canCreateShapes(this.editor, [id]))
-        throw new Error("The page object limit has been reached.");
+        throw new Error("Trang đã đủ số đối tượng.");
       const center = this.editor.getViewportPageBounds().center;
       this.editor.createShape({
         id,
@@ -554,7 +553,7 @@ export class EditingController {
         },
       });
       if (!this.editor.getShape(id))
-        throw new Error("The result could not be inserted.");
+        throw new Error("Không chèn được kết quả.");
       this.editor.setCurrentTool("select");
       this.editor.select(id);
     });
@@ -565,22 +564,22 @@ export class EditingController {
   ) {
     if (this.editor.getIsReadonly() || !files.length) return;
     if (files.length > 12) {
-      this.notify("Import at most 12 images at once.");
+      this.notify("Mỗi lần chỉ nhập tối đa 12 ảnh.");
       return;
     }
     if (
       files.reduce((sum, file) => sum + file.size, 0) > MAX_TOTAL_IMAGE_BYTES
     ) {
-      this.notify("Image files exceed the 50 MB total limit.");
+      this.notify("Tổng dung lượng ảnh vượt 50 MB.");
       return;
     }
     const scope = this.#scope();
-    this.#publish({ busy: true, message: "Checking local images…" });
+    this.#publish({ busy: true, message: "Đang kiểm tra ảnh trên thiết bị…" });
     try {
       const assets: TLImageAsset[] = [];
       for (const file of files) assets.push(await prepareImage(file));
       if (scope !== this.#scope())
-        throw new Error("The active lesson changed. Images were not inserted.");
+        throw new Error("Chưa chèn ảnh vì bài giảng đang mở đã thay đổi.");
       checkAssetBudget(this.editor, assets);
       if (
         !canCreateShapes(
@@ -588,7 +587,7 @@ export class EditingController {
           assets.map(() => createShapeId()),
         )
       )
-        throw new Error("The page object limit has been reached.");
+        throw new Error("Trang đã đủ số đối tượng.");
       const success = this.command("import local images", () => {
         this.editor.createAssets(
           assets.filter((a) => !this.editor.getAsset(a.id)),
@@ -612,18 +611,18 @@ export class EditingController {
             },
           });
           if (!this.editor.getShape(id))
-            throw new Error("Image insertion failed. Original work was kept.");
+            throw new Error(
+              "Không chèn được ảnh. Nội dung gốc vẫn được giữ lại.",
+            );
         });
         this.editor.setCurrentTool("select");
         this.editor.select(...ids);
       });
       if (success)
-        this.notify(
-          "Local images inserted. Original bytes stay on this device.",
-        );
+        this.notify("Đã chèn ảnh. Ảnh gốc được lưu trên thiết bị này.");
     } catch (error) {
       this.notify(
-        error instanceof Error ? error.message : "Image import failed.",
+        error instanceof Error ? error.message : "Không nhập được ảnh.",
       );
     } finally {
       this.#publish({ busy: false });
@@ -635,7 +634,7 @@ export class EditingController {
       shape?.type !== "draw" ||
       shape.parentId !== this.editor.getCurrentPageId()
     ) {
-      this.notify("Select one ungrouped ink stroke to straighten.");
+      this.notify("Chọn một nét vẽ chưa nhóm để nắn thẳng.");
       return;
     }
     const matrix = this.editor.getShapePageTransform(shape),
@@ -646,9 +645,7 @@ export class EditingController {
       ).map((p) => matrix.applyToPoint(p));
     const line = recognizeLine(points);
     if (!line) {
-      this.notify(
-        "This stroke is not a near-straight line. Original ink was kept.",
-      );
+      this.notify("Nét vẽ quá cong để nắn thẳng. Đã giữ lại nét gốc.");
       return;
     }
     this.command("straighten ink", () => {
@@ -679,7 +676,7 @@ export class EditingController {
         },
       });
       if (!this.editor.getShape(id))
-        throw new Error("Line correction failed. Original ink was kept.");
+        throw new Error("Không nắn thẳng được. Đã giữ lại nét gốc.");
       this.editor.select(id);
     });
   }

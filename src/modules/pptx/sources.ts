@@ -24,7 +24,10 @@ export function validatePptxSources(input: unknown): PptxSources {
     !object(input) ||
     Object.keys(input).length > MAX_PAGES + MAX_IMAGE_ASSETS
   )
-    throw new WorkspaceError("source", "Invalid PowerPoint source pool.");
+    throw new WorkspaceError(
+      "source",
+      "Danh sách nguồn PowerPoint không hợp lệ.",
+    );
   const sources: PptxSources = {};
   let deckCount = 0,
     total = 0,
@@ -51,7 +54,7 @@ export function validatePptxSources(input: unknown): PptxSources {
     )
       throw new WorkspaceError(
         "source",
-        "Missing or invalid PowerPoint source.",
+        "Nguồn PowerPoint bị thiếu hoặc không hợp lệ.",
       );
     const bytes = value.bytes;
     total += bytes.length;
@@ -61,17 +64,11 @@ export function validatePptxSources(input: unknown): PptxSources {
         value.mime !== PPTX_MIME ||
         ![80, 75, 3, 4].every((byte, index) => bytes[index] === byte)
       )
-        throw new WorkspaceError(
-          "source",
-          "Original PowerPoint source is not a PPTX ZIP.",
-        );
+        throw new WorkspaceError("source", "Tệp gốc không phải gói PPTX.");
     } else {
       const header = readImageHeader(bytes);
       if (header.mime !== value.mime)
-        throw new WorkspaceError(
-          "source",
-          "PowerPoint image content and MIME type differ.",
-        );
+        throw new WorkspaceError("source", "Loại MIME không khớp với ảnh.");
       imageCount++;
       imageBytes += bytes.length;
       imagePixels += header.width * header.height;
@@ -95,7 +92,7 @@ export function validatePptxSources(input: unknown): PptxSources {
   )
     throw new WorkspaceError(
       "limit",
-      "PowerPoint sources exceed the lesson asset budget.",
+      "Dung lượng PowerPoint vượt giới hạn bài giảng.",
     );
   return sources;
 }
@@ -106,7 +103,7 @@ export async function verifyPptxSources(sources: PptxSources): Promise<void> {
     if ((await documentDigest(source.bytes)) !== source.sha256)
       throw new WorkspaceError(
         "integrity",
-        "PowerPoint source checksum differs. Existing work has been kept.",
+        "Nguồn PowerPoint không khớp. Bài giảng vẫn giữ nguyên.",
       );
 }
 
@@ -132,21 +129,18 @@ export function validatePptxDecks(
 ): PptxDecks {
   if (input === undefined && !Object.keys(sources).length) return {};
   if (!object(input) || Object.keys(input).length > MAX_PAGES)
-    throw new WorkspaceError("source", "Invalid PowerPoint slide documents.");
+    throw new WorkspaceError("source", "Dữ liệu trang chiếu không hợp lệ.");
   const decks: PptxDecks = {};
   let slideCount = 0;
   for (const [id, value] of Object.entries(input)) {
     const deck = validateSlideDocument(value, sources);
     if (deck.sourceId !== id || !pptxSourceId.test(id) || !sources[id])
-      throw new WorkspaceError(
-        "source",
-        "PowerPoint slide document is missing its original source.",
-      );
+      throw new WorkspaceError("source", "Thiếu tệp PowerPoint gốc.");
     slideCount += deck.slides.length;
     if (slideCount > MAX_PAGES)
       throw new WorkspaceError(
         "limit",
-        "PowerPoint documents exceed the 200-source-slide lesson limit.",
+        "Vượt giới hạn 200 trang chiếu mỗi bài.",
       );
     decks[id] = deck;
   }
@@ -155,10 +149,7 @@ export function validatePptxDecks(
     Object.keys(sources).length !== referenced.size ||
     [...referenced].some((id) => !sources[id])
   )
-    throw new WorkspaceError(
-      "source",
-      "PowerPoint documents and retained assets differ.",
-    );
+    throw new WorkspaceError("source", "Tài nguyên không khớp với PowerPoint.");
   return decks;
 }
 
@@ -168,7 +159,10 @@ export function hydratePptxSources(
 ): unknown {
   if (metadata === undefined) return undefined;
   if (!object(metadata))
-    throw new WorkspaceError("source", "Invalid PowerPoint source manifest.");
+    throw new WorkspaceError(
+      "source",
+      "Danh mục nguồn PowerPoint không hợp lệ.",
+    );
   return Object.fromEntries(
     Object.entries(metadata).map(([id, value]) => [
       id,

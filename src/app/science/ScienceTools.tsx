@@ -12,7 +12,7 @@ export function ScienceTools({
   readOnly: boolean;
 }) {
   const ed = engine.pages.editor,
-    page = useValue("science page", () => ed.getCurrentPageId(), [ed]);
+    page = useValue("trang khoa học", () => ed.getCurrentPageId(), [ed]);
   const [req, open] = useState<{
     scope: string;
     id?: TLShapeId;

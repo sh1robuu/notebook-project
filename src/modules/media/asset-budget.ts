@@ -17,7 +17,7 @@ export function checkAssetBudget(editor: Editor, incoming: TLImageAsset[]) {
     const existing = assets.get(a.id);
     if (existing && existing.props.src !== a.props.src)
       throw new Error(
-        "Conflicting image asset identity. Different original bytes were kept separate; this insertion was cancelled.",
+        "Đã hủy chèn vì hai ảnh khác nhau có cùng mã định danh. Hai ảnh gốc vẫn được giữ riêng.",
       );
     assets.set(a.id, a);
   }
@@ -37,6 +37,6 @@ export function checkAssetBudget(editor: Editor, incoming: TLImageAsset[]) {
     pixels > MAX_TOTAL_IMAGE_PIXELS
   )
     throw new Error(
-      "Local image assets exceed 50 MB, 32 megapixels or 512 distinct sources.",
+      "Ảnh trên thiết bị vượt giới hạn 50 MB, 32 triệu điểm ảnh hoặc 512 nguồn ảnh khác nhau.",
     );
 }

@@ -203,7 +203,7 @@ export async function normalizeClipboard(
             status: "unsupported",
             source: "",
             original: fragment,
-            reason: "Malformed clipboard OMML.",
+            reason: "OMML trong nội dung vừa dán không hợp lệ.",
           });
         }
         return `<span data-word-math="${token}"></span>`;
@@ -216,8 +216,8 @@ export async function normalizeClipboard(
     )
       diagnostic(
         "clipboard-math-review",
-        "The clipboard contains equation/legacy metadata outside the validated OMML subset.",
-        "Import the full DOCX to retain equation structures, OLE objects and available previews.",
+        "Nội dung vừa dán chứa phương trình hoặc dữ liệu cũ chưa hỗ trợ.",
+        "Nhập cả tệp DOCX để giữ cấu trúc phương trình, đối tượng OLE và ảnh xem trước.",
       );
     // Only local raster data images survive the sanitizer. No remote/file URL
     // enters the inert DOM parser, so it cannot trigger document network loads.
@@ -227,8 +227,8 @@ export async function normalizeClipboard(
     if (missingImages)
       diagnostic(
         "clipboard-linked-image",
-        `${missingImages} externally linked/file image(s) cannot be recovered from this paste.`,
-        "Embed images in the full DOCX, or paste the local PNG/JPEG separately.",
+        `${missingImages} ảnh liên kết không thể khôi phục khi dán.`,
+        "Nhúng ảnh vào DOCX hoặc dán riêng ảnh PNG/JPEG.",
       );
     const safe = DOMPurify.sanitize(html, {
       ALLOWED_TAGS: [
@@ -281,18 +281,18 @@ export async function normalizeClipboard(
       const src = img.getAttribute("src");
       if (!src) {
         img.replaceWith(
-          dom.createTextNode("[Missing clipboard image — import full DOCX]"),
+          dom.createTextNode("[Thiếu ảnh. Hãy nhập cả tệp DOCX]"),
         );
         continue;
       }
       const decoded = dataImage(src);
       if (imageMap.size >= 12)
-        throw new Error("Paste at most 12 images at once.");
+        throw new Error("Mỗi lần chỉ dán tối đa 12 ảnh.");
       const assetId = await asset(
         decoded.bytes,
         decoded.mime,
         "pasted-image",
-        img.getAttribute("alt") || "Pasted image",
+        img.getAttribute("alt") || "Ảnh vừa dán",
       );
       imageMap.set(img, assetId);
     }
@@ -332,8 +332,8 @@ export async function normalizeClipboard(
           if (eq.status === "unsupported")
             diagnostic(
               "unsupported-equation",
-              eq.reason ?? "Clipboard equation needs review.",
-              "Import full DOCX or enter verified LaTeX.",
+              eq.reason ?? "Cần kiểm tra phương trình vừa dán.",
+              "Nhập cả tệp DOCX hoặc nhập LaTeX đã kiểm tra.",
             );
           continue;
         }
@@ -371,8 +371,8 @@ export async function normalizeClipboard(
         if (tag === "sup" || tag === "sub")
           diagnostic(
             "clipboard-script-format",
-            "Superscript/subscript text needs equation review in the semantic draft.",
-            "Replace with a verified equation or import full DOCX.",
+            "Kiểm tra chỉ số trên và chỉ số dưới trong bản nháp.",
+            "Thay bằng phương trình đã kiểm tra hoặc nhập cả DOCX.",
           );
         inline(node.childNodes, target, path, {
           ...inherited,
@@ -385,10 +385,7 @@ export async function normalizeClipboard(
       path: string,
       depth = 0,
     ): DocumentBlock[] => {
-      if (depth > 8)
-        throw new Error(
-          "Clipboard table/list nesting exceeds supported depth.",
-        );
+      if (depth > 8) throw new Error("Bảng hoặc danh sách lồng nhau quá sâu.");
       const out: DocumentBlock[] = [];
       let stray: ChildNode[] = [];
       const flush = () => {
@@ -522,14 +519,14 @@ export async function normalizeClipboard(
             xml: eq.original,
           },
           format: {},
-          label: "Clipboard equation location unavailable",
+          label: "Không xác định được vị trí phương trình",
           reason:
-            "The equation was in hidden/conditional Word metadata; its visual source order cannot be verified from this paste.",
+            "Phương trình nằm trong dữ liệu Word ẩn nên không xác định được thứ tự khi dán.",
         });
         diagnostic(
           "clipboard-hidden-equation",
-          "An equation was preserved from clipboard metadata but cannot be placed reliably.",
-          "Import the full DOCX to recover source order and editable equations.",
+          "Đã giữ phương trình nhưng chưa xác định được vị trí.",
+          "Nhập cả DOCX để giữ đúng thứ tự và sửa phương trình.",
           blockId,
         );
       }
@@ -565,7 +562,7 @@ export async function normalizeClipboard(
         bytes,
         blob.type,
         `pasted-image-${index + 1}`,
-        "Pasted image",
+        "Ảnh vừa dán",
       ),
       a = model.assets[assetId];
     // Word may expose the same picture both in HTML and as a file flavor.

@@ -162,7 +162,8 @@ const validPart =
   /^(?!\/)(?!.*(?:^|\/)\.{1,2}(?:\/|$))[^:\\\u0000-\u001f?#]{1,512}$/;
 
 function check(ok: unknown, context: string): asserts ok {
-  if (!ok) throw new Error(`Invalid PowerPoint ${context}.`);
+  if (!ok)
+    throw new Error(`Dữ liệu PowerPoint không hợp lệ ở phần ${context}.`);
 }
 
 function record(value: unknown): Record<string, unknown> {
@@ -171,12 +172,9 @@ function record(value: unknown): Record<string, unknown> {
 }
 
 function list(value: unknown, maximum: number): unknown[] {
-  check(
-    Array.isArray(value) && value.length <= maximum,
-    "collection or resource budget",
-  );
+  check(Array.isArray(value) && value.length <= maximum, "giới hạn tài nguyên");
   for (let i = 0; i < value.length; i++)
-    check(Object.hasOwn(value, i), "sparse collection");
+    check(Object.hasOwn(value, i), "danh sách thiếu mục");
   return value;
 }
 
@@ -242,7 +240,7 @@ export function validateSlideDocument(
         inset.every((i) => number(i, 0, MAX_PPTX_COORD)) &&
         ["top", "middle", "bottom"].includes(String(body.align)) &&
         typeof body.wrap === "boolean",
-      "text box",
+      "hộp văn bản",
     );
     for (const rawParagraph of list(body.paragraphs, 2_000)) {
       const paragraph = record(rawParagraph);
@@ -270,10 +268,10 @@ export function validateSlideDocument(
             typeof run.bold === "boolean" &&
             typeof run.italic === "boolean" &&
             typeof run.underline === "boolean",
-          "text run",
+          "đoạn chữ",
         );
         totalText += run.text.length + 1;
-        check(totalText <= MAX_PPTX_TEXT, "deck text budget");
+        check(totalText <= MAX_PPTX_TEXT, "độ dài văn bản");
       }
     }
   };
@@ -281,7 +279,7 @@ export function validateSlideDocument(
   const slideIds = new Set<string>();
   const slideParts = new Set<string>();
   const slides = list(deck.slides, MAX_PPTX_SLIDES);
-  check(slides.length > 0, "slide count");
+  check(slides.length > 0, "số trang chiếu");
   for (const rawSlide of slides) {
     const slide = record(rawSlide);
     check(
@@ -309,7 +307,7 @@ export function validateSlideDocument(
 
     const elementIds = new Set<string>();
     const validateElements = (value: unknown, depth: number) => {
-      check(depth <= 24, "group nesting depth");
+      check(depth <= 24, "độ sâu nhóm");
       for (const rawElement of list(value, MAX_PPTX_SLIDE_ELEMENTS)) {
         const element = record(rawElement);
         check(
@@ -325,13 +323,13 @@ export function validateSlideDocument(
             typeof element.flipX === "boolean" &&
             typeof element.flipY === "boolean" &&
             typeof element.hidden === "boolean",
-          "element geometry",
+          "hình học",
         );
         elementIds.add(element.id);
         check(
           ++totalElements <= MAX_PPTX_ELEMENTS &&
             elementIds.size <= MAX_PPTX_SLIDE_ELEMENTS,
-          "element budget",
+          "số đối tượng",
         );
         switch (element.kind) {
           case "group": {
@@ -345,7 +343,7 @@ export function validateSlideDocument(
                     MAX_PPTX_COORD,
                   ),
                 ),
-              "group geometry",
+              "hình học nhóm",
             );
             validateElements(element.children, depth + 1);
             break;
@@ -363,7 +361,7 @@ export function validateSlideDocument(
                 ["image/jpeg", "image/png"].includes(
                   sources[element.assetId].mime,
                 ),
-              "image or missing asset",
+              "ảnh hoặc tài nguyên bị thiếu",
             );
             break;
           }
@@ -372,20 +370,20 @@ export function validateSlideDocument(
             check(
               columns.length &&
                 columns.every((item) => number(item, 0.001, MAX_PPTX_COORD)),
-              "table columns",
+              "cột",
             );
             const rows = list(element.rows, 150);
-            check(rows.length > 0, "table rows");
+            check(rows.length > 0, "hàng");
             totalTableCells += rows.length * columns.length;
-            check(totalTableCells <= 10_000, "table cell budget");
+            check(totalTableCells <= 10_000, "số ô");
             for (const rawRow of rows) {
               const row = record(rawRow);
               check(
                 number(row.height, 0.001, MAX_PPTX_COORD),
-                "table row height",
+                "chiều cao hàng",
               );
               const cells = list(row.cells, columns.length);
-              check(cells.length === columns.length, "table cells");
+              check(cells.length === columns.length, "ô");
               for (const rawCell of cells) {
                 const cell = record(rawCell);
                 check(
@@ -396,7 +394,7 @@ export function validateSlideDocument(
                     number(cell.rowSpan, 1, rows.length) &&
                     Number.isInteger(cell.rowSpan) &&
                     typeof cell.merged === "boolean",
-                  "table cell style",
+                  "kiểu ô",
                 );
                 validateText(cell.text);
               }
@@ -415,15 +413,15 @@ export function validateSlideDocument(
                   typeof element.arrowStart === "boolean") &&
                 (element.arrowEnd === undefined ||
                   typeof element.arrowEnd === "boolean"),
-              "shape style",
+              "kiểu hình",
             );
             if (element.text !== undefined) validateText(element.text);
             break;
           case "unsupported":
-            check(text(element.reason, 300), "unsupported element");
+            check(text(element.reason, 300), "đối tượng chưa hỗ trợ");
             break;
           default:
-            check(false, "element type");
+            check(false, "loại đối tượng");
         }
       }
     };
@@ -452,7 +450,7 @@ export function validateSlideDocument(
             number(build.startMs, 0, MAX_PPTX_TIME)) &&
           (build.presetId === undefined || text(build.presetId, 40)) &&
           (build.presetClass === undefined || text(build.presetClass, 40)),
-        "build timeline",
+        "thứ tự hiệu ứng",
       );
       buildIds.add(build.id);
     }

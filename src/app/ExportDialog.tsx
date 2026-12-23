@@ -54,7 +54,7 @@ export function ExportDialog({ engine }: { engine: BoardEngine }) {
     abort.current = job;
     setBusy(true);
     setError("");
-    setProgress("Capturing lesson…");
+    setProgress("Đang ghi lại nội dung bài giảng…");
     try {
       for (const e of session.engines.values()) e.cancel();
       const lesson = session.getLesson();
@@ -100,14 +100,14 @@ export function ExportDialog({ engine }: { engine: BoardEngine }) {
         const a = document.createElement("a");
         a.href = url;
         a.download =
-          (lesson.title.trim() || "Lesson")
+          (lesson.title.trim() || "Bài giảng")
             .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_")
             .slice(0, 100) +
           "." +
           result.extension;
         a.click();
         setProgress(
-          `Download ready (${result.bytes.length.toLocaleString()} bytes). Open the file to check it before sharing.`,
+          `Tệp đã sẵn sàng (${result.bytes.length.toLocaleString("vi-VN")} byte). Hãy mở tệp để kiểm tra trước khi chia sẻ.`,
         );
       } finally {
         setTimeout(() => URL.revokeObjectURL(url), 30000);
@@ -120,7 +120,7 @@ export function ExportDialog({ engine }: { engine: BoardEngine }) {
           return;
         }
         setError(
-          e instanceof Error ? e.message : "Export could not be prepared.",
+          e instanceof Error ? e.message : "Không thể chuẩn bị tệp xuất.",
         );
         setProgress("");
       }
@@ -145,7 +145,7 @@ export function ExportDialog({ engine }: { engine: BoardEngine }) {
           setMissingPreviews([]);
         }}
       >
-        Export
+        Xuất
       </button>
       {createPortal(
         <dialog
@@ -158,13 +158,13 @@ export function ExportDialog({ engine }: { engine: BoardEngine }) {
           }}
         >
           <header className="context-panel-heading">
-            <h2 id="export-title">Export</h2>
+            <h2 id="export-title">Xuất bảng</h2>
           </header>
           <div className="export-fields">
             <label>
-              Format
+              Định dạng
               <select
-                aria-label="Export format"
+                aria-label="Định dạng xuất"
                 value={options.format}
                 disabled={busy}
                 onChange={(ev) =>
@@ -174,14 +174,14 @@ export function ExportDialog({ engine }: { engine: BoardEngine }) {
                   })
                 }
               >
-                <option value="png">PNG image</option>
-                <option value="pdf">PDF document</option>
+                <option value="png">Ảnh PNG</option>
+                <option value="pdf">Tài liệu PDF</option>
               </select>
             </label>
             <label>
-              Scope
+              Phạm vi
               <select
-                aria-label="Export scope"
+                aria-label="Phạm vi xuất"
                 value={options.scope}
                 disabled={busy}
                 onChange={(ev) =>
@@ -189,27 +189,33 @@ export function ExportDialog({ engine }: { engine: BoardEngine }) {
                 }
               >
                 <option value="current">
-                  Current main page · full finite paper
+                  Toàn bộ trang hiện tại trên bảng chính
                 </option>
                 {options.format === "pdf" ? (
                   <>
-                    <option value="range">Main page range</option>
-                    <option value="all">All main pages</option>
+                    <option value="range">Một số trang trên bảng chính</option>
+                    <option value="all">
+                      Tất cả các trang trên bảng chính
+                    </option>
                   </>
                 ) : (
                   <>
-                    <option value="selection">Selected main objects</option>
-                    <option value="region">Numeric main region</option>
+                    <option value="selection">
+                      Đối tượng đã chọn trên bảng chính
+                    </option>
+                    <option value="region">
+                      Vùng theo tọa độ trên bảng chính
+                    </option>
                   </>
                 )}
-                <option value="scratchpad">Scratchpad only</option>
+                <option value="scratchpad">Chỉ bảng nháp</option>
               </select>
             </label>
             {options.scope === "range" ? (
               <label>
-                Page range
+                Các trang cần xuất
                 <input
-                  aria-label="Export page range"
+                  aria-label="Các trang cần xuất"
                   value={options.range}
                   disabled={busy}
                   onChange={(ev) => update({ range: ev.target.value })}
@@ -218,12 +224,18 @@ export function ExportDialog({ engine }: { engine: BoardEngine }) {
             ) : null}
             {options.scope === "region" ? (
               <fieldset>
-                <legend>World coordinates</legend>
+                <legend>Tọa độ trên bảng</legend>
                 {(["x", "y", "w", "h"] as const).map((key) => (
                   <label key={key}>
-                    {key}
+                    {
+                      {
+                        x: "Tọa độ X",
+                        y: "Tọa độ Y",
+                        w: "Chiều rộng",
+                        h: "Chiều cao",
+                      }[key]
+                    }
                     <input
-                      aria-label={"Region " + key}
                       type="number"
                       value={options.region[key]}
                       disabled={busy}
@@ -250,7 +262,7 @@ export function ExportDialog({ engine }: { engine: BoardEngine }) {
                     update({ includeScratch: ev.target.checked })
                   }
                 />
-                Append scratchpad explicitly
+                Thêm bảng nháp vào cuối
               </label>
             ) : null}
             <label>
@@ -261,8 +273,8 @@ export function ExportDialog({ engine }: { engine: BoardEngine }) {
                 onChange={(ev) => update({ background: ev.target.checked })}
               />
               {paper.kind === "pptx"
-                ? "Include slide / paper background"
-                : "Include PDF / paper background"}
+                ? "Giữ nền trang chiếu hoặc màu giấy"
+                : "Giữ nền PDF hoặc màu giấy"}
             </label>
             <label>
               <input
@@ -271,20 +283,20 @@ export function ExportDialog({ engine }: { engine: BoardEngine }) {
                 checked={options.annotations}
                 onChange={(ev) => update({ annotations: ev.target.checked })}
               />
-              Include editable annotations
+              Kèm các ghi chú đã thêm
             </label>
             {options.format === "png" ? (
               <label>
-                Resolution
+                Độ phân giải
                 <select
-                  aria-label="Export resolution"
+                  aria-label="Độ phân giải khi xuất"
                   value={options.scale}
                   disabled={busy}
                   onChange={(ev) => update({ scale: Number(ev.target.value) })}
                 >
-                  <option value={1}>1 pixel / world unit</option>
-                  <option value={2}>2 pixels / world unit</option>
-                  <option value={3}>3 pixels / world unit</option>
+                  <option value={1}>1 điểm ảnh mỗi đơn vị</option>
+                  <option value={2}>2 điểm ảnh mỗi đơn vị</option>
+                  <option value={3}>3 điểm ảnh mỗi đơn vị</option>
                 </select>
               </label>
             ) : null}
@@ -292,7 +304,7 @@ export function ExportDialog({ engine }: { engine: BoardEngine }) {
             options.background &&
             options.scope !== "scratchpad" ? (
               <label>
-                PowerPoint build state
+                Hiệu ứng PowerPoint
                 <select
                   disabled={busy}
                   value={currentBuild ? "current" : "all"}
@@ -300,32 +312,34 @@ export function ExportDialog({ engine }: { engine: BoardEngine }) {
                     setCurrentBuild(event.target.value === "current")
                   }
                 >
-                  <option value="all">All supported builds</option>
-                  <option value="current">Current build (active slide)</option>
+                  <option value="all">Hiện tất cả nội dung được hỗ trợ</option>
+                  <option value="current">
+                    Giữ bước hiện tại trên trang chiếu đang mở
+                  </option>
                 </select>
               </label>
             ) : null}
           </div>
           <p>
-            Exports capture the page when you select Prepare export. Controls
-            and laser marks are left out. PNGs have a solid background. Exported
-            files are not encrypted and do not retain the original file's
-            signatures or permissions. Word pages include all content, even
-            parts not yet shown while teaching. Keep a .teachboard file to edit
-            your work later; exporting to DOCX is not supported.
+            Tệp ghi lại nội dung khi bạn chọn Chuẩn bị xuất, bỏ qua các nút điều
+            khiển và dấu laser. Ảnh PNG có nền đặc. Tệp xuất không được mã hóa
+            và không giữ chữ ký hay quyền truy cập của bản gốc. Các trang Word
+            gồm cả phần chưa trình bày. Hãy lưu tệp .teachboard để chỉnh sửa
+            sau. Chưa hỗ trợ xuất DOCX.
           </p>
           {paper.kind === "pptx" ? (
             <p>
-              PowerPoint slides are exported as still images. Other slides in a
-              selected range include all supported builds.
+              Các trang chiếu PowerPoint được xuất thành ảnh tĩnh. Các trang
+              chiếu khác trong phạm vi đã chọn sẽ hiện tất cả nội dung được hỗ
+              trợ.
             </p>
           ) : null}
           {options.format === "pdf" ? (
             <p>
-              Original PDF text stays searchable where supported. Added text,
-              equations and some graphics are exported as images. Some annotated
-              PDF pages are also flattened to images. Forms, links and scripts
-              are not included, and scanned text is not made searchable.
+              Bạn vẫn có thể tìm kiếm văn bản gốc trên các trang PDF được hỗ
+              trợ. Văn bản mới, công thức, một số hình vẽ và một số trang có ghi
+              chú sẽ chuyển thành ảnh. Tệp xuất không kèm biểu mẫu, liên kết hay
+              mã lệnh và không nhận dạng chữ trong bản quét.
             </p>
           ) : null}
           {progress ? <p role="status">{progress}</p> : null}
@@ -351,17 +365,17 @@ export function ExportDialog({ engine }: { engine: BoardEngine }) {
             </p>
           ) : null}
           <div className="dialog-actions">
-            <button onClick={cancel}>{busy ? "Cancel export" : "Close"}</button>
+            <button onClick={cancel}>{busy ? "Hủy xuất" : "Đóng"}</button>
             <button
               className="primary"
               disabled={busy}
               onClick={() => void prepare(missingPreviews.length > 0)}
             >
               {busy
-                ? "Preparing…"
+                ? "Đang chuẩn bị…"
                 : missingPreviews.length
                   ? "Xuất với thẻ tên"
-                  : "Prepare export"}
+                  : "Chuẩn bị xuất"}
             </button>
           </div>
         </dialog>,

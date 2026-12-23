@@ -110,7 +110,7 @@ export type DocumentImportResult = {
   document: DocumentModel;
   sources: DocumentSources;
 };
-export function emptyDocument(title = "Word draft"): DocumentModel {
+export function emptyDocument(title = "Bản nháp Word"): DocumentModel {
   return {
     schemaVersion: 1,
     id: `document:${crypto.randomUUID()}`,
@@ -150,7 +150,7 @@ export function documentText(document: DocumentModel): string {
               i.kind === "text"
                 ? i.text
                 : i.kind === "equation"
-                  ? i.source || "[Unsupported equation]"
+                  ? i.source || "[Phương trình chưa hỗ trợ]"
                   : i.alt,
             )
             .join("")

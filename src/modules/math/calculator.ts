@@ -6,7 +6,7 @@ export function calculate(
   mode: AngleMode,
 ): MathResult<Calculation> {
   if (mode !== "RAD" && mode !== "DEG")
-    return { status: "invalid", message: "Choose radians or degrees." };
+    return { status: "invalid", message: "Chọn radian hoặc độ." };
   const parsed = parseExpression(source, {
     angleMode: mode,
     allowVariable: false,

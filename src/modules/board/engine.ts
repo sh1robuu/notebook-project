@@ -221,7 +221,7 @@ export class BoardEngine {
         ].includes(tool);
         if (creates) {
           session.notify(
-            "Lesson capacity reached (20,000 objects across both surfaces). Delete work or open another lesson before adding objects.",
+            "Hai bảng đã có tổng cộng 20.000 đối tượng. Hãy xóa bớt hoặc mở bài giảng khác để tiếp tục.",
           );
           return false;
         }
@@ -229,9 +229,7 @@ export class BoardEngine {
       },
       () => {
         if (session.remainingShapes() >= 0) return true;
-        session.notify(
-          "Lesson capacity reached. The complete gesture was cancelled.",
-        );
+        session.notify("Đã hủy toàn bộ thao tác vì bài giảng đạt giới hạn.");
         return false;
       },
     );
@@ -601,7 +599,7 @@ export class BoardEngine {
     this.session.activate(this.surface);
     this.cancel();
     this.session.retireSources(this.#editor.getAssets().map((a) => a.id));
-    this.#editor.markHistoryStoppingPoint("Clear scratchpad");
+    this.#editor.markHistoryStoppingPoint("Xóa nội dung bảng nháp");
     this.#editor.run(
       () =>
         this.#editor.deleteShapes([...this.#editor.getCurrentPageShapeIds()]),

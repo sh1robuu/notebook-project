@@ -73,7 +73,7 @@ export function TaskSummary({
         <h3>{task.title}</h3>
         <p className="classroom-muted">
           Phiên bản {task.revision} ·{" "}
-          {task.submissionOpen ? "Đang nhận bài" : "Đã khóa nộp"}
+          {task.submissionOpen ? "Đang nhận bài" : "Đã ngừng nhận bài"}
         </p>
       </div>
       <TaskTime timer={task.timer} clock={clock} />
@@ -196,7 +196,7 @@ export function TaskEditor({
             name="open"
             defaultChecked={task?.submissionOpen ?? true}
           />{" "}
-          Mở nộp bài
+          Nhận bài
         </label>
         <label>
           Thời lượng (giây)
@@ -266,7 +266,7 @@ export function TaskControls({
           })
         }
       >
-        {task.submissionOpen ? "Khóa nộp bài" : "Mở nộp bài"}
+        {task.submissionOpen ? "Ngừng nhận bài" : "Nhận bài"}
       </button>
       {task.timer.durationSeconds > 0 && (
         <>

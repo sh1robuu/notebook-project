@@ -127,15 +127,15 @@ export async function parseDocx(
 ): Promise<DocumentImportResult> {
   if (!/\.docx$/i.test(name))
     throw new Error(
-      "Choose a modern .docx file. Convert legacy .doc with Microsoft Word or LibreOffice Save As .docx.",
+      "Chọn tệp .docx. Với tệp .doc, hãy dùng Word hoặc LibreOffice để lưu dưới dạng .docx.",
     );
-  progress("Checking OOXML package and relationships…");
+  progress("Đang kiểm tra cấu trúc và liên kết OOXML…");
   const pkg = readOoxmlPackage(bytes),
     main = pkg.xml("word/document.xml").documentElement!;
   if (main.namespaceURI !== W || main.localName !== "document")
-    throw new Error("Unsupported WordprocessingML document namespace.");
+    throw new Error("Chưa hỗ trợ phiên bản WordprocessingML này.");
   const body = child(main, W, "body");
-  if (!body) throw new Error("The DOCX has no document body.");
+  if (!body) throw new Error("Tệp DOCX thiếu nội dung chính.");
   const original = await documentSource(bytes, name, DOCX_MIME),
     sources: DocumentSources = { [original.id]: original };
   const model = emptyDocument(name.replace(/\.docx$/i, "").slice(0, 120));
@@ -150,7 +150,7 @@ export async function parseDocx(
     severity: "info" | "warning" | "error" = "warning",
   ) => {
     if (model.diagnostics.length >= 10000)
-      throw new Error("Document diagnostic limit exceeded.");
+      throw new Error("Quá nhiều thông báo về tài liệu.");
     model.diagnostics.push({
       id: `diagnostic:${model.diagnostics.length + 1}`,
       severity,
@@ -182,7 +182,7 @@ export async function parseDocx(
         mime,
         width: header.width,
         height: header.height,
-        alt: "Embedded document image",
+        alt: "Ảnh nhúng",
         name: source.name,
       };
     }
@@ -197,8 +197,8 @@ export async function parseDocx(
         if (rel.external)
           diagnostic(
             "external-relationship",
-            `External ${rel.type.split("/").at(-1)} was not fetched: ${rel.target.slice(0, 200)}`,
-            "Embed the asset in the DOCX, or paste the complete local document.",
+            `External ${rel.type.split("/").at(-1)} chưa được tải từ ${rel.target.slice(0, 200)}`,
+            "Nhúng tài nguyên vào DOCX hoặc dán toàn bộ tài liệu.",
             undefined,
             part,
           );
@@ -215,9 +215,7 @@ export async function parseDocx(
         r.type.endsWith("/officeDocument"),
     )
   )
-    throw new Error(
-      "The OOXML officeDocument relationship is missing or unsupported.",
-    );
+    throw new Error("Liên kết officeDocument bị thiếu hoặc chưa được hỗ trợ.");
   const rawStyles = new Map<
     string,
     { basedOn: string; format: BlockFormat; heading?: number }
@@ -264,7 +262,7 @@ export async function parseDocx(
   function style(id: string, visited = new Set<string>()): BlockFormat {
     if (!id) return {};
     if (visited.has(id) || visited.size > 16)
-      throw new Error("Cyclic or deeply nested Word styles.");
+      throw new Error("Kiểu Word tham chiếu vòng hoặc lồng quá sâu.");
     visited.add(id);
     const found = rawStyles.get(id);
     if (!found) return {};
@@ -385,8 +383,8 @@ export async function parseDocx(
     if (!source || !["image/png", "image/jpeg"].includes(source.mime)) {
       diagnostic(
         "unsupported-image",
-        `An image at ${path} is missing, externally linked or uses unsupported ${source?.mime ?? "content"}.`,
-        "Use an embedded PNG/JPEG preview or convert the original picture in Word; full DOCX source is retained.",
+        `Ảnh ở ${path} bị thiếu, dùng liên kết ngoài hoặc định dạng chưa hỗ trợ ${source?.mime ?? "content"}.`,
+        "Hãy nhúng ảnh PNG/JPEG hoặc chuyển đổi ảnh trong Word. Tệp DOCX gốc vẫn còn.",
         block,
         path,
       );
@@ -435,8 +433,8 @@ export async function parseDocx(
     )
       diagnostic(
         "image-transform",
-        "This picture has source cropping, rotation or mirroring that is not reproduced in the editable teaching layout.",
-        "Use the source preview for placement, or convert the transformed picture to an embedded PNG/JPEG in Word.",
+        "Trang dạy không áp dụng thao tác cắt, xoay hoặc lật ảnh của bản gốc.",
+        "Xem trước bản gốc hoặc nhúng ảnh đã chỉnh sửa dưới dạng PNG/JPEG.",
         block,
         path,
       );
@@ -583,8 +581,8 @@ export async function parseDocx(
         if (conversion.status === "unsupported")
           diagnostic(
             "unsupported-equation",
-            conversion.reason ?? "This OMML equation needs review.",
-            "Inspect the retained source and enter a verified LaTeX equivalent, or convert it in Word.",
+            conversion.reason ?? "Cần kiểm tra phương trình OMML.",
+            "Nhập LaTeX tương ứng hoặc chuyển đổi trong Word.",
             id,
             path,
           );
@@ -593,12 +591,12 @@ export async function parseDocx(
       if (ns !== W) {
         diagnostic(
           "unsupported-inline",
-          `Unsupported inline namespace/element ${node.nodeName}.`,
-          "Review the original DOCX; unsupported content is identified in the semantic layout.",
+          `Chưa hỗ trợ thành phần ${node.nodeName}.`,
+          "Kiểm tra tệp DOCX gốc.",
           id,
           path,
         );
-        addText(`[Unsupported ${node.localName}]`);
+        addText(`[Chưa hỗ trợ ${node.localName}]`);
         return;
       }
       if (
@@ -641,8 +639,8 @@ export async function parseDocx(
         if (attribute(node, W, "type") === "page")
           diagnostic(
             "manual-page-break",
-            "Manual page break is retained; semantic teaching layout reflows independently.",
-            "Use source preview for fixed pagination.",
+            "Đã giữ ngắt trang gốc. Trang dạy tự sắp xếp nội dung.",
+            "Xem bản gốc để kiểm tra ngắt trang.",
             id,
             path,
             "info",
@@ -656,13 +654,13 @@ export async function parseDocx(
           if (img.floating)
             diagnostic(
               "floating-image",
-              "Floating image retained in source; teaching layout places it in source order inline.",
-              "Use source preview for original anchoring.",
+              "Trang dạy đặt ảnh nổi theo thứ tự văn bản.",
+              "Xem bản gốc để kiểm tra vị trí ảnh.",
               id,
               path,
               "info",
             );
-        } else addText("[Unsupported image — see diagnostics]", format);
+        } else addText("[Ảnh chưa hỗ trợ]", format);
         return;
       }
       if (n === "object") {
@@ -670,14 +668,15 @@ export async function parseDocx(
           preview = image(node, part, id, path),
           relId = attribute(ole, R, "id"),
           target = rels(part).find((r) => r.id === relId);
-        const progId = ole?.getAttribute("ProgID") ?? "unknown OLE object";
+        const progId =
+          ole?.getAttribute("ProgID") ?? "đối tượng OLE không xác định";
         if (!/^(?:Equation\.|MathType(?:\.|$))/i.test(progId)) {
-          addText(`[Unsupported OLE: ${progId}]`, format);
+          addText(`[OLE chưa hỗ trợ: ${progId}]`, format);
           if (preview) result.inlines.push(preview);
           diagnostic(
             "unsupported-ole",
-            `Embedded ${progId} is retained as unsupported OLE; it is not classified as an editable equation.`,
-            "Open the original document in its authoring application and convert this object to supported text or an embedded PNG/JPEG.",
+            `Đối tượng nhúng ${progId} được giữ trong bản gốc nhưng không thể sửa như phương trình.`,
+            "Mở tài liệu gốc và chuyển đối tượng này thành văn bản hoặc ảnh PNG/JPEG.",
             id,
             path,
           );
@@ -694,8 +693,8 @@ export async function parseDocx(
         });
         diagnostic(
           "legacy-equation",
-          `Legacy OLE/equation ${ole?.getAttribute("ProgID") ?? "object"} is retained${target ? ` (${target.target})` : ""}; editable MTEF conversion is unavailable.`,
-          "Convert the equation to modern Word OMML, or enter and verify LaTeX. A preview is visual-only.",
+          `Phương trình hoặc đối tượng OLE cũ ${ole?.getAttribute("ProgID") ?? "object"} được giữ lại${target ? ` (${target.target})` : ""}. Chưa thể chuyển MTEF để chỉnh sửa.`,
+          "Chuyển sang OMML trong Word hoặc nhập LaTeX đã kiểm tra. Ảnh xem trước chỉ để tham khảo.",
           id,
           path,
         );
@@ -714,8 +713,8 @@ export async function parseDocx(
         if (n === "hyperlink" || n === "fldSimple" || n === "ins")
           diagnostic(
             n === "ins" ? "tracked-changes" : "static-field",
-            `${n} is imported as static visible content, without active behavior.`,
-            "Review the source and accept changes/resolve fields in Word when needed.",
+            `${n} được nhập dưới dạng nội dung tĩnh.`,
+            "Kiểm tra và xác nhận các thay đổi trong Word.",
             id,
             path,
             "info",
@@ -726,8 +725,8 @@ export async function parseDocx(
       if (n === "instrText") {
         diagnostic(
           "field-code",
-          "Word field code is retained but not evaluated.",
-          "Update fields in Word before importing or replace with verified text.",
+          "Mã trường Word được giữ lại nhưng không được tính.",
+          "Cập nhật trường trong Word hoặc thay bằng văn bản.",
           id,
           path,
         );
@@ -735,12 +734,12 @@ export async function parseDocx(
       }
       diagnostic(
         "unsupported-inline",
-        `Unsupported Word inline ${n} was retained in source and marked here.`,
-        "Review the original content or convert to supported text/image/equation.",
+        `Thành phần ${n} được giữ trong bản gốc và đánh dấu tại đây.`,
+        "Kiểm tra bản gốc hoặc chuyển sang văn bản, ảnh hay phương trình.",
         id,
         path,
       );
-      addText(`[Unsupported ${n}]`, format);
+      addText(`[Chưa hỗ trợ ${n}]`, format);
     };
     for (const node of elements(el)) visit(node);
     return result;
@@ -809,8 +808,8 @@ export async function parseDocx(
                 above.blocks.push(...content);
                 diagnostic(
                   "merged-cell-content",
-                  "Content in a vertical merge continuation is preserved in the spanning cell.",
-                  "Review table layout against Word.",
+                  "Nội dung các ô gộp theo chiều dọc được giữ trong ô chung.",
+                  "Đối chiếu bảng với bản gốc trong Word.",
                   id,
                   loc,
                 );
@@ -856,15 +855,15 @@ export async function parseDocx(
           kind: "unsupported",
           provenance: provenance(el, part, loc),
           format: {},
-          label: `Unsupported ${el.localName}`,
+          label: `Chưa hỗ trợ ${el.localName}`,
           reason:
-            "This content is retained in the original DOCX but cannot be represented safely in the supported semantic layout.",
+            "Nội dung này vẫn còn trong tệp DOCX gốc nhưng không thể hiển thị trên trang dạy.",
           sectionId,
         });
         diagnostic(
           "unsupported-block",
-          `Unsupported document block ${el.nodeName} requires review.`,
-          "Convert it to supported text, OMML, table or embedded PNG/JPEG in Word.",
+          `Khối tài liệu ${el.nodeName} cần được kiểm tra.`,
+          "Chuyển thành văn bản, OMML, bảng hoặc ảnh PNG/JPEG trong Word.",
           id,
           loc,
         );
@@ -872,7 +871,7 @@ export async function parseDocx(
     }
     return out;
   }
-  progress("Normalizing paragraphs, tables, images and equations…");
+  progress("Đang xử lý đoạn văn, bảng, ảnh và phương trình…");
   // Parse body one element at a time so section membership is explicit.
   let bodyIndex = 0;
   const section = (pr: XmlElement, afterBlockId?: string) => {
@@ -911,8 +910,8 @@ export async function parseDocx(
         else
           diagnostic(
             "missing-header-footer",
-            `Missing ${kind} source.`,
-            "Review the original DOCX header/footer.",
+            `Thiếu nguồn ${kind} .`,
+            "Kiểm tra đầu trang và chân trang trong DOCX gốc.",
             undefined,
             "word/document.xml",
           );
@@ -955,12 +954,12 @@ export async function parseDocx(
   if (fonts.size)
     diagnostic(
       "font-fidelity",
-      `Font family metadata is preserved (${[...fonts].join(", ").slice(0, 300)}); installed browser fonts may differ from Word.`,
-      "Inspect the preview; use an available font or install the source font lawfully. Word pagination is not certified.",
+      `Đã giữ thông tin phông chữ (${[...fonts].join(", ").slice(0, 300)}). Phông trong trình duyệt có thể khác trong Word.`,
+      "Kiểm tra bản xem trước và dùng phông có sẵn. Ngắt trang có thể khác trong Word.",
       undefined,
       undefined,
       "info",
     );
-  progress("Validating structured document and immutable source references…");
+  progress("Đang kiểm tra cấu trúc và tài liệu gốc…");
   return { document: validateDocument(model, sources), sources };
 }

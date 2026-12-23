@@ -34,7 +34,7 @@ export type WordLayout = {
 };
 const finite = (value: number, label: string, low: number, high: number) => {
   if (!Number.isFinite(value) || value < low || value > high)
-    throw new Error(`Word layout ${label} exceeds its finite limit.`);
+    throw new Error(`Bố cục Word ${label} vượt giới hạn.`);
 };
 
 /** World-unit layout. Bounds account for explanations before any later reveal. */
@@ -48,7 +48,7 @@ export function computeWordLayout(
     blocks.length > 2000 ||
     new Set(blocks.map((b) => b.id)).size !== blocks.length
   )
-    throw new Error("Word layout block limit or duplicate identity.");
+    throw new Error("Quá nhiều khối hoặc mã khối bị trùng.");
   const ids = new Set(blocks.map((b) => b.id));
   const detached = anchors.filter((a) => !ids.has(a.blockId)).map((a) => a.id);
   const result: WordLayout = {
@@ -79,7 +79,7 @@ export function computeWordLayout(
       extent = Math.max(extent, dy + a.height);
     }
     y += extent + 24 + after;
-    finite(y, "page height", 0, 99952);
+    finite(y, "chiều cao trang", 0, 99952);
   }
   result.height = Math.max(160, y + 24);
   return result;
@@ -177,13 +177,13 @@ export function orderedTeachingBlocks(model: DocumentModel): DocumentBlock[] {
 
 function abort(signal: AbortSignal) {
   if (signal.aborted)
-    throw new DOMException("Word compilation cancelled.", "AbortError");
+    throw new DOMException("Đã hủy tạo trang dạy.", "AbortError");
 }
 function wait<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
   abort(signal);
   return new Promise((resolve, reject) => {
     const cancelled = () =>
-      reject(new DOMException("Word compilation cancelled.", "AbortError"));
+      reject(new DOMException("Đã hủy tạo trang dạy.", "AbortError"));
     signal.addEventListener("abort", cancelled, { once: true });
     promise.then(
       (v) => {
@@ -268,7 +268,7 @@ export async function measureWordBlocks(
         host.firstElementChild?.getBoundingClientRect().height ?? 0,
       );
       if (height < 1)
-        throw new Error(`Word block ${b.id} could not be measured.`);
+        throw new Error(`Khối Word ${b.id} không đo được kích thước.`);
       result.push({
         id: b.id,
         height,
@@ -302,16 +302,16 @@ export async function compileDocument(
 ): Promise<{ pageId: string; detachedAnnotations: number }> {
   const model = structuredClone(validateDocument(input, sources));
   if (!model.blocks.length)
-    throw new Error("Add document blocks before compilation.");
-  if (editor.getIsReadonly()) throw new Error("This surface is read-only.");
+    throw new Error("Hãy thêm nội dung trước khi tạo trang dạy.");
+  if (editor.getIsReadonly()) throw new Error("Trang này chỉ cho phép đọc.");
   if (options.mode === "append" && editor.getPages().length >= 200)
     throw new Error(
-      "The lesson already contains 200 pages. Remove a page before compiling another.",
+      "Bài đã có 200 trang. Hãy xóa một trang trước khi tạo thêm.",
     );
   const page = editor.getCurrentPage(),
     beforeModel = page.meta.word as DocumentModel | undefined;
   if (options.mode === "recompile" && beforeModel?.id !== model.id)
-    throw new Error("Recompile needs the matching compiled teaching page.");
+    throw new Error("Cần trang dạy tương ứng để cập nhật.");
   const captured = editor.store.serialize("document"),
     pageId = page.id;
   const width = options.width ?? 800;
@@ -323,9 +323,7 @@ export async function compileDocument(
     JSON.stringify(editor.store.serialize("document")) !==
       JSON.stringify(captured)
   )
-    throw new Error(
-      "The lesson changed during compilation. Review and compile again.",
-    );
+    throw new Error("Bài đã thay đổi. Hãy kiểm tra rồi tạo lại trang dạy.");
   const existing =
     options.mode === "recompile"
       ? editor.getCurrentPageShapes().filter((s) => s.type === "word-block")
@@ -336,9 +334,7 @@ export async function compileDocument(
       measured.length >
     20000
   )
-    throw new Error(
-      "Compilation exceeds the 20,000 object lesson limit. Keep the draft and reduce content.",
-    );
+    throw new Error("Vượt 20.000 đối tượng. Hãy giữ bản nháp và bớt nội dung.");
   const oldBlocks: WordPlacement[] = existing.map((s) => ({
     id: String((s.props as unknown as { blockId: string }).blockId),
     x: s.x,
@@ -367,7 +363,7 @@ export async function compileDocument(
   const layout = computeWordLayout(measured, anchors, width);
   if (layout.detached.length && !options.allowDetach)
     throw new Error(
-      `${layout.detached.length} annotations belong to removed blocks. Confirm retaining them as detached annotations before recompiling.`,
+      `${layout.detached.length} ghi chú thuộc khối đã xóa. Hãy xác nhận giữ lại các ghi chú này.`,
     );
   const { createShapeId, PageRecordType } = await import("tldraw");
   abort(signal);
@@ -410,10 +406,12 @@ export async function compileDocument(
   );
   if (crossing)
     throw new Error(
-      "Detach arrow bindings to document content before reflow; the prior lesson is unchanged.",
+      "Hãy tách mũi tên khỏi nội dung tài liệu trước khi cập nhật. Bài vẫn giữ nguyên.",
     );
   editor.markHistoryStoppingPoint(
-    options.mode === "append" ? "Compile Word lesson" : "Recompile Word lesson",
+    options.mode === "append"
+      ? "Tạo trang dạy từ Word"
+      : "Cập nhật trang dạy từ Word",
   );
   editor.run(
     () => {

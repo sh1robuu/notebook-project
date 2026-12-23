@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "../../app/Icon.tsx";
 import { product } from "../../config/product.ts";
 import type { RoomMode, RoomState } from "../../modules/classroom/api.ts";
@@ -6,8 +6,8 @@ import type { RoomConnection } from "../../modules/classroom/events.ts";
 
 export const roomState: Record<RoomState, string> = {
   draft: "Bản nháp",
-  open: "Đang nhận người tham gia",
-  locked: "Đã khóa tham gia",
+  open: "Đang nhận học sinh",
+  locked: "Đã khóa phòng",
   ended: "Đã kết thúc",
   archived: "Đã lưu trữ",
 };
@@ -33,7 +33,7 @@ export function ClassroomFrame({
   return (
     <div className="classroom" data-student={student ? "" : undefined}>
       <a className="skip-link" href="#classroom-main">
-        Đến nội dung
+        Đến nội dung chính
       </a>
       <header className="classroom-bar">
         <div className="classroom-brand">
@@ -41,14 +41,14 @@ export function ClassroomFrame({
             <img src="/mark.svg" width={22} height={22} alt="" />
             <span>{product.name}</span>
           </a>
-          {!student && <h1>GroupHub</h1>}
+          {!student && <h1>Phòng học</h1>}
         </div>
         {(!student || account) && (
           <nav aria-label="Lối tắt">
             {!student && (
               <a href="/app" className="classroom-back">
                 <Icon name="previousBuild" />
-                Bảng giảng
+                Mở bảng
               </a>
             )}
             {account}
@@ -66,15 +66,35 @@ export function ClassroomDisclosure({
   className,
   label,
   accessibleName,
+  popover = false,
   children,
 }: {
   className?: string;
   label: ReactNode;
   accessibleName?: string;
+  popover?: boolean;
   children: ReactNode;
 }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => {
+    if (!expanded) return;
+    const dismiss = (event: Event) => {
+      const menu = ref.current;
+      if (menu && event.target instanceof Node && !menu.contains(event.target))
+        menu.open = false;
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  }, [expanded]);
   return (
     <details
+      ref={ref}
+      onToggle={(event) => setExpanded(popover && event.currentTarget.open)}
       className={className}
       onKeyDown={(event) => {
         const disclosure = event.currentTarget;

@@ -22,7 +22,7 @@ export function checkPdfResources(
     };
     const timer = setTimeout(() => {
       finish();
-      reject(new Error("PDF resource validation exceeded 30 seconds."));
+      reject(new Error("Kiểm tra tài nguyên PDF quá 30 giây."));
     }, 30000);
     signal.addEventListener("abort", abort, { once: true });
     worker.onmessage = (ev) => {
@@ -31,7 +31,7 @@ export function checkPdfResources(
     };
     worker.onerror = () => {
       finish();
-      reject(new Error("PDF resource validator could not finish."));
+      reject(new Error("Không thể hoàn tất kiểm tra tài nguyên PDF."));
     };
     try {
       worker.postMessage({ bytes, password });

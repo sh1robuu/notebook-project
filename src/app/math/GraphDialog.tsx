@@ -1,3 +1,4 @@
+import { mathText } from "../../modules/math/mathText.ts";
 import { useId, useMemo, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import { defaultFigureStyle } from "../../modules/math/descriptor.ts";
@@ -11,10 +12,10 @@ type Graph = Extract<MathFigure, { kind: "graph" }>;
 const initialViewport: PlotViewport = { xMin: -5, xMax: 5, yMin: -5, yMax: 10 };
 const boundKeys = ["xMin", "xMax", "yMin", "yMax"] as const;
 const boundLabels = {
-  xMin: "X min",
-  xMax: "X max",
-  yMin: "Y min",
-  yMax: "Y max",
+  xMin: "X nhỏ nhất",
+  xMax: "X lớn nhất",
+  yMin: "Y nhỏ nhất",
+  yMax: "Y lớn nhất",
 };
 const examples = [
   "x^2",
@@ -211,7 +212,7 @@ export function GraphDialog({
   return (
     <div className="math-panel-body">
       <label className="math-source" htmlFor={id}>
-        Function expression
+        Biểu thức hàm số
       </label>
       <input
         id={id}
@@ -226,19 +227,19 @@ export function GraphDialog({
         }}
       />
       <p className="math-hint">
-        Use <code>x</code> as the variable. Graphs use radians. Try{" "}
-        <code>cos(2x)</code>, <code>ln(x)</code> or <code>sqrt(x)</code>.
+        Dùng <code>x</code> làm biến. Đơn vị góc là radian. Thử{" "}
+        <code>cos(2x)</code>, <code>ln(x)</code> hoặc <code>sqrt(x)</code>.
       </p>
       <label className="math-inline">
-        Example{" "}
+        Ví dụ{" "}
         <select
-          aria-label="Example"
+          aria-label="Ví dụ"
           value=""
           onChange={(event) => {
             if (event.target.value) setSource(event.target.value);
           }}
         >
-          <option value="">Choose an example</option>
+          <option value="">Chọn ví dụ</option>
           {examples.map((example) => (
             <option key={example}>{example}</option>
           ))}
@@ -275,19 +276,19 @@ export function GraphDialog({
             </div>
           ) : (
             <div className="math-empty-preview" aria-hidden="true">
-              Graph preview
+              Xem trước đồ thị
             </div>
           )}
           <div
             className="math-view-tools"
             role="group"
-            aria-label="Graph navigation"
+            aria-label="Điều hướng đồ thị"
           >
             <button
               type="button"
               onClick={() => shift(0, 0, 0.65)}
               disabled={!boundsOK}
-              aria-label="Zoom graph in"
+              aria-label="Phóng to đồ thị"
             >
               +
             </button>
@@ -295,7 +296,7 @@ export function GraphDialog({
               type="button"
               onClick={() => shift(0, 0, 1.55)}
               disabled={!boundsOK}
-              aria-label="Zoom graph out"
+              aria-label="Thu nhỏ đồ thị"
             >
               −
             </button>
@@ -303,7 +304,7 @@ export function GraphDialog({
               type="button"
               onClick={() => shift(-0.2, 0)}
               disabled={!boundsOK}
-              aria-label="Pan graph left"
+              aria-label="Dịch sang trái"
             >
               ←
             </button>
@@ -311,7 +312,7 @@ export function GraphDialog({
               type="button"
               onClick={() => shift(0.2, 0)}
               disabled={!boundsOK}
-              aria-label="Pan graph right"
+              aria-label="Dịch sang phải"
             >
               →
             </button>
@@ -319,7 +320,7 @@ export function GraphDialog({
               type="button"
               onClick={() => shift(0, 0.2)}
               disabled={!boundsOK}
-              aria-label="Pan graph up"
+              aria-label="Dịch lên"
             >
               ↑
             </button>
@@ -327,19 +328,19 @@ export function GraphDialog({
               type="button"
               onClick={() => shift(0, -0.2)}
               disabled={!boundsOK}
-              aria-label="Pan graph down"
+              aria-label="Dịch xuống"
             >
               ↓
             </button>
             <button type="button" onClick={() => setViewport(initialViewport)}>
-              Reset view
+              Đặt lại góc nhìn
             </button>
             <button
               type="button"
               onClick={fitVisible}
               disabled={!figure?.data.segments.length}
             >
-              Fit visible curve
+              Vừa đường cong
             </button>
             <button
               type="button"
@@ -347,18 +348,18 @@ export function GraphDialog({
               disabled={!figure}
               onClick={() => setCrop((value) => !value)}
             >
-              Crop region
+              Chọn vùng
             </button>
           </div>
           <p className="math-hint">
             {crop
-              ? "Drag a rectangle inside the plot or enter the four bounds."
-              : "Drag the plot to pan, or use the arrow buttons."}
+              ? "Kéo để chọn vùng hình chữ nhật hoặc nhập bốn giá trị giới hạn."
+              : "Kéo đồ thị hoặc dùng các nút mũi tên để di chuyển."}
           </p>
         </div>
         <div className="math-graph-settings">
           <fieldset>
-            <legend>Graph window</legend>
+            <legend>Phạm vi đồ thị</legend>
             <div className="math-field-grid">
               {boundKeys.map((key) => (
                 <label key={key}>
@@ -375,10 +376,10 @@ export function GraphDialog({
             </div>
           </fieldset>
           <fieldset>
-            <legend>Appearance</legend>
+            <legend>Hiển thị</legend>
             <div className="math-field-grid">
               <label>
-                Stroke color
+                Màu nét
                 <input
                   type="color"
                   value={style.stroke}
@@ -388,9 +389,9 @@ export function GraphDialog({
                 />
               </label>
               <label>
-                Thickness
+                Độ dày
                 <select
-                  aria-label="Thickness"
+                  aria-label="Độ dày"
                   value={style.strokeWidth}
                   onChange={(event) =>
                     setStyle({
@@ -405,9 +406,9 @@ export function GraphDialog({
                 </select>
               </label>
               <label>
-                Background
+                Nền
                 <select
-                  aria-label="Background"
+                  aria-label="Nền"
                   value={style.background}
                   onChange={(event) =>
                     setStyle({
@@ -417,16 +418,16 @@ export function GraphDialog({
                     })
                   }
                 >
-                  <option value="white">White</option>
-                  <option value="transparent">Transparent</option>
-                  <option value="dark">Dark</option>
-                  <option value="green">Green</option>
+                  <option value="white">Trắng</option>
+                  <option value="transparent">Trong suốt</option>
+                  <option value="dark">Tối</option>
+                  <option value="green">Xanh lá</option>
                 </select>
               </label>
               <label>
-                Ticks
+                Vạch chia
                 <select
-                  aria-label="Ticks"
+                  aria-label="Vạch chia"
                   value={style.tickDensity}
                   onChange={(event) =>
                     setStyle({
@@ -436,9 +437,9 @@ export function GraphDialog({
                     })
                   }
                 >
-                  <option value="low">Sparse</option>
-                  <option value="normal">Normal</option>
-                  <option value="high">Dense</option>
+                  <option value="low">Thưa</option>
+                  <option value="normal">Vừa</option>
+                  <option value="high">Dày</option>
                 </select>
               </label>
               <label>
@@ -449,7 +450,7 @@ export function GraphDialog({
                     setStyle({ ...style, grid: event.target.checked })
                   }
                 />{" "}
-                Grid
+                Lưới
               </label>
               <label>
                 <input
@@ -459,15 +460,15 @@ export function GraphDialog({
                     setStyle({ ...style, axes: event.target.checked })
                   }
                 />{" "}
-                Axes
+                Trục tọa độ
               </label>
             </div>
           </fieldset>
           <fieldset>
-            <legend>Preview size</legend>
+            <legend>Kích thước xem trước</legend>
             <div className="math-field-grid">
               <label>
-                Width
+                Chiều rộng
                 <input
                   inputMode="numeric"
                   value={widthInput}
@@ -475,7 +476,7 @@ export function GraphDialog({
                 />
               </label>
               <label>
-                Height
+                Chiều cao
                 <input
                   inputMode="numeric"
                   value={heightInput}
@@ -488,7 +489,7 @@ export function GraphDialog({
       </div>
       {figure?.expression.domain.length ? (
         <details className="math-inspection">
-          <summary>Domain restrictions</summary>
+          <summary>Điều kiện xác định</summary>
           <ul>
             {[
               ...new Set(
@@ -497,25 +498,25 @@ export function GraphDialog({
                 ),
               ),
             ].map((description) => (
-              <li key={description}>{description}</li>
+              <li key={description}>{mathText(description)}</li>
             ))}
           </ul>
         </details>
       ) : null}
       <div role="status" className="math-feedback">
         {!dimensionsOK
-          ? "Use a width of 240–1200 and height of 180–900 pixels."
+          ? "Chọn chiều rộng 240–1.200 px và chiều cao 180–900 px."
           : !boundsOK
-            ? "Each minimum must be smaller than its maximum."
+            ? "Giá trị nhỏ nhất phải nhỏ hơn giá trị lớn nhất trên từng trục."
             : !source.trim()
-              ? "Enter a function to preview it."
+              ? "Nhập hàm số để xem đồ thị."
               : !result
-                ? "Calculating preview…"
+                ? "Đang vẽ đồ thị…"
                 : result.status !== "supported"
                   ? result.message
                   : result.warnings.length
-                    ? result.warnings.join(" ")
-                    : "Graph ready."}
+                    ? result.warnings.map(mathText).join(" ")
+                    : "Đồ thị đã sẵn sàng."}
         {notice ? <p>{notice}</p> : null}
       </div>
       <div className="dialog-actions">
@@ -526,11 +527,11 @@ export function GraphDialog({
           onClick={() => {
             if (figure && !onSave(figure, { w: width, h: height }))
               setNotice(
-                "The figure could not be saved on this page. Reopen the tool and try again.",
+                "Không lưu được đồ thị vào trang này. Hãy mở lại công cụ và thử lại.",
               );
           }}
         >
-          {editing ? "Save graph" : "Insert graph"}
+          {editing ? "Lưu đồ thị" : "Chèn đồ thị"}
         </button>
       </div>
     </div>

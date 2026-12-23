@@ -223,16 +223,16 @@ export function classroomError(
 ): string {
   if (error instanceof ClassroomError) {
     if (error.code === "session_timeout")
-      return "Máy chủ GroupHub phản hồi chậm. Hãy kiểm tra lại phiên để thử lại.";
+      return "Máy chủ phản hồi chậm. Vui lòng thử lại.";
     if (error.status === 429)
       return "Có quá nhiều yêu cầu. Đợi một lúc rồi thử lại.";
     if (error.status === 0)
-      return "Không kết nối được với GroupHub. Kiểm tra mạng rồi thử lại.";
+      return "Không kết nối được với máy chủ phòng học. Kiểm tra mạng rồi thử lại.";
     if (
       operation === "join" &&
       [400, 403, 404, 409, 410, 423].includes(error.status)
     )
-      return "Chưa thể vào phòng. Kiểm tra tên và mã mời, hoặc xin giáo viên mã mới.";
+      return "Chưa thể vào lớp. Kiểm tra tên và mã mời, hoặc xin giáo viên mã mới.";
     if (error.status === 401)
       return "Phiên đã hết hoặc bị thu hồi. Hãy kết nối lại.";
     if (error.status === 403)
@@ -244,5 +244,5 @@ export function classroomError(
     if (error.status === 400 || error.status === 422)
       return "Dữ liệu chưa hợp lệ. Kiểm tra thông tin đã nhập.";
   }
-  return "GroupHub chưa hoàn tất yêu cầu. Hãy thử lại.";
+  return "Chưa xử lý được yêu cầu. Hãy thử lại.";
 }

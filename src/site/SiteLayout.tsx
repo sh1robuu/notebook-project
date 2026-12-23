@@ -21,7 +21,7 @@ export function Arrow() {
 export function EditorAction({
   available,
   small = false,
-  label = "Mở Noteboard",
+  label = "Mở bảng",
 }: {
   available: boolean;
   small?: boolean;
@@ -32,7 +32,7 @@ export function EditorAction({
       className={small ? "site-button small-button" : "site-button"}
       href="/app"
     >
-      {available ? label : "Xem trạng thái bảng giảng"} <Arrow />
+      {available ? label : "Xem trạng thái"} <Arrow />
     </a>
   );
 }
@@ -64,7 +64,12 @@ export function SiteLayout({
       <a className="skip-link" href="#noi-dung">
         Đến nội dung chính
       </a>
-      <header className="site-header site-frame">
+      <header
+        className="site-header site-frame"
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setMenuOpen(false);
+        }}
+      >
         <a
           className="wordmark"
           href="/"
@@ -81,7 +86,6 @@ export function SiteLayout({
           aria-label={menuOpen ? "Đóng trình đơn" : "Mở trình đơn"}
           onClick={() => setMenuOpen((open) => !open)}
         >
-          {menuOpen ? "Đóng" : "Trình đơn"}
           <svg
             width="18"
             height="18"
@@ -102,18 +106,19 @@ export function SiteLayout({
           aria-label="Điều hướng chính"
         >
           {[
-            ["san-pham", "Sản phẩm"],
             ["tinh-nang", "Tính năng"],
-            ["lop-hoc", "Lớp học"],
-            ["bat-dau", "Cách bắt đầu"],
+            ["lop-hoc", "Phòng học"],
+            ["bat-dau", "Hướng dẫn"],
             ["hoi-dap", "Hỏi đáp"],
           ].map(([id, title]) => (
             <a key={id} href={`/#${id}`} onClick={() => setMenuOpen(false)}>
               {title}
             </a>
-          ))}{" "}
-          <EditorAction available={available} small />
+          ))}
         </nav>
+        <div className="header-action">
+          <EditorAction available={available} small />
+        </div>
       </header>
       {children}
       <footer className="site-footer site-frame">
@@ -123,17 +128,13 @@ export function SiteLayout({
               <img src="/mark.svg" width="28" height="28" alt="" />
               {product.name}
             </a>
-            <p>Bảng viết, tài liệu và nháp cho mỗi buổi dạy.</p>
+            <p>Bảng giảng trực tuyến cho giáo viên.</p>
           </div>
           <nav aria-label="Liên kết cuối trang">
             <a href="/updates">Cập nhật</a>
-            <a href="/help">Bắt đầu sử dụng</a>
-            <a href="/privacy">Dữ liệu & quyền riêng tư</a>
+            <a href="/help">Hướng dẫn</a>
+            <a href="/privacy">Quyền riêng tư</a>
           </nav>
-        </div>
-        <div className="footer-bottom">
-          <p>{product.name}</p>
-          <p>Bài giảng tự động lưu trong trình duyệt.</p>
         </div>
       </footer>
     </div>

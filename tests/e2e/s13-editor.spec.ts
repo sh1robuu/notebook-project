@@ -8,21 +8,21 @@ test("nested keyboard tools dismiss from the inside and preserve focus", async (
   await openBoard(page);
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
-  const toggle = button("Ink and teaching tools");
+  const toggle = button("Bút và công cụ giảng dạy");
   await toggle.press("Enter");
-  await button("Shapes").press("Enter");
-  await button("Triangle").press("Enter");
-  await expect(button("Shapes")).toBeFocused();
-  await button("Drawing settings").press("Enter");
-  await page.getByLabel("Snapping").press("Escape");
-  await expect(button("Drawing settings")).toBeFocused();
+  await button("Hình vẽ").press("Enter");
+  await button("Hình tam giác").press("Enter");
+  await expect(button("Hình vẽ")).toBeFocused();
+  await button("Cài đặt vẽ").press("Enter");
+  await page.getByLabel("Tự động căn chỉnh").press("Escape");
+  await expect(button("Cài đặt vẽ")).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(toggle).toBeFocused();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await toggle.press("Enter");
-  await button("Drawing settings").focus();
+  await button("Cài đặt vẽ").focus();
   await page.keyboard.press("Tab");
-  await expect(button("Open scratchpad")).toBeFocused();
+  await expect(button("Mở bảng nháp")).toBeFocused();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
 });
 
@@ -36,13 +36,13 @@ test.describe("tablet palette", () => {
     for (const width of [691, 756, 768, 1024]) {
       await page.setViewportSize({ width, height: 900 });
       const scratch = page.getByRole("button", {
-        name: "Open scratchpad",
+        name: "Mở bảng nháp",
         exact: true,
       });
       await expect(scratch).toBeInViewport({ ratio: 1 });
       if (width >= 756)
         await expect(
-          page.getByRole("button", { name: "Blue ink", exact: true }),
+          page.getByRole("button", { name: "Mực xanh dương", exact: true }),
         ).toBeVisible();
     }
   });
@@ -53,7 +53,7 @@ test("initial text focus preserves the caret between Vietnamese lines", async ({
 }) => {
   await page.clock.install();
   await openBoard(page);
-  await page.getByRole("button", { name: "Text", exact: true }).click();
+  await page.getByRole("button", { name: "Văn bản", exact: true }).click();
   const board = (await page.getByTestId("board").boundingBox())!;
   const edit = page.getByTestId("rich-text-area").getByRole("textbox");
   // Type before the deferred editor initialization, then press Enter before

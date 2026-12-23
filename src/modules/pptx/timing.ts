@@ -81,15 +81,12 @@ export function parseSlideBuilds(
   if (!main) {
     report(
       "animation-unsupported",
-      "Only the PowerPoint main animation sequence is supported. Content remains static.",
+      "Chỉ hỗ trợ chuỗi hiệu ứng chính. Nội dung này hiển thị tĩnh.",
     );
     return [];
   }
   if (sequences.some((time) => attr(time, "nodeType") === "interactiveSeq"))
-    report(
-      "animation-unsupported",
-      "Shape-triggered animations are unsupported and remain static.",
-    );
+    report("animation-unsupported", "Không hỗ trợ hiệu ứng khi bấm vào hình.");
 
   const partial = new Set<string>();
   const buildList = p(timing, "bldLst");
@@ -116,7 +113,7 @@ export function parseSlideBuilds(
     repeatingParent: boolean,
   ) => {
     if (builds.length >= MAX_PPTX_BUILDS)
-      throw new Error("PowerPoint slide build count exceeds 1,000.");
+      throw new Error("Trang chiếu vượt 1.000 bước.");
     const own = condition(node);
     const sourceTargets = targets(node);
     const targetsInScene = sourceTargets.flatMap(
@@ -191,20 +188,20 @@ export function parseSlideBuilds(
       presetClass: presetClass || undefined,
     });
     const label = presetId
-      ? `PowerPoint effect ${presetClass || "unknown"}/${presetId}`
-      : "PowerPoint animation";
+      ? `Hiệu ứng PowerPoint ${presetClass || "unknown"}/${presetId}`
+      : "Hiệu ứng PowerPoint";
     if (!supported)
       report(
         "animation-unsupported",
         repeating
-          ? `${label} uses unsupported repeating or reversing timing and is shown without animation.`
-          : `${label} is shown without its source animation.`,
+          ? `${label} không hỗ trợ lặp hoặc đảo chiều nên hiển thị tĩnh.`
+          : `${label} hiển thị tĩnh.`,
         targetsInScene[0],
       );
     else if (!appear)
       report(
         "animation-simplified",
-        `${label} uses timed visibility without motion or fades.`,
+        `${label} chỉ hiện và ẩn theo thời gian.`,
         targetsInScene[0],
       );
     previousStart = boundedTiming ? startMs : 0;
@@ -263,7 +260,7 @@ export function parseSlideBuilds(
   if (!builds.length || containsUnmodeledTiming)
     report(
       "animation-unsupported",
-      "Some timing nodes have no supported main-sequence visibility behavior.",
+      "Một số mốc thời gian không hỗ trợ ẩn hiện trong chuỗi hiệu ứng chính.",
     );
   return builds;
 }

@@ -5,8 +5,7 @@ export function renderEquation(source: string): {
   error?: string;
 } {
   try {
-    if (source.length > 4000)
-      throw new Error("Equation source exceeds 4,000 characters.");
+    if (source.length > 4000) throw new Error("Phương trình vượt 4.000 ký tự.");
     return {
       source,
       html: katex.renderToString(source, {
@@ -26,7 +25,7 @@ export function renderEquation(source: string): {
       error:
         error instanceof Error
           ? error.message
-          : "Equation could not be rendered.",
+          : "Không hiển thị được phương trình.",
     };
   }
 }

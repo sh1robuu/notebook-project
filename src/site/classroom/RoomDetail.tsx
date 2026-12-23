@@ -51,7 +51,7 @@ const endRoom: Confirmation = {
 };
 const archiveRoom: Confirmation = {
   heading: "Lưu trữ phòng?",
-  detail: "Phòng đã lưu trữ sẽ không mở lại được từ GroupHub.",
+  detail: "Bạn sẽ không thể mở lại phòng sau khi lưu trữ.",
   label: "Lưu trữ phòng",
   command: { type: "archive" },
 };
@@ -226,9 +226,9 @@ function RoomControls({
     state === "draft"
       ? (["open", "Mở phòng"] as const)
       : state === "open"
-        ? (["lock", "Khóa tham gia"] as const)
+        ? (["lock", "Khóa phòng"] as const)
         : state === "locked"
-          ? (["unlock", "Mở khóa tham gia"] as const)
+          ? (["unlock", "Mở khóa phòng"] as const)
           : state === "ended"
             ? (["reopen", "Mở lại phòng"] as const)
             : null;
@@ -332,8 +332,8 @@ function Invitations({
       ) : (
         <p className="classroom-muted">
           {room.state === "open"
-            ? "Tạo mã để học sinh vào phòng."
-            : "Mã mời chỉ hoạt động khi phòng nhận người tham gia."}
+            ? "Tạo mã để học sinh vào lớp."
+            : "Mã mời chỉ dùng được khi phòng đang mở."}
         </p>
       )}
       {room.state === "open" && (
@@ -417,10 +417,10 @@ function InvitationCode({
   return (
     <div className="classroom-qr">
       {qr ? (
-        <img src={qr} width={192} height={192} alt="Mã QR tham gia phòng" />
+        <img src={qr} width={192} height={192} alt="Mã QR vào lớp" />
       ) : qrError ? (
         <p role="status">
-          Chưa tạo được QR. Bạn vẫn có thể chia sẻ liên kết hoặc mã mời.
+          Chưa tạo được mã QR. Bạn vẫn có thể chia sẻ liên kết hoặc mã mời.
         </p>
       ) : (
         <p role="status">Đang tạo mã QR…</p>
@@ -438,7 +438,7 @@ function InvitationCode({
         </p>
       )}
       <label>
-        Liên kết tham gia
+        Liên kết vào lớp
         <input ref={linkInput} readOnly value={link} />
       </label>
       <button type="button" onClick={() => void copy()}>

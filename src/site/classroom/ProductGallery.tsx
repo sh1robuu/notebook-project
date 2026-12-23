@@ -129,7 +129,7 @@ export default function ProductGallery({
         mediaId: media.id,
         file,
       });
-      setNote("Đã lưu ảnh trên bảng giảng.");
+      setNote("Đã lưu ảnh trên bảng.");
     } catch (failure) {
       if (!current.signal.aborted) setError(participationError(failure));
     } finally {

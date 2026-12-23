@@ -21,7 +21,7 @@ export function importedLesson(
   )
     throw new WorkspaceError(
       "limit",
-      "This import would exceed 200 main pages.",
+      "Nếu nhập thêm, bảng chính sẽ có hơn 200 trang.",
     );
   const store =
     mode === "append"

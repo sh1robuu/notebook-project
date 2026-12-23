@@ -26,7 +26,7 @@ export function InteractiveTools({
   const editor = engine.pages.editor;
   const [request, setRequest] = useState<InteractiveRequest | null>(null);
   const currentPage = useValue(
-    "interactive page",
+    "trang mô phỏng",
     () => editor.getCurrentPageId(),
     [editor],
   );

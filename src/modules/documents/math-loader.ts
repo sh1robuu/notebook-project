@@ -12,7 +12,7 @@ export function loadWordMath(): Promise<Renderer> {
 export function wordMath(source: string) {
   if (!renderer)
     throw new Error(
-      "Equation renderer is unavailable. Source is retained; reload when application resources are available.",
+      "Không hiển thị được phương trình. Nguồn vẫn còn. Hãy tải lại trang.",
     );
   return renderer(source);
 }
@@ -27,7 +27,9 @@ export function useWordMath(source: string) {
       },
       () => {
         if (live)
-          setError("Equation renderer could not load. Source is retained.");
+          setError(
+            "Không tải được công cụ hiển thị phương trình. Nguồn vẫn còn.",
+          );
       },
     );
     return () => {

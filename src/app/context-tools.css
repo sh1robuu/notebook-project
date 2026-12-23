@@ -11,15 +11,15 @@ dialog.context-panel {
   border-radius: 8px;
   background: var(--paper);
   font-size: 13px;
-  box-shadow: 0 8px 28px #25262a25;
+  box-shadow: 0 8px 28px #24222825;
 }
 
 dialog.context-panel::backdrop {
-  background: #25262a2b;
+  background: #2422282b;
 }
 
 dialog.context-panel.context-panel-edge::backdrop {
-  background: #25262a12;
+  background: #24222812;
 }
 
 dialog.context-panel h2 {
@@ -310,7 +310,7 @@ dialog.context-panel.word-dialog {
   border: 1px solid var(--edge);
   border-radius: 6px;
   background: var(--paper);
-  box-shadow: 0 5px 16px #25262a21;
+  box-shadow: 0 5px 16px #24222821;
 }
 
 .workspace .math-tool-list button {

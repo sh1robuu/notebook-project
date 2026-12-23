@@ -57,39 +57,33 @@ export function blankDrawing(pageId = "page:page"): TLStoreSnapshot {
     }),
     p = PageRecordType.create({
       id: pageId as never,
-      name: "Page 1",
+      name: "Trang 1",
       index: "a1" as never,
     });
   return { schema: lessonSchema.serialize(), store: { [d.id]: d, [p.id]: p } };
 }
 export function validateLesson(value: unknown): Lesson {
   if (!object(value) || ![1, 2, 3, 4, 5, 6].includes(value.version as number))
-    throw new WorkspaceError(
-      "version",
-      "This lesson uses an unsupported format version.",
-    );
+    throw new WorkspaceError("version", "Chưa hỗ trợ định dạng bài giảng này.");
   if (value.sdkVersion !== SDK_VERSION)
     throw new WorkspaceError(
       "version",
-      "This lesson needs a different editor version. Keep the original file.",
+      "Bài cần phiên bản khác. Hãy giữ tệp gốc.",
     );
   if (value.surfaceId !== "main")
-    throw new WorkspaceError("surface", "Unsupported lesson surface identity.");
+    throw new WorkspaceError("surface", "Mã vùng viết chưa được hỗ trợ.");
   if (typeof value.id !== "string" || value.id.length > 100 || !value.id)
-    throw new WorkspaceError("invalid", "Invalid lesson identity.");
+    throw new WorkspaceError("invalid", "Mã bài giảng không hợp lệ.");
   if (typeof value.title !== "string" || value.title.length > 120)
-    throw new WorkspaceError(
-      "invalid",
-      "Lesson title must be 120 characters or fewer.",
-    );
+    throw new WorkspaceError("invalid", "Tên bài tối đa 120 ký tự.");
   if (!Number.isSafeInteger(value.revision) || Number(value.revision) < 0)
-    throw new WorkspaceError("invalid", "Invalid lesson revision.");
+    throw new WorkspaceError("invalid", "Phiên bản bài giảng không hợp lệ.");
   for (const key of ["createdAt", "updatedAt"])
     if (
       typeof value[key] !== "string" ||
       !Number.isFinite(Date.parse(value[key] as string))
     )
-      throw new WorkspaceError("invalid", "Invalid lesson date.");
+      throw new WorkspaceError("invalid", "Ngày tạo bài không hợp lệ.");
 
   const budget: DrawingBudget = {
     shapes: 0,
@@ -437,7 +431,7 @@ export function hydrateSurface(
 }
 export function makeLesson(
   document: TLStoreSnapshot,
-  title = "Untitled lesson",
+  title = "Bài giảng chưa đặt tên",
 ): Lesson {
   const page = Object.values(document.store).find((r) => r.typeName === "page");
   const now = new Date().toISOString();

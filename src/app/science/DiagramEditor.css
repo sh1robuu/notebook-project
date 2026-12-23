@@ -1,5 +1,5 @@
 .s14-diagram {
-  color: #153944;
+  color: var(--nb-ink);
   font: 14px/1.4 system-ui;
   min-width: 0;
   width: 100%;
@@ -13,8 +13,8 @@
 }
 .s14-diagram :is(button, input, select) {
   padding: 5px 8px;
-  border: 1px solid #acc6ca;
-  background: white;
+  border: 1px solid var(--nb-line);
+  background-color: var(--nb-paper);
   border-radius: 7px;
   min-height: 34px;
   color: inherit;
@@ -30,7 +30,7 @@
   opacity: 0.5;
 }
 .s14-diagram .diagram-add {
-  background: #066760;
+  background: var(--nb-brand);
   color: white;
 }
 .s14-diagram svg[data-scene] {
@@ -40,9 +40,9 @@
   width: 100%;
   max-height: 50vh;
   margin: 8px auto;
-  border: 1px solid #c4dada;
+  border: 1px solid var(--nb-line);
   border-radius: 10px;
-  background: white;
+  background-color: var(--nb-paper);
 }
 .s14-diagram [role="button"] {
   cursor: pointer;
@@ -52,11 +52,11 @@
   filter: drop-shadow(0 0 4px #15baa8);
 }
 .s14-diagram :focus-visible {
-  outline: 2px solid #007168;
+  outline: 2px solid var(--nb-brand);
   outline-offset: 2px;
 }
 .s14-diagram small {
   display: block;
   margin-top: 6px;
-  color: #365965;
+  color: var(--nb-muted);
 }

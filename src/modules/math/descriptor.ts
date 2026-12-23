@@ -103,7 +103,8 @@ const calls = [
 ] as const;
 
 function check(condition: unknown, detail: string): asserts condition {
-  if (!condition) throw new Error(`Invalid math figure ${detail}.`);
+  if (!condition)
+    throw new Error(`Dữ liệu toán không hợp lệ ở phần ${detail}.`);
 }
 
 function record(
@@ -113,14 +114,14 @@ function record(
 ): Record<string, unknown> {
   check(
     value !== null && typeof value === "object" && !Array.isArray(value),
-    "record",
+    "cấu trúc dữ liệu",
   );
   const keys = Object.keys(value);
   check(
     required.every((key) => Object.hasOwn(value, key)) &&
       keys.length <= required.length + optional.length &&
       keys.every((key) => required.includes(key) || optional.includes(key)),
-    "fields",
+    "các trường dữ liệu",
   );
   return value as Record<string, unknown>;
 }
@@ -164,7 +165,7 @@ function validateAst(
 ): asserts value is MathAst {
   check(
     depth <= depthLimit && ++budget.count <= nodeLimit,
-    "expression complexity",
+    "độ phức tạp của biểu thức",
   );
   const node = value as { kind?: unknown } | null;
   switch (node?.kind) {
@@ -175,14 +176,14 @@ function validateAst(
           numberLiteral.test(n.raw) &&
           finite(n.value, 0, Number.MAX_VALUE) &&
           Number(n.raw) === n.value,
-        "number literal",
+        "giá trị số",
       );
       break;
     }
     case "symbol":
       check(
         isChoice(record(value, ["kind", "name"]).name, ["x", "pi", "e"]),
-        "symbol",
+        "ký hiệu",
       );
       break;
     case "unary":
@@ -190,14 +191,14 @@ function validateAst(
       const n = record(value, ["kind", "op", "arg"]);
       check(
         isChoice(n.op, node.kind === "unary" ? ["+", "-"] : ["!", "%"]),
-        "operator",
+        "toán tử",
       );
       validateAst(n.arg, budget, depth + 1);
       break;
     }
     case "binary": {
       const n = record(value, ["kind", "op", "left", "right"]);
-      check(isChoice(n.op, ["+", "-", "*", "/", "^"]), "binary operator");
+      check(isChoice(n.op, ["+", "-", "*", "/", "^"]), "phép toán hai ngôi");
       validateAst(n.left, budget, depth + 1);
       validateAst(n.right, budget, depth + 1);
       break;
@@ -208,13 +209,13 @@ function validateAst(
         isChoice(n.name, calls) &&
           Array.isArray(n.args) &&
           n.args.length === (n.name === "root" ? 2 : 1),
-        "function call",
+        "lời gọi hàm",
       );
       for (const arg of n.args) validateAst(arg, budget, depth + 1);
       break;
     }
     default:
-      check(false, "expression node");
+      check(false, "thành phần biểu thức");
   }
 }
 
@@ -236,7 +237,7 @@ function validateExpression(value: unknown): asserts value is ParsedExpression {
       expression.variables.every((name) => name === "x") &&
       Array.isArray(expression.domain) &&
       expression.domain.length <= nodeLimit,
-    "expression",
+    "biểu thức",
   );
   validateAst(expression.ast, { count: 0 });
   for (const value of expression.domain) {
@@ -250,7 +251,7 @@ function validateExpression(value: unknown): asserts value is ParsedExpression {
         "real-power",
         "trig-pole",
       ]) && boundedText(restriction.description, normalizedLimit),
-      "domain restriction",
+      "điều kiện xác định",
     );
     validateAst(restriction.expression, { count: 0 });
   }
@@ -273,7 +274,7 @@ function validateStyle(value: unknown): asserts value is FigureStyle {
       typeof style.grid === "boolean" &&
       typeof style.axes === "boolean" &&
       isChoice(style.tickDensity, ["low", "normal", "high"]),
-    "style",
+    "kiểu hiển thị",
   );
 }
 
@@ -295,12 +296,12 @@ function validateGraph(figure: Record<string, unknown>) {
           1e-12,
           Math.max(Math.abs(yMin), Math.abs(yMax)) * Number.EPSILON * 32,
         ),
-    "graph window",
+    "phạm vi đồ thị",
   );
   const size = record(figure.sampleSize, ["width", "height"]);
   check(
     finite(size.width, 32, 8192) && finite(size.height, 32, 8192),
-    "sample dimensions",
+    "kích thước vùng lấy mẫu",
   );
   const data = record(figure.data, [
     "segments",
@@ -315,7 +316,7 @@ function validateGraph(figure: Record<string, unknown>) {
       data.holes.length <= 64 &&
       integer(data.evaluations, 0, pointLimit) &&
       strings(data.warnings),
-    "plot data",
+    "dữ liệu đồ thị",
   );
   let points = 0;
   const validatePoint = (value: unknown) => {
@@ -327,7 +328,7 @@ function validateGraph(figure: Record<string, unknown>) {
     check(
       finite(p.x, xMin - toleranceX, xMax + toleranceX) &&
         finite(p.y, yMin - toleranceY, yMax + toleranceY),
-      "clipped point",
+      "điểm trên đồ thị",
     );
     return p.x;
   };
@@ -336,12 +337,12 @@ function validateGraph(figure: Record<string, unknown>) {
       Array.isArray(segment) &&
         segment.length >= 2 &&
         (points += segment.length) <= pointLimit,
-      "plot point limit",
+      "giới hạn số điểm",
     );
     let previous = -Infinity;
     for (const p of segment) {
       const x = validatePoint(p);
-      check(x >= previous, "plot point order");
+      check(x >= previous, "thứ tự các điểm");
       previous = x;
     }
   }
@@ -357,7 +358,7 @@ function mathValue(value: unknown): asserts value is MathValue {
         (v.value === null &&
           v.exact &&
           isChoice(v.label, ["−∞", "-∞", "+∞", "∞"]))),
-    "analysis value",
+    "giá trị khảo sát",
   );
 }
 
@@ -375,7 +376,7 @@ function coordinate(value: MathValue, side: "left" | "right"): number {
   if (value.value !== null) return value.value;
   check(
     isChoice(value.label, side === "left" ? ["−∞", "-∞"] : ["+∞", "∞"]),
-    "variation infinity direction",
+    "chiều tiến tới vô cực trong bảng biến thiên",
   );
   return side === "left" ? -Infinity : Infinity;
 }
@@ -395,47 +396,47 @@ function validateVariationLinks(data: VariationAnalysis) {
   for (const point of points) {
     check(
       point.x.value !== null && point.x.value > previous,
-      "variation point order",
+      "thứ tự các điểm trong bảng biến thiên",
     );
     previous = point.x.value;
   }
   for (const [index, interval] of intervals.entries()) {
     const left = coordinate(interval.left, "left"),
       right = coordinate(interval.right, "right");
-    check(left < right, "variation interval order");
+    check(left < right, "thứ tự các khoảng trong bảng biến thiên");
     check(
       (Number.isFinite(left) || index === 0) &&
         (Number.isFinite(right) || index === intervals.length - 1),
-      "variation outer infinity",
+      "giới hạn ở hai đầu trong bảng biến thiên",
     );
     if (index > 0)
       check(
         sameMathValue(interval.left, intervals[index - 1].right),
-        "variation linked intervals",
+        "liên kết giữa các khoảng trong bảng biến thiên",
       );
     for (const boundary of [interval.left, interval.right]) {
       if (boundary.value === null) continue;
       const prior = boundaries.get(boundary.value);
       check(
         prior === undefined || sameMathValue(prior, boundary),
-        "variation shared boundary",
+        "điểm chung giữa hai khoảng trong bảng biến thiên",
       );
       boundaries.set(boundary.value, boundary);
     }
   }
-  check(boundaries.size === points.length, "variation boundary count");
+  check(boundaries.size === points.length, "số mốc trong bảng biến thiên");
   for (const point of points) {
     const x = point.x.value!;
     check(
       sameMathValue(boundaries.get(x), point.x),
-      "variation point boundary",
+      "vị trí mốc trong bảng biến thiên",
     );
     const left = intervals.find((interval) => interval.right.value === x);
     const right = intervals.find((interval) => interval.left.value === x);
     check(
       Boolean(left) === Boolean(point.leftLimit) &&
         Boolean(right) === Boolean(point.rightLimit),
-      "variation one-sided limits",
+      "giới hạn một phía trong bảng biến thiên",
     );
     if (point.kind === "excluded") {
       check(
@@ -444,23 +445,23 @@ function validateVariationLinks(data: VariationAnalysis) {
           point.derivativeUndefined &&
           point.extremum === "none" &&
           point.value === undefined,
-        "variation excluded point",
+        "điểm bị loại trong bảng biến thiên",
       );
       if (left && right) {
         check(
           point.discontinuity !== undefined,
-          "variation excluded discontinuity",
+          "điểm gián đoạn trong bảng biến thiên",
         );
         if (point.discontinuity === "hole")
           check(
             point.leftLimit?.value !== null &&
               sameMathValue(point.leftLimit, point.rightLimit),
-            "variation removable limit",
+            "giới hạn hữu hạn trong bảng biến thiên",
           );
         else
           check(
             point.leftLimit?.value === null || point.rightLimit?.value === null,
-            "variation pole limit",
+            "giới hạn vô cực trong bảng biến thiên",
           );
       }
     } else {
@@ -468,17 +469,17 @@ function validateVariationLinks(data: VariationAnalysis) {
         point.included &&
           point.value?.value != null &&
           point.discontinuity === undefined,
-        "variation included point",
+        "điểm thuộc miền xác định trong bảng biến thiên",
       );
       if (left)
         check(
           sameMathValue(point.value, point.leftLimit),
-          "variation continuous left limit",
+          "giới hạn bên trái trong bảng biến thiên",
         );
       if (right)
         check(
           sameMathValue(point.value, point.rightLimit),
-          "variation continuous right limit",
+          "giới hạn bên phải trong bảng biến thiên",
         );
       if (point.kind === "endpoint")
         check(
@@ -486,21 +487,21 @@ function validateVariationLinks(data: VariationAnalysis) {
             !point.derivativeZero &&
             point.derivativeUndefined &&
             point.extremum === "none",
-          "variation endpoint",
+          "điểm đầu mút trong bảng biến thiên",
         );
       else {
         check(
           left !== undefined && right !== undefined,
-          "variation interior point",
+          "điểm trong khoảng trong bảng biến thiên",
         );
         check(
           point.derivativeZero === (point.kind === "stationary") &&
             point.derivativeUndefined === (point.kind === "nondifferentiable"),
-          "variation derivative flags",
+          "thông tin đạo hàm trong bảng biến thiên",
         );
         check(
           point.extremum === expectedExtremum(left, right),
-          "variation extremum signs",
+          "dấu đạo hàm quanh cực trị",
         );
       }
     }
@@ -510,12 +511,12 @@ function validateVariationLinks(data: VariationAnalysis) {
   if (first.left.value !== null)
     check(
       sameMathValue(data.leftLimit, leftPoint?.rightLimit),
-      "variation domain left limit",
+      "giới hạn ở biên trái trong bảng biến thiên",
     );
   if (last.right.value !== null)
     check(
       sameMathValue(data.rightLimit, rightPoint?.leftLimit),
-      "variation domain right limit",
+      "giới hạn ở biên phải trong bảng biến thiên",
     );
 }
 
@@ -562,7 +563,7 @@ function validateVariation(
       data.intervals.length > 0 &&
       data.intervals.length <= 48 &&
       strings(data.notes, 48),
-    "variation analysis",
+    "kết quả khảo sát trong bảng biến thiên",
   );
   mathValue(data.leftLimit);
   mathValue(data.rightLimit);
@@ -594,7 +595,7 @@ function validateVariation(
         isChoice(point.extremum, ["maximum", "minimum", "none"]) &&
         (point.discontinuity === undefined ||
           isChoice(point.discontinuity, ["pole", "hole"])),
-      "variation point",
+      "tọa độ điểm trong bảng biến thiên",
     );
     for (const key of ["value", "leftLimit", "rightLimit"]) {
       if (Object.hasOwn(point, key)) mathValue(point[key]);
@@ -608,7 +609,7 @@ function validateVariation(
       (interval.sign === -1 && interval.trend === "decreasing") ||
         (interval.sign === 0 && interval.trend === "constant") ||
         (interval.sign === 1 && interval.trend === "increasing"),
-      "variation sign",
+      "dấu đạo hàm trong bảng biến thiên",
     );
   }
   validateVariationLinks(data as unknown as VariationAnalysis);
@@ -617,7 +618,7 @@ function validateVariation(
 /** Validate only the retained v1 format. Archive reads do not silently recalculate it. */
 export function validateMathFigure(value: unknown): MathFigure {
   const kind = (value as { kind?: unknown } | null)?.kind;
-  check(isChoice(kind, ["graph", "variation"]), "kind");
+  check(isChoice(kind, ["graph", "variation"]), "loại hình");
   const figure = record(value, [
     "kind",
     "schemaVersion",
@@ -626,7 +627,7 @@ export function validateMathFigure(value: unknown): MathFigure {
     "data",
     ...(kind === "graph" ? ["viewport", "sampleSize"] : []),
   ]);
-  check(figure.schemaVersion === 1, "version");
+  check(figure.schemaVersion === 1, "phiên bản");
   validateExpression(figure.expression);
   validateStyle(figure.style);
   if (kind === "graph") validateGraph(figure);
@@ -636,7 +637,7 @@ export function validateMathFigure(value: unknown): MathFigure {
 
 export function validateFigureProps(value: unknown): MathFigureProps {
   const props = record(value, ["w", "h", "figure"]);
-  check(finite(props.w, 1, 100000) && finite(props.h, 1, 100000), "dimensions");
+  check(finite(props.w, 1, 100000) && finite(props.h, 1, 100000), "kích thước");
   validateMathFigure(props.figure);
   return value as MathFigureProps;
 }

@@ -62,8 +62,8 @@ export function PdfCanvas({ paper, zoom }: { paper: Paper; zoom: number }) {
           setStatus("error");
           session.notify(
             source.encrypted
-              ? "Unlock this PDF to display and export it. Passwords are not saved."
-              : `PDF rendering failed: ${e instanceof Error ? e.message : "unknown error"}`,
+              ? "Mở khóa PDF để xem và xuất tệp. Mật khẩu không được lưu."
+              : `Không hiển thị được PDF. ${e instanceof Error ? e.message : "Hãy thử lại."}`,
           );
         }
       });
@@ -82,8 +82,8 @@ export function PdfCanvas({ paper, zoom }: { paper: Paper; zoom: number }) {
       {status !== "ready" ? (
         <span className="pdf-canvas-status">
           {status === "error"
-            ? "PDF unavailable · see PDF controls"
-            : "Rendering PDF…"}
+            ? "Không thể hiển thị PDF. Xem công cụ PDF."
+            : "Đang hiển thị PDF…"}
         </span>
       ) : null}
     </>
@@ -93,7 +93,7 @@ export function PdfControls({ engine }: { engine: BoardEngine }) {
   const session = engine.session,
     e = engine.pages.editor;
   const ui = useSyncExternalStore(session.subscribe, session.getSnapshot);
-  const page = useValue("PDF current page", () => e.getCurrentPage(), [e]);
+  const page = useValue("Trang PDF hiện tại", () => e.getCurrentPage(), [e]);
   const paper = validatePaper(page.meta.paper),
     source = session.workspace.lesson.pdfSources[paper.sourceId ?? ""];
   const [secret, setSecret] = useState(""),
@@ -121,27 +121,27 @@ export function PdfControls({ engine }: { engine: BoardEngine }) {
       session.pdf.setPassword(source.id, secret);
       setSecret("");
       setUnlock(false);
-      session.notify("PDF unlocked for this lesson session.");
+      session.notify("Đã mở khóa PDF cho phiên này.");
     } catch {
-      setError("The PDF could not be unlocked. Check the password.");
+      setError("Không thể mở khóa PDF. Hãy kiểm tra mật khẩu.");
     } finally {
       await task.destroy();
       setBusy(false);
     }
   }
   return (
-    <div className="pdf-controls" role="group" aria-label="PDF controls">
-      <span title={`${source.name} · source page ${paper.pageIndex! + 1}`}>
-        {source.name} · source page {paper.pageIndex! + 1}
+    <div className="pdf-controls" role="group" aria-label="Công cụ PDF">
+      <span title={`${source.name} · trang gốc ${paper.pageIndex! + 1}`}>
+        {source.name} · trang gốc {paper.pageIndex! + 1}
       </span>
       <button onClick={() => session.setReading(!ui.reading)}>
-        {ui.reading ? "Annotate PDF" : "Read PDF text"}
+        {ui.reading ? "Ghi chú trên PDF" : "Đọc văn bản PDF"}
       </button>
       <button
         type="button"
         className="context-icon"
-        aria-label="Fit PDF page"
-        title="Fit PDF page"
+        aria-label="Vừa trang PDF"
+        title="Vừa trang PDF"
         onClick={() => {
           e.updateViewportScreenBounds(e.getContainer());
           e.zoomToBounds(new Box(0, 0, paper.width, paper.height));
@@ -156,18 +156,18 @@ export function PdfControls({ engine }: { engine: BoardEngine }) {
             setError("");
           }}
         >
-          Unlock PDF
+          Mở khóa PDF
         </button>
       ) : null}
       <small>
         {source.pages[paper.pageIndex!].hasText
-          ? "Text selection is available in reading mode."
-          : "Scanned/image page · no OCR text."}
+          ? "Bạn có thể chọn văn bản ở chế độ đọc."
+          : "Trang quét hoặc ảnh chưa được nhận dạng chữ."}
       </small>
       {source.pages[paper.pageIndex!].rasterOnly ? (
         <small>
-          Existing PDF annotations are static. PDF export uses a raster
-          background for this page.
+          Ghi chú có sẵn trong PDF là ảnh tĩnh. Khi xuất PDF, nền trang này sẽ
+          chuyển thành ảnh.
         </small>
       ) : null}
       <dialog
@@ -180,11 +180,11 @@ export function PdfControls({ engine }: { engine: BoardEngine }) {
         }}
       >
         <header className="context-panel-heading">
-          <h2 id="unlock-pdf-title">Unlock PDF</h2>
+          <h2 id="unlock-pdf-title">Mở khóa PDF</h2>
         </header>
-        <p>The password stays in memory until this lesson closes.</p>
+        <p>Mật khẩu chỉ được giữ trong bộ nhớ đến khi đóng bài giảng.</p>
         <label>
-          PDF password
+          Mật khẩu PDF
           <input
             type="password"
             autoComplete="off"
@@ -201,10 +201,10 @@ export function PdfControls({ engine }: { engine: BoardEngine }) {
               setUnlock(false);
             }}
           >
-            Cancel
+            Hủy
           </button>
           <button disabled={busy || !secret} onClick={() => void unlockPdf()}>
-            Unlock for this session
+            Mở khóa cho phiên này
           </button>
         </div>
       </dialog>
@@ -256,9 +256,7 @@ export function PdfReadingLayer({ engine }: { engine: BoardEngine }) {
       })
       .catch((e) => {
         if (!abort.signal.aborted)
-          setError(
-            e instanceof Error ? e.message : "Text could not be loaded.",
-          );
+          setError(e instanceof Error ? e.message : "Không tải được văn bản.");
       });
     return () => {
       abort.abort();
@@ -274,16 +272,17 @@ export function PdfReadingLayer({ engine }: { engine: BoardEngine }) {
       data-pdf-reading="true"
       role="region"
       tabIndex={0}
-      aria-label="Selectable PDF text"
+      aria-label="Văn bản PDF có thể chọn"
       onPointerDown={(ev) => ev.stopPropagation()}
       onCopy={(ev) => ev.stopPropagation()}
       onCut={(ev) => ev.stopPropagation()}
       onPaste={(ev) => ev.stopPropagation()}
     >
-      {error ? <p role="alert">{error} Unlock the PDF if needed.</p> : null}
+      {error ? <p role="alert">{error} Hãy mở khóa PDF nếu cần.</p> : null}
       {!source.pages[paper.pageIndex!].hasText ? (
         <p className="pdf-read-notice">
-          This page has no selectable text. OCR is not implemented.
+          Trang này không có văn bản để chọn. Chưa hỗ trợ nhận dạng chữ trong
+          ảnh.
         </p>
       ) : null}
       <div

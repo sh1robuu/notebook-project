@@ -69,7 +69,7 @@ export default function TeacherQuiz({
   const [present, setPresent] = useState<PublicQuizQuestion>();
   const [questionIndex, setQuestionIndex] = useState(0);
   const view = live.data?.participation;
-  if (live.unsupported) return <p>Live Quiz chưa được bật trên máy chủ.</p>;
+  if (live.unsupported) return <p>Máy chủ chưa bật tính năng kiểm tra trực tiếp.</p>;
   if (!view)
     return (
       <div>
@@ -88,10 +88,10 @@ export default function TeacherQuiz({
     sessions.find((item) => item.id === selected) ?? sessions.at(-1);
   const report = view.reports.find((item) => item.sessionId === session?.id);
   return (
-    <section className="s11-activity" aria-label="Live Quiz">
+    <section className="s11-activity" aria-label="Kiểm tra trực tiếp">
       <div className="participation-heading">
         <div>
-          <h3>Live Quiz</h3>
+          <h3>Kiểm tra trực tiếp</h3>
           <p className="classroom-muted">
             Duyệt đề, mở lượt làm bài và nhận câu trả lời theo từng học sinh.
           </p>
@@ -303,7 +303,7 @@ export default function TeacherQuiz({
                       })
                     }
                   >
-                    Bắt đầu quiz
+                    Bắt đầu kiểm tra
                   </button>
                 )}
                 {session.state === "RUNNING" && (
@@ -331,7 +331,7 @@ export default function TeacherQuiz({
                       })
                     }
                   >
-                    Kết thúc quiz
+                    Kết thúc kiểm tra
                   </button>
                 )}
                 {session.state === "FINISHED" && (
@@ -348,7 +348,7 @@ export default function TeacherQuiz({
                     Công bố điểm
                   </button>
                 )}
-                <a href="#classroom-invitation">Mã QR tham gia phòng</a>
+                <a href="#classroom-invitation">Mã QR vào lớp</a>
               </div>
               {!!session.definition.questions.length && (
                 <div className="quiz-question-preview">
@@ -388,7 +388,7 @@ export default function TeacherQuiz({
                 </div>
               )}
               {report && (
-                <section aria-label="Kết quả quiz">
+                <section aria-label="Kết quả kiểm tra">
                   <h3>Kết quả</h3>
                   <div className="quiz-report-wrap">
                     <table>

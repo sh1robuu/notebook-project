@@ -1,3 +1,4 @@
+import vietnamese from "@tldraw/assets/translations/vi.json" with { type: "json" };
 import { GeoShapeUtil, getTipTapDefaultExtensions } from "tldraw";
 import { getAssetUrls } from "@tldraw/assets/selfHosted.js";
 import { EquationShapeUtil } from "./EquationShape.tsx";
@@ -6,7 +7,14 @@ import { MathFigureShapeUtil } from "../math/MathFigureShape.tsx";
 import { InteractiveShapeUtil } from "../interactive/InteractiveShape.tsx";
 import { MAX_SHAPES, MAX_PAGES } from "../workspace/model.ts";
 const { fonts, icons, embedIcons } = getAssetUrls({ baseUrl: "/tldraw" });
-export const sdkAssetUrls = { fonts, icons, embedIcons };
+export const sdkAssetUrls = {
+  fonts,
+  icons,
+  embedIcons,
+  translations: {
+    vi: `data:application/json;charset=UTF-8,${encodeURIComponent(JSON.stringify(vietnamese))}`,
+  },
+};
 export const shapeUtils = [
   EquationShapeUtil,
   WordBlockShapeUtil,
@@ -39,7 +47,7 @@ export const textOptions = {
 export const sdkOptions = {
   maxShapesPerPage: MAX_SHAPES,
   maxPages: MAX_PAGES,
-  branding: `${product.name} canvas`,
+  branding: `Bảng ${product.name}`,
   camera: {
     zoomSteps: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4],
     wheelBehavior: "pan" as const,

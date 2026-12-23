@@ -106,7 +106,7 @@ export class SaveCoordinator<T> {
       .catch((error) => {
         this.#set({
           phase: "error",
-          error: error instanceof Error ? error.message : "Saving failed.",
+          error: error instanceof Error ? error.message : "Không lưu được.",
           savedAt: this.status.savedAt,
         });
         throw error;

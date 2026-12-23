@@ -129,7 +129,7 @@ export class WriterLease {
     if (this.#closed || this.readOnly || !current)
       throw new WorkspaceError(
         "readonly",
-        "This tab is read-only. Another tab may own this lesson.",
+        "Thẻ này chỉ cho phép đọc. Có thể bạn đang sửa bài ở thẻ khác.",
       );
     const lease = await this.db.leases.get(keyFor(current.id));
     if (
@@ -141,7 +141,7 @@ export class WriterLease {
       this.setReadOnly(true);
       throw new WorkspaceError(
         "readonly",
-        "Editing ownership changed. Download this tab's visible work before reopening.",
+        "Quyền chỉnh sửa đã đổi. Hãy tải bài ở thẻ này xuống trước khi mở lại.",
       );
     }
   }
@@ -166,10 +166,7 @@ export class WriterLease {
     await this.assert();
     await this.claim(writer);
     if (!writer.generation)
-      throw new WorkspaceError(
-        "busy",
-        "That lesson is being edited in another tab.",
-      );
+      throw new WorkspaceError("busy", "Bài này đang được sửa ở thẻ khác.");
     if (writer.id !== this.#current!.id)
       await this.db.leases.update(keyFor(this.#current!.id), { expiresAt: 0 });
   }

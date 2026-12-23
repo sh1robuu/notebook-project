@@ -61,22 +61,22 @@ export function PptxImport({ engine }: { engine: BoardEngine }) {
       setCandidate(undefined);
       setPreview(0);
       setBusy(true);
-      setProgress("Reading " + file.name + "…");
+      setProgress("Đang đọc " + file.name + "…");
       try {
         const { inspectPptx } = await import("../../modules/pptx/import.ts");
         next.signal.throwIfAborted();
         const result = await inspectPptx(file, next.signal, setProgress);
         next.signal.throwIfAborted();
         if (session.scope() !== scope)
-          throw new Error("The lesson changed while checking the file.");
+          throw new Error("Bài giảng đã thay đổi khi kiểm tra tệp.");
         setCandidate({ scope, result });
         setProgress(
-          "Ready to import. Review the preview and compatibility notices.",
+          "Có thể nhập tệp. Hãy xem trước và kiểm tra các lưu ý về tương thích.",
         );
       } catch (e) {
         if (!next.signal.aborted) {
           setError(
-            e instanceof Error ? e.message : "PowerPoint import failed.",
+            e instanceof Error ? e.message : "Không nhập được PowerPoint.",
           );
           setProgress("");
         }
@@ -124,7 +124,7 @@ export function PptxImport({ engine }: { engine: BoardEngine }) {
           job.current?.abort();
           setCandidate(undefined);
           setProgress("");
-          setError("Drop one PowerPoint file at a time.");
+          setError("Mỗi lần chỉ thả một tệp PowerPoint.");
           setOpen(true);
         }
       },
@@ -156,7 +156,9 @@ export function PptxImport({ engine }: { engine: BoardEngine }) {
         session.workspace.readOnly ||
         session.state.presentation
       )
-        throw new Error("The lesson changed. Check the PowerPoint file again.");
+        throw new Error(
+          "Bài giảng đã thay đổi. Hãy kiểm tra lại tệp PowerPoint.",
+        );
       for (const e of session.engines.values()) e.cancel();
       const viewport = engine.pages.editor.getViewportScreenBounds();
       const next = importedSlideLesson(
@@ -167,13 +169,13 @@ export function PptxImport({ engine }: { engine: BoardEngine }) {
       );
       await session.restore(next);
       session.notify(
-        "PowerPoint imported. Your original file is stored locally and annotations are editable.",
+        "Đã nhập PowerPoint và lưu tệp gốc trên thiết bị. Bạn có thể sửa ghi chú.",
       );
       setOpen(false);
       setCandidate(undefined);
     } catch (e) {
       setError(
-        e instanceof Error ? e.message : "The slides could not be saved.",
+        e instanceof Error ? e.message : "Không lưu được các trang chiếu.",
       );
     } finally {
       finish();
@@ -191,7 +193,7 @@ export function PptxImport({ engine }: { engine: BoardEngine }) {
         disabled={session.workspace.readOnly || ui.presentation}
         onClick={() => setOpen(true)}
       >
-        Import PowerPoint
+        Nhập PowerPoint
       </button>
       {createPortal(
         <dialog
@@ -204,14 +206,14 @@ export function PptxImport({ engine }: { engine: BoardEngine }) {
           }}
         >
           <header className="context-panel-heading">
-            <h2 id="pptx-import-title">Import PowerPoint</h2>
+            <h2 id="pptx-import-title">Nhập PowerPoint</h2>
           </header>
           <p>
-            Choose a .pptx file or drop it here. PowerPoint content stays on
-            this device.
+            Chọn hoặc thả tệp .pptx vào đây. Nội dung được lưu trên thiết bị
+            này.
           </p>
           <label>
-            Choose a PPTX file
+            Chọn tệp PPTX
             <input
               type="file"
               accept={".pptx," + PPTX_MIME}
@@ -227,7 +229,7 @@ export function PptxImport({ engine }: { engine: BoardEngine }) {
           {candidate && deck && slide ? (
             <>
               <label>
-                Preview slide
+                Xem trước trang chiếu
                 <select
                   value={preview}
                   onChange={(event) => setPreview(Number(event.target.value))}
@@ -235,15 +237,15 @@ export function PptxImport({ engine }: { engine: BoardEngine }) {
                   {deck.slides.map((s, i) => (
                     <option key={s.id} value={i}>
                       {i + 1} · {s.title}
-                      {s.hidden ? " (hidden)" : ""}
+                      {s.hidden ? " (ẩn)" : ""}
                     </option>
                   ))}
                 </select>
               </label>
               <p>
-                {deck.slides.length} slides · {Math.round(deck.width)} ×{" "}
-                {Math.round(deck.height)} slide units. Preview shows all
-                supported builds.
+                {deck.slides.length} trang chiếu · {Math.round(deck.width)} ×{" "}
+                {Math.round(deck.height)} đơn vị trang chiếu. Bản xem trước hiển
+                thị tất cả các bước được hỗ trợ.
               </p>
               <div
                 className="pptx-preview"
@@ -271,14 +273,14 @@ export function PptxImport({ engine }: { engine: BoardEngine }) {
           ) : null}
           <div className="dialog-actions">
             <button disabled={saving} onClick={close}>
-              {busy ? "Cancel import" : "Close"}
+              {busy ? "Hủy nhập" : "Đóng"}
             </button>
             <button
               className="primary"
               disabled={!candidate || busy || saving}
               onClick={() => void confirm()}
             >
-              {saving ? "Saving slides…" : "Add slides"}
+              {saving ? "Đang lưu trang chiếu…" : "Thêm trang chiếu"}
             </button>
           </div>
         </dialog>,

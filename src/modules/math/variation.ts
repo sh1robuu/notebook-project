@@ -81,7 +81,7 @@ function value(x: Surd): MathValue {
   if (!Number.isFinite(position) || (position === 0 && surdSign(x) !== 0))
     throw new AlgebraError(
       "inconclusive",
-      "A value is outside the supported display range.",
+      "Giá trị nằm ngoài phạm vi hiển thị.",
     );
   return { value: position, label: surdLabel(x), exact: true };
 }
@@ -187,15 +187,9 @@ function rationalAnalysis(ast: MathAst, spend: Budget): CoreAnalysis {
   );
   const isRational = domainFactors.length > 0;
   if (isRational && (degree(numerator) > 2 || degree(denominator) > 2))
-    throw new AlgebraError(
-      "unsupported",
-      "Verified rational tables support numerator and denominator degree at most 2.",
-    );
+    throw new AlgebraError("unsupported", "Tử và mẫu chỉ được đến bậc 2.");
   if (!isRational && degree(numerator) > 3)
-    throw new AlgebraError(
-      "unsupported",
-      "Verified polynomial tables support degree at most 3.",
-    );
+    throw new AlgebraError("unsupported", "Chỉ hỗ trợ đa thức đến bậc 3.");
 
   const numeratorDerivative = subtract(
     multiply(differentiate(numerator), denominator),
@@ -226,16 +220,10 @@ function rationalAnalysis(ast: MathAst, spend: Budget): CoreAnalysis {
     } else boundaries.push(item);
   }
   if (boundaries.length > 16)
-    throw new AlgebraError(
-      "limit",
-      "This variation table has more than 16 boundaries.",
-    );
+    throw new AlgebraError("limit", "Bảng có hơn 16 điểm biên.");
   const labels = boundaries.map((boundary) => value(boundary.x));
   if (labels.some((label, i) => i > 0 && label.value! <= labels[i - 1].value!))
-    throw new AlgebraError(
-      "inconclusive",
-      "Distinct boundaries are too close to display reliably.",
-    );
+    throw new AlgebraError("inconclusive", "Các điểm biên quá gần nhau.");
   const ticks = [infinity(-1), ...labels, infinity(1)];
   const signs = Array<Sign>(ticks.length - 1);
   // The square denominator is positive on the original domain. Start with the
@@ -345,15 +333,12 @@ function affineAnalysis(
   )
     throw new AlgebraError(
       "unsupported",
-      "Verified ln, sqrt, and abs tables require an affine argument with no excluded points.",
+      "Đối số của ln, sqrt và abs phải có dạng ax + b và không có điểm bị loại.",
     );
   if (!degree(numerator)) {
     const argument = numerator[0];
     if (!absolute && (logarithm ? sign(argument) <= 0 : sign(argument) < 0))
-      throw new AlgebraError(
-        "undefined",
-        "This constant argument is outside the function's real domain.",
-      );
+      throw new AlgebraError("undefined", "Hằng số nằm ngoài tập xác định.");
     const numericArgument = approximate(asSurd(argument));
     const result: MathValue = absolute
       ? value(asSurd(sign(argument) < 0 ? negative(argument) : argument))
@@ -488,7 +473,7 @@ export function analyzeVariation(
     if (labels.some((label) => label.length > 512))
       return {
         status: "limit",
-        message: "Exact labels are too long to display in a variation table.",
+        message: "Nhãn quá dài để hiển thị trong bảng.",
       };
     return {
       status: "supported",

@@ -7,12 +7,11 @@ import {
 import { digest } from "../workspace/model.ts";
 import { lessonSchema } from "../workspace/schema.ts";
 export async function prepareImage(file: File): Promise<TLImageAsset> {
-  if (file.size > MAX_IMAGE_BYTES)
-    throw new Error("Image exceeds the 10 MB file limit.");
+  if (file.size > MAX_IMAGE_BYTES) throw new Error("Ảnh vượt giới hạn 10 MB.");
   const bytes = new Uint8Array(await file.arrayBuffer()),
     header = readImageHeader(bytes);
   if (file.type && file.type !== header.mime)
-    throw new Error("Image content and declared file type differ.");
+    throw new Error("Nội dung ảnh không khớp với loại tệp đã khai báo.");
   let width = header.width,
     height = header.height;
   const bitmap = await createImageBitmap(
@@ -22,7 +21,9 @@ export async function prepareImage(file: File): Promise<TLImageAsset> {
     width = bitmap.width;
     height = bitmap.height;
     if (width * height !== header.width * header.height)
-      throw new Error("Decoded image dimensions differ from its header.");
+      throw new Error(
+        "Kích thước ảnh sau giải mã khác với thông tin trong tệp.",
+      );
   } finally {
     bitmap.close();
   }

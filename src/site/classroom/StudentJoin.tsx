@@ -98,14 +98,14 @@ export function StudentJoin() {
     <ClassroomFrame student>
       <div className="classroom-join">
         <div className="classroom-title">
-          <h1>Tham gia lớp học</h1>
+          <h1>Vào lớp</h1>
         </div>
         {state.kind === "checking" && (
           <p role="status">Đang kiểm tra phiên tham gia…</p>
         )}
         {state.kind === "error" && (
           <section className="classroom-panel">
-            <h2>Chưa mở được phòng</h2>
+            <h2>Chưa vào được lớp</h2>
             <p role="alert">{state.message}</p>
             <div className="classroom-actions">
               <button type="button" onClick={check}>
@@ -170,7 +170,7 @@ function JoinForm({
   return (
     <section className="classroom-panel classroom-join-panel">
       <h2>Mã mời của giáo viên</h2>
-      <p>Nhập mã mời và tên giáo viên sẽ thấy trong danh sách lớp.</p>
+      <p>Nhập mã mời và tên của bạn để giáo viên nhận ra bạn trong danh sách lớp.</p>
       {note && <p role="alert">{note}</p>}
       <form className="classroom-form" onSubmit={submit}>
         <label>
@@ -201,7 +201,7 @@ function JoinForm({
           type="submit"
           disabled={mutation.busy}
         >
-          Vào phòng
+          Vào lớp
         </button>
       </form>
       {error && <p role="alert">{error}</p>}
@@ -292,7 +292,7 @@ function StudentRoom({
         </div>
       )}
       <button type="button" onClick={changeRoom}>
-        Vào phòng khác
+        Vào lớp khác
       </button>
     </section>
   );

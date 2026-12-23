@@ -36,14 +36,17 @@ export function safeZipPath(path: string) {
           !part || /^(?:\.{1,2}|__proto__|constructor|prototype)$/i.test(part),
       )
   )
-    throw new BoundedZipError("entry", "Unsafe ZIP package path.");
+    throw new BoundedZipError(
+      "entry",
+      "Đường dẫn trong tệp ZIP không an toàn.",
+    );
   return path;
 }
 
 function registerPath(seen: Set<string>, path: string) {
   const key = safeZipPath(path).toLowerCase();
   if (seen.has(key))
-    throw new BoundedZipError("entry", "Duplicate ZIP package path.");
+    throw new BoundedZipError("entry", "Đường dẫn trong tệp ZIP bị trùng.");
   seen.add(key);
 }
 
@@ -82,12 +85,12 @@ export function readBoundedZip(
   const corrupt = () =>
     new BoundedZipError(
       "archive",
-      "Corrupt or unsupported " + limits.label + " ZIP.",
+      "Tệp ZIP của " + limits.label + " bị hỏng hoặc chưa được hỗ trợ.",
     );
   const exceeds = () =>
     new BoundedZipError(
       "limit",
-      limits.label + " exceeds its file, size or expansion limit.",
+      limits.label + " vượt giới hạn số tệp, dung lượng hoặc tỉ lệ giải nén.",
     );
   if (bytes.length > limits.maxPackageBytes) throw exceeds();
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -195,7 +198,8 @@ export function readBoundedZip(
     if (data.length !== part.length || crc32(data) !== part.crc)
       throw new BoundedZipError(
         "integrity",
-        limits.label + " ZIP checksum or size differs from its directory.",
+        limits.label +
+          " có mã kiểm tra hoặc kích thước không khớp với thư mục ZIP.",
       );
     if (!part.folder) files.set(part.path, data);
   }

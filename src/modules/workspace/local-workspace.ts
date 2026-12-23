@@ -36,7 +36,7 @@ function blank() {
   });
   const page = PageRecordType.create({
     id: PageRecordType.createId("page"),
-    name: "Page 1",
+    name: "Trang 1",
     index: "a1" as never,
     meta: {
       paper: defaultNotebookPaper(
@@ -64,10 +64,7 @@ async function unpack(
   db: WorkspaceDatabase,
 ): Promise<Lesson> {
   if ((await digest(encoder.encode(row.payload))) !== row.sha256)
-    throw new WorkspaceError(
-      "integrity",
-      "The saved lesson checksum does not match.",
-    );
+    throw new WorkspaceError("integrity", "Mã kiểm tra bài giảng không khớp.");
   const value = JSON.parse(row.payload);
   if (
     value?.id !== row.id ||
@@ -77,7 +74,7 @@ async function unpack(
   )
     throw new WorkspaceError(
       "integrity",
-      "The saved lesson identity or revision differs from its storage record.",
+      "Mã hoặc phiên bản bài giảng không khớp bản lưu.",
     );
   const sources: Record<string, Uint8Array> = {};
   for (const id of Object.keys(value.pdfSources ?? {})) {
@@ -147,7 +144,7 @@ async function storeSources(db: WorkspaceDatabase, lesson: Lesson) {
     )
       throw new WorkspaceError(
         "integrity",
-        "Stored PDF source is damaged. Current work is unchanged.",
+        "Tệp PDF đã lưu bị lỗi. Bài vẫn giữ nguyên.",
       );
   }
   await storeDocumentSources(db, [
@@ -170,7 +167,7 @@ async function storeDocumentSources(
     )
       throw new WorkspaceError(
         "integrity",
-        "A stored document source is damaged. Current work is unchanged.",
+        "Tài liệu gốc bị lỗi. Bài vẫn giữ nguyên.",
       );
   }
 }
@@ -257,7 +254,7 @@ export class LocalWorkspace {
                   reject(
                     new WorkspaceError(
                       "blocked",
-                      "An older editor is still open. Let it finish saving, close that tab, then retry.",
+                      "Hãy đợi thẻ cũ lưu xong, đóng thẻ đó rồi thử lại.",
                     ),
                   );
                   return;
@@ -278,7 +275,7 @@ export class LocalWorkspace {
             reject(
               new WorkspaceError(
                 "blocked",
-                "Another tab is holding an older storage connection. Close that tab and retry. Existing data has been kept.",
+                "Hãy đóng thẻ cũ và thử lại. Dữ liệu vẫn được giữ nguyên.",
               ),
             ),
           8_000,
@@ -298,12 +295,12 @@ export class LocalWorkspace {
     if (this.databaseClosed)
       throw new WorkspaceError(
         "closed",
-        "The workspace connection closed for an app update. Download visible work before reopening.",
+        "Ứng dụng đã ngắt kết nối để cập nhật. Hãy tải bài xuống trước khi mở lại.",
       );
     if (id !== this.#ownership.id)
       throw new WorkspaceError(
         "conflict",
-        "The active lesson changed. Visible work has been kept.",
+        "Bài đang mở đã thay đổi. Nội dung hiện tại vẫn được giữ nguyên.",
       );
     await this.#ownership.assert();
   }
@@ -314,7 +311,7 @@ export class LocalWorkspace {
   }
   async #load(lessonId?: string) {
     if (lessonId !== undefined && (!lessonId || lessonId.length > 100))
-      throw new WorkspaceError("identity", "Invalid lesson identity.");
+      throw new WorkspaceError("identity", "Mã bài giảng không hợp lệ.");
     let id = lessonId ?? (await this.#db.meta.get("active"))?.lessonId;
     if (!id) {
       const rows = await this.#db.lessons.toArray();
@@ -332,11 +329,11 @@ export class LocalWorkspace {
       if (rows.length && !id)
         throw new WorkspaceError(
           "integrity",
-          "Stored lessons need recovery. Existing data has been kept.",
+          "Cần khôi phục bài giảng. Dữ liệu vẫn được giữ nguyên.",
         );
       if (id)
         this.recoveryNotice =
-          "Reopened the latest verified lesson because the previous selection was unavailable.";
+          "Không mở được bài đã chọn. Đã mở bài gần nhất còn nguyên vẹn.";
     }
     if (!id) {
       const lesson = blank(),
@@ -393,13 +390,13 @@ export class LocalWorkspace {
         continue;
       }
       this.recoveryNotice =
-        "Recovered an earlier verified saved copy. The previous records have been kept.";
+        "Đã khôi phục bản lưu trước. Các bản cũ vẫn được giữ lại.";
       if (!this.readOnly) await this.#commitCopy(this.lesson, row ?? null);
       return;
     }
     throw new WorkspaceError(
       "integrity",
-      "The saved lesson is damaged and no verified checkpoint is available. Existing data has been kept.",
+      "Bản lưu bị lỗi và không có bản dự phòng hợp lệ. Dữ liệu vẫn được giữ lại.",
     );
   }
   async boardInsertion(id: string) {
@@ -490,20 +487,38 @@ export class LocalWorkspace {
           )
             throw new WorkspaceError(
               "conflict",
-              "A newer lesson revision exists. Download this tab’s work before reopening.",
+              "Có bản mới hơn. Hãy tải bài ở thẻ này xuống trước khi mở lại.",
             );
           for (const insertion of insertions) {
-            const drawing = insertion.surface === "main" ? lesson.document : lesson.scratchpad.document;
-            if (insertion.lessonId !== id || !drawing.store[insertion.shapeId as keyof typeof drawing.store])
-              throw new WorkspaceError("conflict", "The classroom insertion target changed.");
+            const drawing =
+              insertion.surface === "main"
+                ? lesson.document
+                : lesson.scratchpad.document;
+            if (
+              insertion.lessonId !== id ||
+              !drawing.store[insertion.shapeId as keyof typeof drawing.store]
+            )
+              throw new WorkspaceError("conflict", "Vị trí chèn đã thay đổi.");
             const key = "board-insertion:" + insertion.id;
             const previous = await this.#db.meta.get(key);
             if (previous?.insertion) {
               const receipt = previous.insertion;
-              if (receipt.lessonId !== id || receipt.surface !== insertion.surface ||
-                  receipt.pageId !== insertion.pageId || receipt.shapeId !== insertion.shapeId)
-                throw new WorkspaceError("conflict", "This classroom insertion is already bound to another page.");
-            } else await this.#db.meta.add({ key, lessonId: id, insertion: { ...insertion, revision: lesson.revision } });
+              if (
+                receipt.lessonId !== id ||
+                receipt.surface !== insertion.surface ||
+                receipt.pageId !== insertion.pageId ||
+                receipt.shapeId !== insertion.shapeId
+              )
+                throw new WorkspaceError(
+                  "conflict",
+                  "Nội dung này đã gắn với trang khác.",
+                );
+            } else
+              await this.#db.meta.add({
+                key,
+                lessonId: id,
+                insertion: { ...insertion, revision: lesson.revision },
+              });
           }
           if (unchanged) return;
           await storeDocumentSources(this.#db, [
@@ -577,16 +592,13 @@ export class LocalWorkspace {
             if (!unchanged)
               throw new WorkspaceError(
                 "conflict",
-                "The lesson changed. Nothing was restored.",
+                "Bài đã thay đổi. Chưa khôi phục nội dung nào.",
               );
             await this.#ownership.transfer(writer);
           } else {
             await this.#ownership.claim(writer);
             if (!writer.generation)
-              throw new WorkspaceError(
-                "busy",
-                "The new lesson could not be opened.",
-              );
+              throw new WorkspaceError("busy", "Không mở được bài mới.");
           }
           await storeSources(this.#db, next);
           row.updatedAt = Date.now();
@@ -616,7 +628,7 @@ export class LocalWorkspace {
     if (!row)
       throw new WorkspaceError(
         "missing",
-        "No previous saved lesson is available. Current work is unchanged.",
+        "Không có bản lưu trước. Bài vẫn giữ nguyên.",
       );
     return unpack(row, this.#db);
   }
@@ -630,7 +642,7 @@ export class LocalWorkspace {
     if (!prior)
       throw new WorkspaceError(
         "missing",
-        "No previous saved lesson is available. Current work is unchanged.",
+        "Không có bản lưu trước. Bài vẫn giữ nguyên.",
       );
     const candidate = await unpack(prior, this.#db);
     const writer = await this.#ownership.prepare(candidate.id);
@@ -651,7 +663,7 @@ export class LocalWorkspace {
           )
             throw new WorkspaceError(
               "conflict",
-              "Saved lessons changed. Nothing was reopened.",
+              "Các bản lưu đã thay đổi. Chưa mở lại bài nào.",
             );
           await this.#ownership.transfer(writer);
           await this.#db.meta.put({
@@ -676,21 +688,21 @@ export class LocalWorkspace {
     if (this.#takingOwnership)
       throw new WorkspaceError(
         "busy",
-        "This tab is already checking editing ownership.",
+        "Thẻ này đang kiểm tra quyền chỉnh sửa.",
       );
     this.#takingOwnership = true;
     try {
       if (this.databaseClosed)
         throw new WorkspaceError(
           "closed",
-          "Reopen the current app version before taking ownership.",
+          "Mở lại ứng dụng trước khi nhận quyền chỉnh sửa.",
         );
       const id = this.lesson.id;
       const row = await this.#db.lessons.get(id);
       if (!row)
         throw new WorkspaceError(
           "missing",
-          "The saved lesson is missing. Reopen it to check recovery.",
+          "Thiếu bản lưu. Hãy mở lại để kiểm tra khả năng khôi phục.",
         );
       const lesson = await unpack(row, this.#db);
       const writer = await this.#ownership.prepare(id);
@@ -704,7 +716,7 @@ export class LocalWorkspace {
             if (!sameRevision(latest, row))
               throw new WorkspaceError(
                 "conflict",
-                "The saved lesson changed while checking ownership. Try again.",
+                "Bản lưu đã thay đổi. Hãy thử lại.",
               );
             await this.#ownership.claim(writer, true);
           },
@@ -729,7 +741,7 @@ export class LocalWorkspace {
       if (!this.readOnly || this.#takingOwnership)
         throw new WorkspaceError(
           "busy",
-          "Only a read-only tab can refresh its saved copy.",
+          "Chỉ thẻ ở chế độ đọc mới được làm mới bản lưu.",
         );
       await this.#loadLatest(this.lesson.id);
       this.hasExternalChanges = false;
@@ -803,7 +815,7 @@ async function inspectLessons(
   for (const id of keys) {
     const row = await db.lessons.get(id);
     if (!row) continue;
-    let title = "Unavailable lesson",
+    let title = "Không mở được bài",
       valid = false,
       error: string | undefined;
     try {

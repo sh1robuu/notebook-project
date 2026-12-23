@@ -22,13 +22,13 @@ export function SiteRouter() {
     licenseKey: getEditorLicenseKey(import.meta.env.VITE_TLDRAW_LICENSE_KEY),
   });
   useEffect(() => {
-    document.documentElement.lang = app ? "en" : "vi";
+    document.documentElement.lang = "vi";
     document.title = isPublicPath(path)
       ? pageContent[path].title
       : capture
         ? `${product.name} — Gửi ảnh lên bảng`
         : classroom
-          ? `${product.name} — ${path === "/join" ? "Tham gia lớp học" : "GroupHub"}`
+          ? `${product.name} — ${path === "/join" ? "Tham gia lớp học" : "Phòng học"}`
           : app
             ? `${product.name} — Bảng giảng`
             : `${product.name} — Không tìm thấy trang`;
@@ -48,7 +48,7 @@ export function SiteRouter() {
           fallback={
             <main className="route-notice" lang="vi">
               <h1>
-                {capture ? "Đang mở trang gửi ảnh…" : "Đang mở GroupHub…"}
+                {capture ? "Đang mở trang gửi ảnh…" : "Đang mở phòng học…"}
               </h1>
             </main>
           }

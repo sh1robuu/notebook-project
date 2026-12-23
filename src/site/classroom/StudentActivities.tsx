@@ -74,7 +74,7 @@ function StudentQuiz({
   if (!view)
     return (
       <section className="s11-activity">
-        <h3>Live Quiz</h3>
+        <h3>Kiểm tra trực tiếp</h3>
         <p role={live.error ? "alert" : "status"}>
           {live.error || "Đang tìm lượt làm bài…"}
         </p>
@@ -91,9 +91,9 @@ function StudentQuiz({
   const session =
     sessions.find((item) => item.id === selected) ?? sessions.at(-1);
   return (
-    <section className="s11-activity" aria-label="Bài quiz của bạn">
+    <section className="s11-activity" aria-label="Bài kiểm tra của bạn">
       <header className="participation-heading">
-        <h3>Live Quiz</h3>
+        <h3>Kiểm tra trực tiếp</h3>
         {session?.state === "RUNNING" && (
           <QuizCountdown deadline={session.deadline} clock={live.clock} />
         )}
@@ -108,7 +108,7 @@ function StudentQuiz({
         </p>
       )}
       {!session ? (
-        <p>Giáo viên chưa mở lượt quiz.</p>
+        <p>Giáo viên chưa mở bài kiểm tra.</p>
       ) : (
         <>
           {sessions.length > 1 && (
@@ -131,12 +131,12 @@ function StudentQuiz({
           <p>{session.definition.instructions}</p>
           <p role="status">
             {session.state === "LOBBY"
-              ? "Đã vào phòng chờ. Chờ giáo viên bắt đầu."
+              ? "Bạn đã vào phòng chờ. Giáo viên sẽ bắt đầu bài kiểm tra."
               : session.state === "RUNNING"
                 ? "Đang nhận câu trả lời. Bạn có thể sửa trước khi khóa hoặc hết giờ."
                 : ["LOCKED", "FINISHED", "REVIEWED"].includes(session.state)
                   ? "Đã đóng nhận câu trả lời."
-                  : "Lượt quiz chưa mở."}
+                  : "Lượt làm bài chưa mở."}
           </p>
           {session.definition.questions.map((question, index) => {
             const response = view.responses.find(

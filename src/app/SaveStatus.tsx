@@ -21,23 +21,23 @@ export function SaveStatus({ engine }: { engine: BoardEngine }) {
       {status.phase === "error" ? (
         <>
           <span className="status-dot" />
-          <span className="save-label">Not saved · storage error</span>
+          <span className="save-label">Chưa lưu được</span>
         </>
       ) : state.readOnly ? (
         <>
           <span className="status-dot" />
-          <span className="save-label">Read-only tab</span>
+          <span className="save-label">Chỉ xem</span>
         </>
       ) : status.phase === "saved" ? (
         <>
           <Icon name="check" />
-          <span className="save-label">Saved on this device</span>
+          <span className="save-label">Đã lưu trên thiết bị</span>
         </>
       ) : (
         <>
           <span className="status-dot" />
           <span className="save-label">
-            {status.pending ? "Saving soon · unsaved changes" : "Saving…"}
+            {status.pending ? "Đang chờ lưu thay đổi" : "Đang lưu…"}
           </span>
         </>
       )}
@@ -66,15 +66,15 @@ export function SaveError({ engine }: { engine: BoardEngine }) {
     <div className="save-warning" role="alert">
       <p>
         {status.error
-          ? `${status.error} Hãy tải một bản phục hồi trước khi đóng tab.`
+          ? `${status.error} Hãy tải bản phục hồi trước khi đóng thẻ.`
           : state.readOnly
-            ? "Another tab owns editing, or editing ownership changed. You can view and download this tab’s work."
+            ? "Quyền chỉnh sửa đã thay đổi hoặc đang thuộc về thẻ khác. Bạn vẫn có thể xem và tải bài giảng ở thẻ này."
             : null}
       </p>
       <div className="workspace-row">
         {!state.readOnly ? (
           <button onClick={() => engine.saving.flush().catch(() => {})}>
-            Retry save
+            Thử lưu lại
           </button>
         ) : null}
         <button

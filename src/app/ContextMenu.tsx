@@ -47,7 +47,7 @@ export function ContextMenu({ engine }: { engine: BoardEngine }) {
       ref={ref}
       className="board-context-menu"
       role="menu"
-      aria-label="Board actions"
+      aria-label="Thao tác trên bảng"
       style={{ left: position.x, top: position.y }}
       onKeyDown={(e) => {
         const buttons = [

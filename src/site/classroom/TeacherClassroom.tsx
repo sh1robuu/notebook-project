@@ -131,6 +131,7 @@ export function TeacherClassroom() {
   const session = state.kind === "ready" ? state.session : undefined;
   const account = session?.teacher && (
     <ClassroomDisclosure
+      popover
       className="classroom-account classroom-private"
       label={<span>{session.teacher.displayName}</span>}
       accessibleName={"Tài khoản giáo viên " + session.teacher.displayName}
@@ -156,7 +157,7 @@ export function TeacherClassroom() {
       )}
       {state.kind === "error" && (
         <div className="classroom-panel classroom-auth">
-          <h2>Chưa mở được GroupHub</h2>
+          <h2>Chưa mở được phòng học</h2>
           <p role="alert">{state.message}</p>
           <button type="button" onClick={revalidate}>
             Kiểm tra lại phiên
@@ -166,7 +167,7 @@ export function TeacherClassroom() {
       )}
       {session && !session.teacher && (
         <section className="classroom-panel classroom-auth">
-          <h2>Đăng nhập giáo viên</h2>
+          <h2>Đăng nhập dành cho giáo viên</h2>
           <p>Tạo phòng, chia nhóm và mời học sinh bằng mã QR.</p>
           {notice && <p role="status">{notice}</p>}
           {(session.status === "expired" || session.status === "revoked") && (
@@ -179,10 +180,10 @@ export function TeacherClassroom() {
             Đăng nhập bằng Google
           </a>
           <p className="classroom-muted">
-            Bài giảng cá nhân lưu trong trình duyệt. Đăng nhập GroupHub không
-            gửi bài giảng vào phòng.
+            Bài giảng cá nhân vẫn được lưu trong trình duyệt. Khi bạn đăng nhập,
+            lớp học sẽ không tự động nhận bài giảng.
           </p>
-          <a href="/join">Tôi có mã mời của giáo viên</a>
+          <a href="/join">Vào lớp bằng mã mời</a>
         </section>
       )}
       {session?.teacher &&

@@ -58,7 +58,7 @@ export async function parsePptx(
   fileName: string,
   progress: (message: string) => void = () => {},
 ): Promise<PptxImportResult> {
-  progress("Checking PowerPoint ZIP and relationships…");
+  progress("Đang kiểm tra tệp nén và liên kết PowerPoint…");
   const pkg = readOoxmlPackage(bytes, "pptx");
   const relationships = new Map<string, OoxmlRelationship[]>();
   const rels = (part: string) => {
@@ -72,7 +72,7 @@ export async function parsePptx(
   for (const name of Object.keys(pkg.files)) {
     if (!/\.rels$/i.test(name) || name === "_rels/.rels") continue;
     const path = /^(?:(.*)\/)?_rels\/([^/]+)\.rels$/.exec(name);
-    if (!path) throw new Error("Invalid PowerPoint relationship part path.");
+    if (!path) throw new Error("Đường dẫn liên kết PowerPoint không hợp lệ.");
     rels(path[1] ? `${path[1]}/${path[2]}` : path[2]);
   }
   const relationship = (part: string, type: string) => {
@@ -80,32 +80,29 @@ export async function parsePptx(
       (entry) => entry.type === officeRelationship(type),
     );
     if (matches.length > 1)
-      throw new Error(`Ambiguous PowerPoint ${type} relationship.`);
+      throw new Error(`Không xác định được liên kết ${type} trong PowerPoint.`);
     return matches[0];
   };
   const rootElement = (part: string, ns: string, name: string): XmlElement => {
     const root = pkg.xml(part).documentElement;
     if (!root || root.namespaceURI !== ns || root.localName !== name)
       throw new Error(
-        `Invalid PowerPoint ${name} XML or unsupported Strict OOXML namespace.`,
+        `XML PowerPoint không hợp lệ ở ${name} hoặc chưa hỗ trợ Strict OOXML.`,
       );
     return root;
   };
   const main = relationship("", "officeDocument");
-  if (!main || main.external)
-    throw new Error("PowerPoint ZIP has no local presentation entry.");
+  if (!main || main.external) throw new Error("Tệp nén thiếu bản trình chiếu.");
   const presentation = rootElement(main.target, P, "presentation");
   const size = p(presentation, "sldSz");
   const width = px(attr(size, "cx"));
   const height = px(attr(size, "cy"));
   if (width < 1 || height < 1 || width > 8_192 || height > 8_192)
-    throw new Error(
-      "PowerPoint slide dimensions must be between 1 and 8192 CSS pixels.",
-    );
+    throw new Error("Kích thước trang chiếu phải từ 1 đến 8.192 px.");
   const entries = ps(p(presentation, "sldIdLst"), "sldId");
   if (!entries.length || entries.length > MAX_PPTX_SLIDES)
     throw new Error(
-      `PowerPoint requires 1 to ${MAX_PPTX_SLIDES} ordered slides.`,
+      `PowerPoint cần từ 1 đến ${MAX_PPTX_SLIDES} trang chiếu có thứ tự.`,
     );
 
   const original = await sourceAsset(bytes, fileName, PPTX_MIME);
@@ -117,21 +114,19 @@ export async function parsePptx(
     else if (diagnostics.length < MAX_PPTX_DIAGNOSTICS)
       diagnostics.push({
         code: "diagnostic-limit",
-        message:
-          "Additional unsupported content was found beyond the diagnostic limit.",
+        message: "Còn nội dung chưa hỗ trợ vượt giới hạn thông báo.",
       });
   };
   if (p(presentation, "embeddedFontLst"))
     report({
       code: "embedded-fonts",
       message:
-        "Embedded fonts are preserved in the original PPTX. Slides use installed browser fonts or their fallbacks.",
+        "Tệp PPTX gốc giữ phông chữ nhúng. Trang chiếu dùng phông có sẵn hoặc phông thay thế.",
     });
   if (p(presentation, "custShowLst"))
     report({
       code: "custom-show",
-      message:
-        "PowerPoint custom shows are not loaded. Slides follow the primary presentation order.",
+      message: "Chỉ dùng thứ tự trình chiếu chính.",
     });
 
   const budget: SceneBudget = { elements: 0, text: 0, cells: 0 };
@@ -152,7 +147,7 @@ export async function parsePptx(
       numericId > MAX_SOURCE_SLIDE_ID ||
       ids.has(sourceId)
     )
-      throw new Error("Invalid or duplicate PowerPoint slide ID.");
+      throw new Error("Mã trang chiếu không hợp lệ hoặc bị trùng.");
     ids.add(sourceId);
     const id = `slide:${sourceId}`;
     const warn = (code: string, message: string, elementId?: string) =>
@@ -167,7 +162,7 @@ export async function parsePptx(
       parts.has(link.target)
     )
       throw new Error(
-        "Missing, external or duplicate PowerPoint slide relationship.",
+        "Liên kết trang chiếu bị thiếu, trùng hoặc trỏ ra ngoài.",
       );
     const sourcePart = link.target;
     parts.add(sourcePart);
@@ -178,7 +173,7 @@ export async function parsePptx(
       if (ref.external || !Object.hasOwn(pkg.files, ref.target)) {
         warn(
           "missing-relationship",
-          `A PowerPoint ${type} could not be loaded as a local part.`,
+          `Thành phần ${type} không có trong tệp PowerPoint.`,
         );
         return undefined;
       }
@@ -191,16 +186,16 @@ export async function parsePptx(
       (layout && layer(layout.part, "theme", A, "theme"));
     const notes = relationship(sourcePart, "notesSlide");
     if (notes?.external || (notes && !Object.hasOwn(pkg.files, notes.target)))
-      warn("notes", "Slide notes were unavailable as a local source part.");
+      warn("notes", "Không tìm thấy ghi chú trang chiếu trong tệp.");
     if (p(root, "transition"))
       warn(
         "slide-transition",
-        "PowerPoint transition effects and automatic slide advance are not applied.",
+        "Chưa hỗ trợ hiệu ứng chuyển trang hoặc chuyển tự động.",
       );
     if (rels(sourcePart).some((entry) => entry.external))
       warn(
         "external-resource",
-        "External relationships are isolated. Linked resources and actions are not loaded.",
+        "Đã chặn tài nguyên và thao tác từ liên kết ngoài.",
       );
     if (
       rels(sourcePart).some((entry) =>
@@ -209,12 +204,12 @@ export async function parsePptx(
     )
       warn(
         "media",
-        "Audio and video playback are unsupported. Local poster pictures may be displayed.",
+        "Chưa hỗ trợ phát âm thanh và video. Ảnh đại diện có thể hiển thị.",
       );
 
     const position = slides.length + 1;
     if (position === 1 || position === entries.length || position % 5 === 0)
-      progress(`Reading slide ${position} of ${entries.length}…`);
+      progress(`Đang đọc trang chiếu ${position} / ${entries.length}…`);
     const scene = await readSlideScene({
       slideId: id,
       slide: { part: sourcePart, root },
@@ -232,13 +227,11 @@ export async function parsePptx(
           relation.type !== officeRelationship("image") ||
           !Object.hasOwn(pkg.files, relation.target)
         )
-          throw new Error(
-            "The picture has a missing or non-local image relationship.",
-          );
+          throw new Error("Thiếu liên kết ảnh trong tệp.");
         if (linked)
           warn(
             "external-resource",
-            "A linked picture uses its embedded copy. Its external link is ignored.",
+            "Đã dùng ảnh nhúng và bỏ qua liên kết ngoài.",
           );
         const cached = assetsByPart.get(relation.target);
         if (cached) return cached;
@@ -246,7 +239,7 @@ export async function parsePptx(
         const header = readImageHeader(image);
         const asset = await sourceAsset(
           image,
-          relation.target.split("/").pop() ?? "Picture",
+          relation.target.split("/").pop() ?? "Ảnh",
           header.mime,
         );
         if (!Object.hasOwn(sources, asset.id)) {
@@ -256,9 +249,7 @@ export async function parsePptx(
             imageBytes + image.length > MAX_TOTAL_IMAGE_BYTES ||
             imagePixels + pixels > MAX_TOTAL_IMAGE_PIXELS
           )
-            throw new Error(
-              "Embedded pictures exceed the PowerPoint deck image budget.",
-            );
+            throw new Error("Tổng dung lượng ảnh nhúng vượt giới hạn.");
           imageCount++;
           imageBytes += image.length;
           imagePixels += pixels;
@@ -271,7 +262,10 @@ export async function parsePptx(
     slides.push({
       id,
       sourcePart,
-      title: boundedText(scene.title || `Slide ${slides.length + 1}`, 300),
+      title: boundedText(
+        scene.title || `Trang chiếu ${slides.length + 1}`,
+        300,
+      ),
       hidden: off(attr(root, "show")),
       layoutPart: layout?.part,
       themePart: theme?.part,

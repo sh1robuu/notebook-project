@@ -64,7 +64,7 @@ export function validHtmlSliderValue(slider: HtmlSlider, value: number) {
 
 function parseSlider(bytes: Uint8Array): HtmlSlider {
   const invalid = () =>
-    new Error("Invalid simulation slider configuration in " + sidecar + ".");
+    new Error("Thiết lập thanh trượt không hợp lệ trong " + sidecar + ".");
   if (bytes.length > 4_000) throw invalid();
   let json: unknown;
   try {
@@ -134,7 +134,7 @@ function chooseEntry(
   if (requested !== undefined) {
     const path = safePackagePath(requested);
     if (htmlName.test(path) && files.has(path)) return path;
-    throw new Error("The selected HTML entry is missing from the package.");
+    throw new Error("Gói thiếu tệp HTML đã chọn.");
   }
   const candidates = [...files.keys()].filter((path) => htmlName.test(path));
   const conventional = candidates.filter((path) =>
@@ -145,8 +145,8 @@ function chooseEntry(
   if (candidates.length === 1) return candidates[0];
   throw new Error(
     candidates.length
-      ? "The package has more than one possible HTML entry. Keep a single index.html or choose an entry."
-      : "The package has no HTML entry.",
+      ? "Có nhiều tệp mở đầu. Hãy giữ một tệp index.html hoặc chọn tệp cần mở."
+      : "Gói không có tệp HTML.",
   );
 }
 
@@ -165,7 +165,7 @@ export function openHtmlBundle(
     if (diagnostics.length === 79) {
       diagnostics.push({
         code: "unsupported",
-        message: "Additional package diagnostics were omitted.",
+        message: "Đã lược bớt thông báo.",
       });
     } else if (diagnostics.length < 79) {
       seen.add(key);
@@ -186,8 +186,8 @@ export function openHtmlBundle(
     } catch (error) {
       diagnose(
         "unsupported",
-        "Invalid static preview: " +
-          (error instanceof Error ? error.message : "Unable to read image."),
+        "Bản xem trước không hợp lệ: " +
+          (error instanceof Error ? error.message : "Không đọc được ảnh."),
       );
     }
   }
@@ -213,7 +213,7 @@ export function inspectHtmlBundle(
 ): InspectedHtmlBundle {
   const archives = files.filter((file) => /\.zip$/i.test(file.path));
   if (archives.length && (archives.length !== 1 || files.length !== 1))
-    throw new Error("Choose one ZIP package or a set of HTML companion files.");
+    throw new Error("Chọn một gói ZIP hoặc các tệp đi kèm HTML.");
   if (archives.length) safePackagePath(archives[0].path);
   const bytes = archives.length ? archives[0].bytes : packOriginalFiles(files);
   return { bytes, ...openHtmlBundle(bytes, entry) };

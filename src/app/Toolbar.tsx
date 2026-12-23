@@ -1,3 +1,4 @@
+import { objectLabel } from "./objectLabel.ts";
 import { useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, ComponentProps } from "react";
 import type { BoardEngine } from "../modules/board/engine.ts";
@@ -11,35 +12,35 @@ import { AdaptiveTools } from "./ToolDisclosures.tsx";
 import { ScratchpadControls } from "./ScratchpadPane.tsx";
 
 const drawingTools = [
-  ["select", "select", "Select", "V"],
-  ["draw", "pen", "Pen", "P"],
-  ["highlight", "highlight", "Highlighter", "Shift+P"],
-  ["eraser", "erase", "Whole stroke eraser", "E"],
-  ["partial_eraser", "partial", "Partial eraser", "Shift+E"],
-  ["hand", "hand", "Pan", "H"],
+  ["select", "select", "Chọn", "V"],
+  ["draw", "pen", "Bút viết", "P"],
+  ["highlight", "highlight", "Bút đánh dấu", "Shift+P"],
+  ["eraser", "erase", "Tẩy cả nét", "E"],
+  ["partial_eraser", "partial", "Tẩy một phần", "Shift+E"],
+  ["hand", "hand", "Di chuyển bảng", "H"],
 ] as const;
 const primaryColors = [
-  ["black", "Black", "#182127"],
-  ["blue", "Blue", "#2463b5"],
-  ["red", "Red", "#c13d45"],
-  ["green", "Green", "#27825b"],
-  ["orange", "Orange", "#c07422"],
-  ["yellow", "Yellow", "#e4bd2a"],
+  ["black", "Mực đen", "#182127"],
+  ["blue", "Mực xanh dương", "#2463b5"],
+  ["red", "Mực đỏ", "#c13d45"],
+  ["green", "Mực xanh lá", "#27825b"],
+  ["orange", "Mực cam", "#c07422"],
+  ["yellow", "Mực vàng", "#e4bd2a"],
 ] as const;
 const extraColors = [
-  ["violet", "Violet", "#7945be"],
-  ["light-violet", "Light violet", "#b886e9"],
-  ["light-blue", "Light blue", "#4b9fe9"],
-  ["light-green", "Light green", "#5cb973"],
-  ["light-red", "Light red", "#e58188"],
-  ["grey", "Grey", "#73777f"],
-  ["white", "White", "#ffffff"],
+  ["violet", "Mực tím", "#7945be"],
+  ["light-violet", "Mực tím nhạt", "#b886e9"],
+  ["light-blue", "Mực xanh dương nhạt", "#4b9fe9"],
+  ["light-green", "Mực xanh lá nhạt", "#5cb973"],
+  ["light-red", "Mực đỏ nhạt", "#e58188"],
+  ["grey", "Mực xám", "#73777f"],
+  ["white", "Mực trắng", "#ffffff"],
 ] as const;
 const widths = [
-  ["s", "Fine", 3],
-  ["m", "Medium", 7],
-  ["l", "Bold", 11],
-  ["xl", "Broad", 15],
+  ["s", "Nét mảnh", 3],
+  ["m", "Nét vừa", 7],
+  ["l", "Nét đậm", 11],
+  ["xl", "Nét rất đậm", 15],
 ] as const;
 const shapes = [
   "rectangle",
@@ -71,8 +72,8 @@ export function Toolbar({ engine }: { engine: BoardEngine }) {
   );
   const file = useRef<HTMLInputElement>(null);
   return (
-    <aside className="drawing-bar" aria-label="Drawing controls">
-      <div className="draw-group" role="group" aria-label="Drawing tools">
+    <aside className="drawing-bar" aria-label="Thanh công cụ vẽ">
+      <div className="draw-group" role="group" aria-label="Công cụ vẽ">
         {drawingTools.map(([id, icon, label, key]) => (
           <button
             key={id}
@@ -89,32 +90,32 @@ export function Toolbar({ engine }: { engine: BoardEngine }) {
         ))}
       </div>
       <AdaptiveTools
-        label="Ink and teaching tools"
+        label="Bút và công cụ giảng dạy"
         className="drawing-extra"
         leading={<InkControls engine={engine} readOnly={readOnly} />}
       >
         <div
           className="draw-group teaching-tools"
           role="group"
-          aria-label="Insert and teaching tools"
+          aria-label="Công cụ chèn và giảng dạy"
         >
           <Shapes engine={engine} tool={tool} readOnly={readOnly} />
           <ToolButton
-            label="Text"
-            tooltip="Text (T)"
+            label="Văn bản"
+            tooltip="Văn bản (T)"
             icon="text"
             pressed={tool === "text"}
             disabled={readOnly}
             action={() => engine.setTool("text")}
           />
           <ToolButton
-            label="Equation"
+            label="Công thức"
             icon="equation"
             disabled={readOnly}
             action={() => editing.newEquation()}
           />
           <ToolButton
-            label="Import image"
+            label="Chèn ảnh"
             icon="image"
             disabled={readOnly || busy}
             action={() => file.current?.click()}
@@ -123,7 +124,7 @@ export function Toolbar({ engine }: { engine: BoardEngine }) {
         <div
           className="draw-group teaching-tools"
           role="group"
-          aria-label="Math and simulations"
+          aria-label="Toán học và mô phỏng"
         >
           <MathTools engine={engine} request={math} readOnly={readOnly} />
           <ScienceTools
@@ -150,7 +151,7 @@ export function Toolbar({ engine }: { engine: BoardEngine }) {
         type="file"
         multiple
         accept="image/png,image/jpeg"
-        aria-label="Local images"
+        aria-label="Ảnh trên thiết bị"
         onChange={(event) => {
           const files = Array.from(event.target.files ?? []);
           event.target.value = "";
@@ -213,9 +214,9 @@ function Shapes({
     >
       <summary
         role="button"
-        aria-label="Shapes"
+        aria-label="Hình vẽ"
         className="chrome-control"
-        title="Shapes (R)"
+        title="Hình vẽ (R)"
         aria-keyshortcuts="R"
         aria-pressed={["geo", "line", "arrow"].includes(tool)}
         onClick={() => {
@@ -233,7 +234,7 @@ function Shapes({
       <div
         className="tool-flyout shape-choices"
         role="group"
-        aria-label="Basic shapes"
+        aria-label="Hình cơ bản"
       >
         {shapes.map((shape) => (
           <button
@@ -245,7 +246,7 @@ function Shapes({
               finishChoice();
             }}
           >
-            {shape[0].toUpperCase() + shape.slice(1)}
+            {objectLabel(shape)}
           </button>
         ))}
         {(["line", "arrow"] as const).map((kind) => (
@@ -258,7 +259,7 @@ function Shapes({
               finishChoice();
             }}
           >
-            {kind[0].toUpperCase() + kind.slice(1)}
+            {objectLabel(kind)}
           </button>
         ))}
       </div>
@@ -289,8 +290,8 @@ function InkControls({
       key={color}
       type="button"
       className="ink-swatch"
-      aria-label={label + " ink"}
-      title={label + " ink"}
+      aria-label={label}
+      title={label}
       aria-pressed={activeColor === color}
       style={{ "--swatch": hex } as CSSProperties}
       onClick={() => {
@@ -307,7 +308,7 @@ function InkControls({
   return (
     <div className="draw-group ink-controls">
       <fieldset className="ink-palette" disabled={readOnly}>
-        <legend className="sr-only">Ink color</legend>
+        <legend className="sr-only">Màu mực</legend>
         {primaryColors.map((color) => colorButton(color))}
         <details
           className="tool-disclosure extra-ink"
@@ -316,8 +317,8 @@ function InkControls({
         >
           <summary
             className="chrome-control"
-            title="More ink colors"
-            aria-label="More ink colors"
+            title="Thêm màu mực"
+            aria-label="Thêm màu mực"
             style={{ "--swatch": selection?.[2] } as CSSProperties}
           >
             <span className="current-swatch" aria-hidden="true" />
@@ -329,13 +330,13 @@ function InkControls({
         </details>
       </fieldset>
       <fieldset className="ink-sizes" disabled={readOnly}>
-        <legend className="sr-only">Stroke width</legend>
+        <legend className="sr-only">Độ dày nét</legend>
         {widths.map(([size, label, diameter]) => (
           <button
             key={size}
             type="button"
-            aria-label={label + " width"}
-            title={label + " width"}
+            aria-label={label}
+            title={label}
             aria-pressed={activeSize === size}
             onClick={() => engine.setSize(size)}
           >
@@ -363,11 +364,11 @@ function DrawingSettings({ engine }: { engine: BoardEngine }) {
       <summary
         className="chrome-control"
         role="button"
-        aria-label="Drawing settings"
-        title="Drawing settings"
+        aria-label="Cài đặt vẽ"
+        title="Cài đặt vẽ"
       >
         <Icon name="settings" />
-        <span className="sr-only">Drawing settings</span>
+        <span className="sr-only">Cài đặt vẽ</span>
       </summary>
       <div className="tool-flyout">
         <label className="snap-control">
@@ -376,10 +377,10 @@ function DrawingSettings({ engine }: { engine: BoardEngine }) {
             checked={snap}
             onChange={(event) => engine.editing.setSnap(event.target.checked)}
           />{" "}
-          Snapping
+          Tự động căn chỉnh
         </label>
         <label className="touch-setting">
-          Touch behavior
+          Thao tác chạm
           <select
             value={touchMode}
             onChange={(event) =>
@@ -388,8 +389,8 @@ function DrawingSettings({ engine }: { engine: BoardEngine }) {
               )
             }
           >
-            <option value="pan">Touch to navigate</option>
-            <option value="write">Touch to write</option>
+            <option value="pan">Chạm để di chuyển</option>
+            <option value="write">Chạm để viết</option>
           </select>
         </label>
       </div>
@@ -416,7 +417,7 @@ function SelectionInspector({ engine }: { engine: BoardEngine }) {
     <>
       {show && closed ? (
         <ToolButton
-          label="Show object properties"
+          label="Hiện thuộc tính đối tượng"
           icon="settings"
           action={() => setClosed(false)}
         />
@@ -426,8 +427,8 @@ function SelectionInspector({ engine }: { engine: BoardEngine }) {
           <button
             type="button"
             className="inspector-close"
-            aria-label="Hide object properties"
-            title="Hide object properties"
+            aria-label="Ẩn thuộc tính đối tượng"
+            title="Ẩn thuộc tính đối tượng"
             onClick={() => setClosed(true)}
           >
             <Icon name="close" />

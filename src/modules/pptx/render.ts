@@ -336,10 +336,10 @@ function localImage(id: string, sources: Sources) {
     return cached.promise;
   }
   const source = sources[id];
-  if (!source) throw new Error("A PowerPoint picture is missing.");
+  if (!source) throw new Error("Thiếu ảnh PowerPoint.");
   const header = readImageHeader(source.bytes);
   if (header.mime !== source.mime)
-    throw new Error("Invalid PowerPoint picture type.");
+    throw new Error("Loại ảnh PowerPoint không hợp lệ.");
   const pixels = header.width * header.height;
   while (cache.size >= 24 || cachedPixels + pixels > 20_000_000) {
     const oldest = cache.keys().next().value!;
@@ -418,7 +418,7 @@ export async function paintSlide(
             ctx.fillStyle = "#314447";
             ctx.font = "12px Arial, sans-serif";
             ctx.fillText(
-              "Unsupported: " + e.name,
+              "Chưa hỗ trợ:" + e.name,
               5,
               Math.min(16, e.height),
               Math.max(1, e.width - 10),

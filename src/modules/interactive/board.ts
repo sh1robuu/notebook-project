@@ -40,7 +40,7 @@ export function insertInteractive(
     throw new Error("Trang đã đạt giới hạn số đối tượng.");
   validateInteractiveMaterial(material);
   return engine.session.withInteractiveSources(sources, () =>
-    engine.editing.command("Insert interactive material", () => {
+    engine.editing.command("Chèn mô phỏng", () => {
       const center = editor.getViewportPageBounds().center;
       editor.createShape({
         id,
@@ -75,11 +75,9 @@ export function changeInteractive(
     return false;
   validateInteractiveMaterial(next);
   if (next.sourceId !== expected.sourceId || next.kind !== expected.kind)
-    throw new Error(
-      "Interactive source identity cannot be replaced by a runtime edit.",
-    );
+    throw new Error("Không thể thay mã nguồn khi sửa mô phỏng.");
   const update = () =>
-    engine.editing.command("Edit interactive material", () =>
+    engine.editing.command("Sửa mô phỏng", () =>
       editor.updateShape({
         id,
         type: "interactive",

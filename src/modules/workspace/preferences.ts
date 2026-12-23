@@ -131,7 +131,7 @@ export class DevicePreferences {
   #write(value: WorkspacePreferences) {
     try {
       const checked = validatePreferences(value);
-      if (!this.#storage) throw new Error("Preference storage unavailable");
+      if (!this.#storage) throw new Error("Không lưu được tùy chọn");
       this.#storage.setItem(PREFERENCES_KEY, JSON.stringify(checked));
       this.#publish({ value: checked, future: false });
       return true;

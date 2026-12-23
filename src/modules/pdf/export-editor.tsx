@@ -1,7 +1,12 @@
 import { createRoot } from "react-dom/client";
 import { Tldraw, loadSnapshot } from "tldraw";
 import type { Editor, TLStoreSnapshot } from "tldraw";
-import { shapeUtils, textOptions, sdkOptions, sdkAssetUrls } from "../board/sdk-config.ts";
+import {
+  shapeUtils,
+  textOptions,
+  sdkOptions,
+  sdkAssetUrls,
+} from "../board/sdk-config.ts";
 import { abortError, checkAbort } from "./runtime.ts";
 import { WordSourcesContext } from "../documents/render.tsx";
 import type { DocumentSources } from "../documents/sources.ts";
@@ -49,6 +54,7 @@ export async function exportEditor(
     root.render(
       <WordSourcesContext.Provider value={sources}>
         <Tldraw
+          locale="vi"
           hideUi
           shapeUtils={shapeUtils}
           textOptions={textOptions}

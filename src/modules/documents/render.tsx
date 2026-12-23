@@ -87,7 +87,7 @@ function Asset({
   return src ? (
     <img
       src={src}
-      alt={alt || "Imported document image"}
+      alt={alt || "Ảnh từ tài liệu"}
       style={{
         width,
         maxWidth: "100%",
@@ -106,7 +106,7 @@ function Asset({
         color: "#b42318",
       }}
     >
-      Image unavailable · original source retained
+      Không có ảnh · Đã giữ bản gốc
     </span>
   );
 }
@@ -152,15 +152,15 @@ function Inline({
           <Asset
             assetId={inline.fallbackAssetId}
             width={260}
-            alt="Non-editable equation preview"
+            alt="Xem trước phương trình (chỉ đọc)"
             document={document}
             sources={sources}
           />
         ) : (
-          "Unsupported equation"
+          "Phương trình chưa hỗ trợ"
         )}
         <small style={{ display: "block" }}>
-          Original equation retained · needs conversion
+          Đã giữ phương trình gốc · Cần chuyển đổi
         </small>
       </span>
     );
@@ -180,7 +180,7 @@ function WordEquation({
     return (
       <span style={{ whiteSpace: "pre-wrap", color: "#b42318" }}>
         {inline.source}
-        <small style={{ display: "block" }}>Equation needs review</small>
+        <small style={{ display: "block" }}>Cần kiểm tra phương trình</small>
       </span>
     );
   // Only bounded trust:false KaTeX output reaches this sink; OOXML/HTML is never injected.
@@ -191,7 +191,7 @@ function WordEquation({
   return (
     <span
       className="word-equation"
-      aria-label={`Equation: ${inline.source}`}
+      aria-label={`Phương trình: ${inline.source}`}
       style={{
         display: "inline-block",
         verticalAlign: "middle",
@@ -334,7 +334,7 @@ export function DocumentBlockView({
           <Asset
             assetId={block.fallbackAssetId}
             width={300}
-            alt={block.label + " (non-editable preview)"}
+            alt={block.label + " (chỉ xem)"}
             document={document}
             sources={sources}
           />
@@ -342,8 +342,7 @@ export function DocumentBlockView({
         <strong>{block.label}</strong>
         <div>{block.reason}</div>
         <small>
-          Original source retained. Convert this element with a supported tool
-          before relying on it.
+          Đã giữ bản gốc. Hãy chuyển đổi nội dung này trước khi dùng.
         </small>
       </div>
     );

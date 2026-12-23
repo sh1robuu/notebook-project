@@ -48,7 +48,9 @@ export function PdfImport({ engine }: { engine: BoardEngine }) {
   }
   async function choose(file: File) {
     const finish = beginOperation("Kiểm tra PDF");
-    setFileLabel(file.name + " · " + file.size.toLocaleString() + " bytes");
+    setFileLabel(
+      file.name + " · " + file.size.toLocaleString("vi-VN") + " byte",
+    );
     abort.current?.abort();
     const job = new AbortController();
     abort.current = job;
@@ -68,7 +70,7 @@ export function PdfImport({ engine }: { engine: BoardEngine }) {
               reject(abortError());
               return;
             }
-            setError(wrong ? "Incorrect PDF password. Try again." : "");
+            setError(wrong ? "Mật khẩu PDF chưa đúng. Hãy thử lại." : "");
             setPassword("");
             setPasswordPrompt(true);
             const cancelled = () => reject(abortError());
@@ -83,12 +85,10 @@ export function PdfImport({ engine }: { engine: BoardEngine }) {
       );
       if (job.signal.aborted || scope !== session.scope()) throw abortError();
       setCandidate(result);
-      setProgress("Checked original PDF; no lesson changes yet.");
+      setProgress("Đã kiểm tra PDF gốc. Bài giảng chưa thay đổi.");
     } catch (e) {
       if (!job.signal.aborted)
-        setError(
-          e instanceof Error ? e.message : "The PDF could not be imported.",
-        );
+        setError(e instanceof Error ? e.message : "Không nhập được PDF.");
     } finally {
       finish();
       if (abort.current === job) {
@@ -108,7 +108,7 @@ export function PdfImport({ engine }: { engine: BoardEngine }) {
     try {
       for (const e of session.engines.values()) e.cancel();
       const main = session.engines.get("main");
-      if (!main) throw new Error("The main board is not ready.");
+      if (!main) throw new Error("Bảng chính chưa sẵn sàng.");
       const bounds = main.pages.editor.getViewportScreenBounds();
       const next = importedLesson(
         session.getLesson(),
@@ -127,11 +127,11 @@ export function PdfImport({ engine }: { engine: BoardEngine }) {
       setPassword("");
       setProgress("");
       session.notify(
-        "PDF imported. Original source preserved; annotations remain editable. Previous lesson is available.",
+        "Đã nhập PDF và giữ lại tệp gốc. Bạn có thể sửa ghi chú hoặc quay lại bài giảng trước.",
       );
     } catch (e) {
       setError(
-        `${e instanceof Error ? e.message : "PDF import failed."} The previous lesson and scratchpad have been kept.`,
+        `${e instanceof Error ? e.message : "Không nhập được PDF."} Bài giảng trước và bảng nháp vẫn được giữ lại.`,
       );
     } finally {
       finish();
@@ -164,7 +164,7 @@ export function PdfImport({ engine }: { engine: BoardEngine }) {
         ev.stopImmediatePropagation();
         if (session.workspace.readOnly || session.state.presentation) return;
         if (files.length !== 1) {
-          setError("Drop one PDF at a time.");
+          setError("Mỗi lần chỉ thả một tệp PDF.");
           setOpen(true);
           return;
         }
@@ -183,7 +183,7 @@ export function PdfImport({ engine }: { engine: BoardEngine }) {
           setOpen(true);
         }}
       >
-        Import PDF
+        Nhập PDF
       </button>
       {createPortal(
         <dialog
@@ -196,17 +196,17 @@ export function PdfImport({ engine }: { engine: BoardEngine }) {
           }}
         >
           <header className="context-panel-heading">
-            <h2 id="pdf-import-title">Import PDF</h2>
+            <h2 id="pdf-import-title">Nhập PDF</h2>
           </header>
           <p>
-            Choose or drop one local PDF, up to 50 MB and 200 pages. Documents
-            stay on this device.
+            Chọn hoặc thả một tệp PDF trên thiết bị, tối đa 50 MB và 200 trang.
+            Tài liệu được lưu trên thiết bị này.
           </p>
           <label>
-            PDF file
+            Tệp PDF
             <input
               type="file"
-              aria-label="PDF file"
+              aria-label="Tệp PDF"
               accept=".pdf,application/pdf"
               disabled={busy || committing}
               onChange={(ev) => {
@@ -230,7 +230,7 @@ export function PdfImport({ engine }: { engine: BoardEngine }) {
               }}
             >
               <label>
-                PDF password
+                Mật khẩu PDF
                 <input
                   type="password"
                   autoComplete="off"
@@ -239,32 +239,32 @@ export function PdfImport({ engine }: { engine: BoardEngine }) {
                   autoFocus
                 />
               </label>
-              <button type="submit">Continue with password</button>
+              <button type="submit">Mở bằng mật khẩu</button>
             </form>
           ) : null}
           {candidate ? (
             <>
               <p>
                 <strong>{candidate.source.name}</strong> ·{" "}
-                {candidate.source.size.toLocaleString()} bytes ·{" "}
-                {candidate.source.pages.length} pages
+                {candidate.source.size.toLocaleString("vi-VN")} byte ·{" "}
+                {candidate.source.pages.length} trang
               </p>
               <p>
-                Import commits only after validation and storage succeed.
-                Current work is saved first. Main-page undo history resets;
-                Previous lesson returns to this work. Scratchpad content and
-                view stay.
+                Bài hiện tại sẽ được lưu trước. Chỉ nhập PDF sau khi kiểm tra và
+                lưu thành công. Lịch sử hoàn tác trên bảng chính sẽ bị xóa. Chọn
+                Bài giảng trước để quay lại. Nội dung và chế độ xem bảng nháp
+                vẫn giữ nguyên.
               </p>
               {candidate.source.pages.some((p) => p.rasterOnly) ? (
                 <p>
-                  Supported PDF annotation appearances are static. Affected
-                  backgrounds use 144 dpi raster PDF export.
+                  Ghi chú có sẵn trong PDF chỉ hiển thị dưới dạng ảnh tĩnh. Nền
+                  của các trang này sẽ được xuất thành ảnh 144 dpi trong PDF.
                 </p>
               ) : null}
               {candidate.source.encrypted ? (
                 <p>
-                  Encrypted original retained. Unlock again after reopening;
-                  passwords are never saved.
+                  Tệp gốc vẫn được mã hóa. Bạn cần mở khóa lại mỗi khi mở bài
+                  giảng. Mật khẩu không được lưu.
                 </p>
               ) : null}
             </>
@@ -276,20 +276,20 @@ export function PdfImport({ engine }: { engine: BoardEngine }) {
           ) : null}
           <div className="dialog-actions">
             <button disabled={committing} onClick={cancel}>
-              {busy ? "Cancel import" : "Cancel"}
+              {busy ? "Hủy nhập" : "Hủy"}
             </button>
             <button
               disabled={!candidate || busy || committing}
               onClick={() => void commit("append")}
             >
-              Append PDF pages
+              Thêm các trang PDF vào cuối
             </button>
             <button
               className="primary"
               disabled={!candidate || busy || committing}
               onClick={() => void commit("replace")}
             >
-              {committing ? "Committing…" : "Replace main pages"}
+              {committing ? "Đang lưu…" : "Thay các trang trên bảng chính"}
             </button>
           </div>
         </dialog>,

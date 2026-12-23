@@ -39,10 +39,10 @@ const sections = [
   ["gallery", "Bài làm"],
   ["help", "Trợ giúp"],
   ["capture", "Chụp ảnh"],
-  ["quiz", "Live Quiz"],
+  ["quiz", "Kiểm tra trực tiếp"],
   ["prediction", "Dự đoán"],
   ["tutor", "Gia sư AI"],
-  ["assessment", "Chấm & nhận xét"],
+  ["assessment", "Chấm và nhận xét"],
   ["data", "Dữ liệu lớp"],
 ] as const;
 export type ParticipationSection = (typeof sections)[number][0];
@@ -227,7 +227,7 @@ export default function TeacherParticipation({
           ))}
       </nav>
       {quizEnabled && section === "quiz" && (
-        <Suspense fallback={<p role="status">Đang mở Live Quiz…</p>}>
+        <Suspense fallback={<p role="status">Đang mở bài kiểm tra…</p>}>
           <TeacherQuiz room={room} csrfToken={csrfToken} onDenied={onDenied} />
         </Suspense>
       )}
@@ -341,7 +341,7 @@ export default function TeacherParticipation({
           {!board && (
             <p>
               <BoardLink roomId={room.id} section="gallery">
-                Mở trên bảng giảng để chèn ảnh
+                Mở bảng để chèn ảnh
               </BoardLink>
             </p>
           )}
@@ -515,7 +515,7 @@ function CapturePanel({
         mediaId: capture.media.id,
         file,
       });
-      setMessage("Đã lưu ảnh trên bảng giảng.");
+      setMessage("Đã lưu ảnh trên bảng.");
     } catch (failure) {
       if (!current.signal.aborted) setError(participationError(failure));
     } finally {
@@ -530,7 +530,7 @@ function CapturePanel({
       {!board && (
         <p>
           <BoardLink roomId={room.id} section="capture">
-            Mở trên bảng giảng
+            Mở bảng
           </BoardLink>{" "}
           để tạo mã và chọn nơi chèn.
         </p>

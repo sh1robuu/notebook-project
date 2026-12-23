@@ -9,7 +9,7 @@ function aborted(signal: AbortSignal) {
   if (signal.aborted)
     throw signal.reason instanceof Error
       ? signal.reason
-      : new DOMException("Document operation cancelled.", "AbortError");
+      : new DOMException("Đã hủy thao tác.", "AbortError");
 }
 /** Decoded pixels are checked in the real browser before candidate activation. */
 export async function validateDocumentImages(
@@ -27,7 +27,7 @@ export async function validateDocumentImages(
         reject(
           signal.reason instanceof Error
             ? signal.reason
-            : new DOMException("Image validation cancelled.", "AbortError"),
+            : new DOMException("Đã hủy kiểm tra ảnh.", "AbortError"),
         );
       signal.addEventListener("abort", cancel, { once: true });
       void pending.then(
@@ -52,9 +52,7 @@ export async function validateDocumentImages(
         image.height > 8192 ||
         image.width * image.height > 16_000_000
       )
-        throw new Error(
-          "Decoded document image exceeds 8192 px /16 megapixels.",
-        );
+        throw new Error("Ảnh vượt 8.192 px hoặc 16 megapixel.");
     } finally {
       image.close();
     }
@@ -69,11 +67,11 @@ export async function inspectDocx(
   aborted(signal);
   if (!/\.docx$/i.test(file.name))
     throw new Error(
-      "Choose a modern .docx file. Convert legacy .doc using Word or LibreOffice Save As .docx.",
+      "Chọn tệp .docx. Với tệp .doc, hãy dùng Word hoặc LibreOffice để lưu lại dưới dạng .docx.",
     );
   if (!file.size || file.size > MAX_DOCUMENT_SOURCE_BYTES)
-    throw new Error("DOCX files must be nonempty and no larger than 50 MB.");
-  progress(`Reading ${file.name} (${file.size.toLocaleString()} bytes)…`);
+    throw new Error("Chọn tệp DOCX có nội dung, tối đa 50 MB.");
+  progress(`Đang đọc ${file.name} (${file.size.toLocaleString()} byte)…`);
   const bytes = new Uint8Array(await file.arrayBuffer());
   aborted(signal);
   const worker = new Worker(new URL("./import.worker.ts", import.meta.url), {
@@ -95,7 +93,7 @@ export async function inspectDocx(
         signal.reason instanceof Error
           ? signal.reason
           : new DOMException(
-              "DOCX import cancelled. Existing work is unchanged.",
+              "Đã hủy nhập DOCX. Bài vẫn giữ nguyên.",
               "AbortError",
             ),
       );
@@ -103,7 +101,7 @@ export async function inspectDocx(
       () =>
         finish(
           new Error(
-            "DOCX checking exceeded 120 seconds. Try a smaller document; existing work is unchanged.",
+            "Kiểm tra DOCX quá 120 giây. Hãy thử tệp nhỏ hơn. Bài vẫn giữ nguyên.",
           ),
         ),
       120000,
@@ -112,9 +110,7 @@ export async function inspectDocx(
     worker.onerror = (event) => {
       event.preventDefault();
       finish(
-        new Error(
-          "Document parser failed. Keep the original DOCX; existing work is unchanged.",
-        ),
+        new Error("Không đọc được DOCX. Hãy giữ tệp gốc. Bài vẫn giữ nguyên."),
       );
     };
     worker.onmessage = (event) => {
@@ -136,7 +132,7 @@ export async function inspectDocx(
             event.data.result.document,
             sources,
           );
-          progress("Checking embedded image pixels…");
+          progress("Đang kiểm tra ảnh nhúng…");
           await validateDocumentImages(sources, signal);
           aborted(signal);
           finish(undefined, { document, sources });

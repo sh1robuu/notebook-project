@@ -1,3 +1,4 @@
+import { mathText } from "../../modules/math/mathText.ts";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { defaultFigureStyle } from "../../modules/math/descriptor.ts";
 import type { MathFigure } from "../../modules/math/descriptor.ts";
@@ -16,9 +17,9 @@ const examples = [
   "abs(2x - 6)",
 ];
 const trendLabels = {
-  increasing: "Increasing",
-  decreasing: "Decreasing",
-  constant: "Constant",
+  increasing: "Đồng biến",
+  decreasing: "Nghịch biến",
+  constant: "Không đổi",
 };
 
 export function VariationDialog({
@@ -96,7 +97,7 @@ export function VariationDialog({
         link.download = "variation-table.png";
         link.click();
         setNotice(
-          `PNG ready (${Math.ceil(width * scale)} × ${Math.ceil(height * scale)} pixels).`,
+          `Đã tạo ảnh PNG (${Math.ceil(width * scale)} × ${Math.ceil(height * scale)} px).`,
         );
       } finally {
         setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -104,9 +105,7 @@ export function VariationDialog({
     } catch (error) {
       if (!controller.signal.aborted)
         setNotice(
-          error instanceof Error
-            ? error.message
-            : "The PNG could not be exported.",
+          error instanceof Error ? error.message : "Không xuất được ảnh PNG.",
         );
     } finally {
       task.current = undefined;
@@ -116,7 +115,7 @@ export function VariationDialog({
   return (
     <div className="math-panel-body">
       <label className="math-source" htmlFor={id}>
-        Function expression
+        Biểu thức hàm số
       </label>
       <input
         className="math-input"
@@ -131,19 +130,19 @@ export function VariationDialog({
         }}
       />
       <p className="math-hint">
-        Use a polynomial up to degree 3, a low-degree rational function, or a
-        logarithm, square root, or absolute value of a linear expression.
+        Dùng đa thức bậc 3 trở xuống, phân thức bậc thấp hoặc lôgarit, căn bậc
+        hai, giá trị tuyệt đối của biểu thức dạng ax + b.
       </p>
       <label className="math-inline">
-        Example{" "}
+        Ví dụ{" "}
         <select
-          aria-label="Example"
+          aria-label="Ví dụ"
           value=""
           onChange={(event) => {
             if (event.target.value) setSource(event.target.value);
           }}
         >
-          <option value="">Choose an example</option>
+          <option value="">Chọn ví dụ</option>
           {examples.map((example) => (
             <option key={example}>{example}</option>
           ))}
@@ -151,65 +150,65 @@ export function VariationDialog({
       </label>
       <p role="status" className="math-feedback">
         {!source.trim()
-          ? "Enter a function to analyze it."
+          ? "Nhập hàm số để phân tích."
           : !result
-            ? "Analyzing function…"
+            ? "Đang phân tích hàm số…"
             : result.status !== "supported"
               ? result.message
-              : "Analysis ready."}
+              : "Đã phân tích xong."}
       </p>
       {figure && analysis ? (
         <>
-          <dl className="math-analysis" aria-label="Variation analysis">
+          <dl className="math-analysis" aria-label="Khảo sát hàm số">
             <div>
-              <dt>Domain</dt>
+              <dt>Tập xác định</dt>
               <dd>{analysis.domain}</dd>
             </div>
             <div>
-              <dt>Derivative</dt>
-              <dd>{analysis.derivative}</dd>
+              <dt>Đạo hàm</dt>
+              <dd>{mathText(analysis.derivative)}</dd>
             </div>
             <div>
-              <dt>Method</dt>
-              <dd>{analysis.method}</dd>
+              <dt>Phương pháp</dt>
+              <dd>{mathText(analysis.method)}</dd>
             </div>
           </dl>
           <div
             className="math-table-preview"
             tabIndex={0}
-            aria-label="Variation table preview"
+            aria-label="Xem trước bảng biến thiên"
           >
             <FigureSvg figure={figure} width={width} height={height} />
           </div>
           <details className="math-inspection">
-            <summary>Critical points, signs and limits</summary>
+            <summary>Điểm tới hạn, dấu và giới hạn</summary>
             <ul>
               {analysis.points.map((point) => (
                 <li key={point.x.label}>
                   <strong>x = {point.x.label}</strong> ·{" "}
                   {point.kind === "excluded"
-                    ? `Excluded${point.discontinuity ? ` (${point.discontinuity})` : ""}`
+                    ? `Ngoài tập xác định${point.discontinuity ? ` (${point.discontinuity === "hole" ? "gián đoạn có thể khử" : "cực"})` : ""}`
                     : point.kind === "endpoint"
-                      ? "Domain endpoint"
+                      ? "Điểm biên"
                       : point.kind === "nondifferentiable"
-                        ? "Non-differentiable point"
-                        : "Stationary point"}
+                        ? "Điểm không khả vi"
+                        : "Điểm dừng"}
                   {point.derivativeZero
-                    ? " · derivative zero"
+                    ? " · đạo hàm bằng 0"
                     : point.derivativeUndefined
-                      ? " · derivative undefined"
+                      ? " · đạo hàm không xác định"
                       : ""}
                   {point.extremum !== "none"
-                    ? ` · local ${point.extremum}`
+                    ? ` · cực ${point.extremum === "maximum" ? "đại" : "tiểu"}`
                     : ""}
                   {point.value
                     ? ` · f(x) ${point.value.exact ? "=" : "≈"} ${point.value.label.replace(/^≈\s*/, "")}`
                     : ""}
                   {point.leftLimit
-                    ? ` · left limit ${point.leftLimit.label}`
+                    ? ` · giới hạn trái ${point.leftLimit.label}`
                     : ""}
                   {point.rightLimit
-                    ? ` · right limit ${point.rightLimit.label}`
+                    ? ` · giới hạn phải ${point.rightLimit.label}`
                     : ""}
                 </li>
               ))}
@@ -217,23 +216,23 @@ export function VariationDialog({
             <ul>
               {analysis.intervals.map((interval) => (
                 <li key={interval.left.label}>
-                  {trendLabels[interval.trend]} on ({interval.left.label},{" "}
-                  {interval.right.label}) · derivative{" "}
+                  {trendLabels[interval.trend]} trên ({interval.left.label},{" "}
+                  {interval.right.label}) · đạo hàm{" "}
                   {interval.sign > 0 ? "+" : interval.sign < 0 ? "−" : "0"}
                 </li>
               ))}
             </ul>
             <p>
-              Outer limits: {analysis.leftLimit.label},{" "}
+              Giới hạn hai đầu: {analysis.leftLimit.label},{" "}
               {analysis.rightLimit.label}.
             </p>
             {analysis.notes.map((note) => (
-              <p key={note}>{note}</p>
+              <p key={note}>{mathText(note)}</p>
             ))}
           </details>
           <div className="math-table-options">
             <label>
-              Ink
+              Màu chữ
               <input
                 type="color"
                 value={style.stroke}
@@ -243,9 +242,9 @@ export function VariationDialog({
               />
             </label>
             <label>
-              Background
+              Nền
               <select
-                aria-label="Background"
+                aria-label="Nền"
                 value={style.background}
                 onChange={(event) =>
                   setStyle({
@@ -255,16 +254,16 @@ export function VariationDialog({
                   })
                 }
               >
-                <option value="white">White</option>
-                <option value="transparent">Transparent</option>
-                <option value="dark">Dark</option>
-                <option value="green">Green</option>
+                <option value="white">Trắng</option>
+                <option value="transparent">Trong suốt</option>
+                <option value="dark">Tối</option>
+                <option value="green">Xanh lá</option>
               </select>
             </label>
             <label>
-              PNG background
+              Nền ảnh PNG
               <select
-                aria-label="PNG background"
+                aria-label="Nền ảnh PNG"
                 value={exportBackground}
                 onChange={(event) =>
                   setExportBackground(
@@ -272,8 +271,8 @@ export function VariationDialog({
                   )
                 }
               >
-                <option value="white">White</option>
-                <option value="transparent">Transparent</option>
+                <option value="white">Trắng</option>
+                <option value="transparent">Trong suốt</option>
               </select>
             </label>
           </div>
@@ -285,7 +284,7 @@ export function VariationDialog({
           disabled={!figure || exporting}
           onClick={() => void download()}
         >
-          {exporting ? "Preparing PNG…" : "Download table PNG"}
+          {exporting ? "Đang tạo ảnh PNG…" : "Tải bảng dạng PNG"}
         </button>
         <button
           type="button"
@@ -297,11 +296,11 @@ export function VariationDialog({
               !onSave(figure, { w: Math.min(width, 1000), h: height })
             )
               setNotice(
-                "The table could not be saved on this page. Reopen the tool and try again.",
+                "Không lưu được bảng vào trang này. Hãy mở lại công cụ và thử lại.",
               );
           }}
         >
-          {editing ? "Save variation table" : "Insert variation table"}
+          {editing ? "Lưu bảng biến thiên" : "Chèn bảng biến thiên"}
         </button>
       </div>
       {notice ? <p role="status">{notice}</p> : null}

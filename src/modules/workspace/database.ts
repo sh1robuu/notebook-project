@@ -37,7 +37,10 @@ const LEGACY_WRITER_FENCE: Lease = {
 export class WorkspaceDatabase extends Dexie {
   lessons!: Table<StoredLesson, string>;
   checkpoints!: Table<Checkpoint, [string, number]>;
-  meta!: Table<{ key: string; lessonId: string; insertion?: BoardInsertionReceipt }, string>;
+  meta!: Table<
+    { key: string; lessonId: string; insertion?: BoardInsertionReceipt },
+    string
+  >;
   leases!: Table<Lease, string>;
   pdfSources!: Table<{ id: string; bytes: Uint8Array }, string>;
   documentSources!: Table<{ id: string; bytes: Uint8Array }, string>;

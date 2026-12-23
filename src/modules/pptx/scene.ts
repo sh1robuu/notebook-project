@@ -195,7 +195,7 @@ function colorFrom(
         opacity += amount;
         break;
       default:
-        report?.("An unsupported color modifier is ignored.");
+        report?.("Đã bỏ qua tùy chỉnh màu chưa hỗ trợ.");
         break;
     }
   }
@@ -230,12 +230,12 @@ function fillFrom(
   if (solid) {
     const resolved = colorFrom(solid, theme, placeholder, report);
     if (!resolved)
-      report("The fill color is not recognized. A neutral fill is used.");
+      report("Không nhận diện được màu nền. Đã dùng màu trung tính.");
     return resolved ?? "#ededed";
   }
   const gradient = a(owner, "gradFill");
   if (gradient) {
-    report("Gradient fill is approximated using its first color stop.");
+    report("Nền chuyển sắc dùng màu đầu tiên.");
     return (
       colorFrom(
         as(a(gradient, "gsLst"), "gs")[0],
@@ -246,7 +246,7 @@ function fillFrom(
     );
   }
   if (a(owner, "pattFill") || a(owner, "blipFill") || a(owner, "grpFill")) {
-    report("Pattern, picture or group fill is not rendered.");
+    report("Không hiển thị nền họa tiết, ảnh hoặc nền nhóm.");
     return null;
   }
   return undefined;
@@ -272,13 +272,13 @@ function referencedFill(
     return colorFrom(style, theme, placeholder, report) ?? placeholder;
   if (style.localName === "noFill") return null;
   if (style.localName === "gradFill") {
-    report("Theme gradient is approximated using its first color stop.");
+    report("Nền chuyển sắc của chủ đề dùng màu đầu tiên.");
     return (
       colorFrom(as(a(style, "gsLst"), "gs")[0], theme, placeholder, report) ??
       placeholder
     );
   }
-  report("A theme picture or pattern fill is not rendered.");
+  report("Không hiển thị ảnh hoặc nền họa tiết của chủ đề.");
   return placeholder;
 }
 
@@ -358,16 +358,14 @@ function readText(
   const anchor = firstAttr([cell, ...bp], "anchor");
   const orientation = firstAttr([cell, ...bp], "vert");
   if (orientation && orientation !== "horz")
-    report("Vertical text is laid out horizontally.");
+    report("Chữ dọc được hiển thị ngang.");
   if (
     bp.some(
       (properties) =>
         a(properties, "normAutofit") || a(properties, "spAutoFit"),
     )
   )
-    report(
-      "PowerPoint text autofit is approximated using the stored text box.",
-    );
+    report("Cỡ chữ được điều chỉnh theo khung văn bản đã lưu.");
 
   const counters = new Map<number, number>();
   const paragraphs = as(body, "p").map((paragraph): SlideParagraph => {
@@ -387,8 +385,7 @@ function readText(
     };
     const line = first(props.map((style) => a(style, "lnSpc")));
     const multiplier = percent(attr(a(line, "spcPct"), "val"), 0);
-    if (a(line, "spcPts"))
-      report("Fixed line spacing is approximated using browser line height.");
+    if (a(line, "spcPts")) report("Giãn dòng theo trình duyệt.");
     const bullet = first(
       props.map(
         (style) =>
@@ -403,7 +400,7 @@ function readText(
       marker = boundedText(attr(bullet, "char"), 80);
     if (bullet?.localName === "buBlip") {
       marker = "•";
-      report("Image bullets are shown as text bullets.");
+      report("Dấu đầu dòng dạng ảnh được thay bằng ký tự.");
     }
     if (bullet?.localName === "buAutoNum") {
       const start = Math.max(1, numeric(attr(bullet, "startAt"), 1));
@@ -411,7 +408,7 @@ function readText(
       counters.set(level, number + 1);
       marker = `${number}.`;
       if (attr(bullet, "type") !== "arabicPeriod")
-        report("This numbering format is displayed as Arabic numerals.");
+        report("Số thứ tự hiển thị bằng chữ số Ả Rập.");
     } else counters.delete(level);
     for (const deeper of counters.keys())
       if (deeper > level) counters.delete(deeper);
@@ -428,7 +425,7 @@ function readText(
         rawText.length > 64_000 ||
         (budget.text += rawText.length + 1) > MAX_PPTX_TEXT
       )
-        throw new Error("PowerPoint deck text exceeds its resource budget.");
+        throw new Error("Văn bản vượt giới hạn của bản trình chiếu.");
       const rpr = [a(node, "rPr"), ...defaults, a(paragraph, "endParaRPr")];
       const font = firstAttr(
         rpr.map((item) => a(item, "latin")),
@@ -510,9 +507,7 @@ export async function readSlideScene(options: SceneOptions) {
       ++count > MAX_PPTX_SLIDE_ELEMENTS ||
       depth > 24
     )
-      throw new Error(
-        "PowerPoint shapes exceed the slide/deck resource budget.",
-      );
+      throw new Error("Quá nhiều hình trong trang hoặc bản trình chiếu.");
     const alternate =
       node.namespaceURI === MC && node.localName === "AlternateContent";
     const fallback = alternate ? child(node, MC, "Fallback") : undefined;
@@ -526,7 +521,7 @@ export async function readSlideScene(options: SceneOptions) {
     const rawId = attr(nv, "id");
     const sourceId = /^\d{1,20}$/.test(rawId) ? rawId : `order-${count}`;
     const id = `${slideId}:${scope}:${sourceId}`;
-    if (seen.has(id)) throw new Error("Duplicate PowerPoint shape identity.");
+    if (seen.has(id)) throw new Error("Trùng mã hình PowerPoint.");
     seen.add(id);
     if (scope === "slide" && rawId) localElementIds.set(rawId, id);
     const localPlaceholder = placeholder(geometryNode);
@@ -560,7 +555,7 @@ export async function readSlideScene(options: SceneOptions) {
       width,
       height,
       rotation,
-      name: boundedText(attr(nv, "name") || node.localName || "Shape", 180),
+      name: boundedText(attr(nv, "name") || node.localName || "Hình", 180),
       flipX: on(firstAttr(xfrms, "flipH")),
       flipY: on(firstAttr(xfrms, "flipV")),
       hidden: on(attr(nv, "hidden")),
@@ -574,9 +569,7 @@ export async function readSlideScene(options: SceneOptions) {
       width < 0 ||
       height < 0
     )
-      throw new Error(
-        "PowerPoint shape coordinates exceed the resource budget.",
-      );
+      throw new Error("Tọa độ hình vượt giới hạn.");
     const flagMath = descendants(node, M, "oMath").length > 0;
     const picture = async (
       fill: XmlElement | undefined,
@@ -592,17 +585,13 @@ export async function readSlideScene(options: SceneOptions) {
           "svgBlip",
         ).length > 0;
       if (!embedded && linked)
-        return unsupported(
-          "external-resource",
-          "A linked picture was blocked. No external file was fetched.",
-        );
+        return unsupported("external-resource", "Đã chặn liên kết ảnh ngoài.");
       if (!embedded && svg)
         return unsupported(
           "image",
-          "SVG pictures require an embedded PNG or JPEG fallback.",
+          "Ảnh SVG cần ảnh PNG hoặc JPEG nhúng thay thế.",
         );
-      if (!embedded)
-        return unsupported("image", "A picture has no embedded image source.");
+      if (!embedded) return unsupported("image", "Thiếu nguồn ảnh nhúng.");
       let assetId: string;
       try {
         assetId = await options.image(layer.part, embedded, !!linked);
@@ -610,15 +599,11 @@ export async function readSlideScene(options: SceneOptions) {
         const reason =
           error instanceof Error
             ? boundedText(error.message, 300)
-            : "Embedded picture is unavailable.";
+            : "Không tìm thấy ảnh nhúng.";
         return unsupported("image", reason);
       }
       if (svg)
-        report(
-          "image-fallback",
-          "The embedded raster fallback is used for this SVG picture.",
-          id,
-        );
+        report("image-fallback", "Đang dùng ảnh nhúng thay cho SVG.", id);
       const srcRect = a(fill, "srcRect");
       let crop = ["l", "t", "r", "b"].map((side) =>
         percent(attr(srcRect, side)),
@@ -630,26 +615,18 @@ export async function readSlideScene(options: SceneOptions) {
       ) {
         report(
           "image-crop",
-          "Extended or invalid picture crop is not supported. The image is shown uncropped.",
+          "Vùng cắt không hợp lệ. Ảnh hiển thị nguyên vẹn.",
           id,
         );
         crop = [0, 0, 0, 0];
       }
       if (a(fill, "tile"))
-        report(
-          "image-fill",
-          "Tiled picture fill is shown as a single image.",
-          id,
-        );
+        report("image-fill", "Nền ảnh lặp chỉ hiện một ảnh.", id);
       const fillRect = a(a(fill, "stretch"), "fillRect");
       if (
         ["l", "t", "r", "b"].some((side) => percent(attr(fillRect, side)) !== 0)
       )
-        report(
-          "image-fill",
-          "Picture fill insets are fitted to the stored shape bounds.",
-          id,
-        );
+        report("image-fill", "Ảnh nền được căn theo khung đã lưu.", id);
       return { ...base, kind: "image", assetId, crop };
     };
     if (alternate) {
@@ -661,7 +638,7 @@ export async function readSlideScene(options: SceneOptions) {
         if (image.kind === "image") {
           report(
             "math-fallback",
-            "The source equation uses its embedded picture. Native OMML remains in the original PPTX.",
+            "Phương trình hiển thị bằng ảnh nhúng. OMML vẫn có trong PPTX gốc.",
             id,
           );
           return image;
@@ -670,19 +647,19 @@ export async function readSlideScene(options: SceneOptions) {
       return unsupported(
         flagMath ? "math" : "alternate-content",
         flagMath
-          ? "The source equation has no supported PNG/JPEG fallback."
-          : "Alternate Office drawing content requires a supported source representation.",
+          ? "Phương trình thiếu ảnh PNG/JPEG thay thế."
+          : "Cần định dạng thay thế được hỗ trợ cho hình vẽ Office.",
       );
     }
     if (node.namespaceURI !== P)
       return unsupported(
         "element",
-        "An unsupported extension element is present in the slide.",
+        "Trang chiếu chứa thành phần mở rộng chưa hỗ trợ.",
       );
     if (flagMath && node.localName !== "grpSp")
       return unsupported(
         "math",
-        "PowerPoint embedded equations are preserved in the source and are not rendered.",
+        "Phương trình nhúng chỉ được giữ trong tệp gốc.",
       );
 
     if (node.localName === "grpSp") {
@@ -692,7 +669,7 @@ export async function readSlideScene(options: SceneOptions) {
       if (cw <= 0 || ch <= 0)
         return unsupported(
           "group",
-          "A group has missing or invalid child coordinates.",
+          "Tọa độ trong nhóm bị thiếu hoặc không hợp lệ.",
         );
       const children: SlideElement[] = [];
       for (const item of elements(node)) {
@@ -706,7 +683,7 @@ export async function readSlideScene(options: SceneOptions) {
       if (a(metadata, "videoFile") || a(metadata, "audioFile"))
         report(
           "media",
-          "Embedded video or audio is not played. The poster image is used if available.",
+          "Chỉ hiển thị ảnh đại diện của video hoặc âm thanh nếu có.",
           id,
         );
       return picture(p(node, "blipFill"));
@@ -717,24 +694,18 @@ export async function readSlideScene(options: SceneOptions) {
       if (!table) {
         const uri = attr(graphic, "uri");
         if (uri.endsWith("/chart") || uri.endsWith("/chartex"))
-          return unsupported(
-            "chart",
-            "PowerPoint charts are preserved in the source and are not rendered.",
-          );
+          return unsupported("chart", "Biểu đồ chỉ được giữ trong tệp gốc.");
         if (descendants(node, P, "oleObj").length)
           return unsupported(
             "ole",
-            "OLE objects are preserved in the source and are never executed.",
+            "Đối tượng OLE được giữ trong tệp gốc và không được chạy.",
           );
         if (uri.endsWith("/diagram"))
           return unsupported(
             "smartart",
-            "SmartArt is preserved in the source and is not rendered.",
+            "SmartArt chỉ được giữ trong tệp gốc.",
           );
-        return unsupported(
-          "graphic",
-          "This PowerPoint graphic frame is not supported.",
-        );
+        return unsupported("graphic", "Chưa hỗ trợ khung đồ họa này.");
       }
       const columns = as(a(table, "tblGrid"), "gridCol").map((column) =>
         px(attr(column, "w")),
@@ -747,31 +718,19 @@ export async function readSlideScene(options: SceneOptions) {
         sourceRows.length > 150 ||
         columns.some((value) => value <= 0)
       )
-        return unsupported(
-          "table",
-          "The table dimensions are outside the supported subset.",
-        );
+        return unsupported("table", "Kích thước bảng vượt giới hạn.");
       budget.cells += columns.length * sourceRows.length;
       if (budget.cells > 10_000)
-        throw new Error(
-          "PowerPoint table cells exceed the deck resource budget.",
-        );
+        throw new Error("Quá nhiều ô trong bản trình chiếu.");
       if (
         sourceRows.some(
           (row) =>
             as(row, "tc").length !== columns.length || px(attr(row, "h")) <= 0,
         )
       )
-        return unsupported(
-          "table",
-          "This table uses an unsupported cell grid.",
-        );
+        return unsupported("table", "Chưa hỗ trợ bố cục ô này.");
       if (a(a(table, "tblPr"), "tableStyleId"))
-        report(
-          "table-style",
-          "Theme table styles are approximated using direct cell formatting.",
-          id,
-        );
+        report("table-style", "Kiểu bảng hiển thị theo định dạng từng ô.", id);
       const format = (message: string) => report("table-style", message, id);
       const rows = sourceRows.map((row, r) => ({
         height: px(attr(row, "h")),
@@ -813,7 +772,7 @@ export async function readSlideScene(options: SceneOptions) {
     if (node.localName !== "sp" && node.localName !== "cxnSp")
       return unsupported(
         "element",
-        `Unsupported slide element: ${boundedText(node.localName ?? "unknown", 100)}.`,
+        `Thành phần chưa hỗ trợ: ${boundedText(node.localName ?? "unknown", 100)}.`,
       );
 
     const properties = chain.map(shapeProperties);
@@ -838,20 +797,12 @@ export async function readSlideScene(options: SceneOptions) {
     )
       return unsupported(
         "shape",
-        `PowerPoint geometry ${boundedText(rawShape, 100)} is outside the supported shape subset.`,
+        `Hình PowerPoint ${boundedText(rawShape, 100)} chưa được hỗ trợ.`,
       );
     if (connector && rawShape !== "straightConnector1")
-      report(
-        "shape",
-        "Bent or curved connectors are approximated by a straight line.",
-        id,
-      );
+      report("shape", "Đường nối cong hoặc gấp khúc được vẽ thẳng.", id);
     if (as(a(preset, "avLst"), "gd").length)
-      report(
-        "shape-adjustment",
-        "Shape adjustment handles use the standard preset geometry.",
-        id,
-      );
+      report("shape-adjustment", "Hình dùng mẫu mặc định.", id);
     const fillReport = (message: string) => report("shape-style", message, id);
     const style = first(chain.map((item) => p(item, "style")));
     const directFill = first(
@@ -878,11 +829,7 @@ export async function readSlideScene(options: SceneOptions) {
           ? themeStroke
           : (lnColor ?? (shape === "line" && !lnRef ? "#000000" : null));
     if (a(ln, "prstDash") && attr(a(ln, "prstDash"), "val") !== "solid")
-      report(
-        "shape-style",
-        "Non-solid strokes are displayed as solid strokes.",
-        id,
-      );
+      report("shape-style", "Nét vẽ được hiển thị bằng màu đồng nhất.", id);
     if (
       properties.some(
         (item) =>
@@ -891,7 +838,7 @@ export async function readSlideScene(options: SceneOptions) {
     )
       report(
         "shape-style",
-        "Shadows, glows and similar visual effects are not rendered.",
+        "Chưa hiển thị bóng, quầng sáng và các hiệu ứng tương tự.",
         id,
       );
     const body = p(node, "txBody");
@@ -926,11 +873,7 @@ export async function readSlideScene(options: SceneOptions) {
     const arrow = (side: string) => {
       const type = attr(a(ln, side), "type");
       if (type && !["none", "triangle", "arrow"].includes(type))
-        report(
-          "shape-style",
-          "An unsupported arrowhead is approximated by a triangle.",
-          id,
-        );
+        report("shape-style", "Đầu mũi tên được thay bằng tam giác.", id);
       return type !== "" && type !== "none";
     };
     return {

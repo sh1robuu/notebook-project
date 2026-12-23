@@ -1,20 +1,20 @@
 .workspace {
-  --app-chrome: #f8f8fa;
-  --app-toolbar: #fdfcfd;
-  --app-rail: #f2eff0;
-  --app-edge: #dedde2;
-  --app-accent: #8c1827;
-  --app-accent-soft: #f7e9ec;
-  --app-ink: #25262a;
-  --app-muted: #62636d;
-  --app-hover: #efedf0;
+  --app-chrome: var(--nb-canvas);
+  --app-toolbar: var(--nb-paper);
+  --app-rail: #f5f2f1;
+  --app-edge: var(--nb-line);
+  --app-accent: var(--nb-brand);
+  --app-accent-soft: var(--nb-tint);
+  --app-ink: var(--nb-ink);
+  --app-muted: var(--nb-muted);
+  --app-hover: #f4eeed;
   --app-control-height: 32px;
   --app-icon-size: 18px;
   --app-rail-width: 132px;
   --app-command-height: 44px;
   --app-tools-height: 45px;
   --app-footer-height: 34px;
-  --app-flyout-shadow: 0 6px 20px #24232b20;
+  --app-flyout-shadow: var(--nb-shadow);
   --frame: var(--app-chrome);
   --ink: var(--app-ink);
   --muted: var(--app-muted);
@@ -257,13 +257,13 @@
   display: grid;
   gap: 3px;
   padding: 6px;
-  min-width: 174px;
+  min-width: 202px;
   max-width: min(300px, calc(100vw - 18px));
   max-height: min(420px, calc(100dvh - 120px));
   overflow: auto;
   background: white;
   border: 1px solid var(--app-edge);
-  border-radius: 6px;
+  border-radius: var(--nb-radius);
   box-shadow: var(--app-flyout-shadow);
 }
 .tool-disclosure:not([open]) > .tool-flyout {
@@ -274,7 +274,7 @@
   left: auto;
   right: 0;
 }
-.workspace .tool-flyout :is(button, select):not(dialog *) {
+.workspace .tool-flyout button:not(dialog *) {
   min-height: var(--app-control-height);
   border-color: transparent;
   padding: 4px 8px;
@@ -354,7 +354,7 @@
   margin: 0;
   background: #f4f2f4;
   border: 1px solid #ebe7eb;
-  border-radius: 6px;
+  border-radius: var(--nb-radius);
 }
 .workspace .drawing-bar :is(.ink-palette, .ink-sizes) button {
   position: relative;
@@ -424,7 +424,7 @@
   padding: 9px;
   background: white;
   border: 1px solid var(--app-edge);
-  border-radius: 6px;
+  border-radius: var(--nb-radius);
   box-shadow: var(--app-flyout-shadow);
 }
 .workspace .selection-inspector .object-properties {
@@ -556,7 +556,7 @@
     gap: 5px;
     padding: 7px;
     border: 1px solid var(--app-edge);
-    border-radius: 6px;
+    border-radius: var(--nb-radius);
     background: var(--app-toolbar);
     box-shadow: var(--app-flyout-shadow);
   }
@@ -629,7 +629,7 @@
     max-width: calc(100vw - 10px);
     background: var(--app-toolbar);
     border: 1px solid var(--app-edge);
-    border-radius: 6px;
+    border-radius: var(--nb-radius);
     box-shadow: var(--app-flyout-shadow);
   }
   .command-extra[data-open="true"] .adaptive-content {
@@ -657,7 +657,7 @@
     flex-wrap: wrap;
     background: var(--app-toolbar);
     border: 1px solid var(--app-edge);
-    border-radius: 6px;
+    border-radius: var(--nb-radius);
     padding: 7px;
     box-shadow: var(--app-flyout-shadow);
     width: min(370px, calc(100vw - 16px));
@@ -747,10 +747,7 @@
   left: auto;
   right: 0;
 }
-.workspace
-  .drawing-bar
-  .draw-group[aria-label="Drawing tools"]
-  button[aria-pressed="true"] {
+.workspace .drawing-bar > .draw-group:first-child button[aria-pressed="true"] {
   background: var(--app-accent);
   color: white;
   border-color: var(--app-accent);
@@ -763,7 +760,7 @@
   width: 13px;
   height: 13px;
 }
-.workspace .drawing-bar > button[aria-label="Show object properties"] {
+.workspace .drawing-bar > button:only-of-type {
   position: absolute;
   right: 8px;
   top: calc(100% + 7px);
@@ -804,5 +801,79 @@
   }
   .workspace .board-footer {
     padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+.workspace
+  :is(
+    .page-settings,
+    .tool-flyout,
+    .math-tool-list,
+    .selection-inspector,
+    .context-menu
+  ) {
+  border: 1px solid var(--nb-line);
+  box-shadow: var(--nb-shadow);
+  border-radius: 12px;
+  background: var(--nb-paper);
+  padding: 7px;
+}
+.workspace
+  :is(.math-tool-list, .tool-flyout:not(.extra-swatches), .context-menu)
+  button:not(dialog *) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+  border: 0;
+  min-height: 38px;
+  border-radius: 7px;
+  padding: 6px 11px;
+  background: transparent;
+  color: var(--nb-ink);
+}
+.workspace
+  :is(.math-tool-list, .tool-flyout:not(.extra-swatches), .context-menu)
+  button:enabled:is(:hover, :focus-visible):not(dialog *) {
+  color: var(--nb-brand-hover);
+  background: var(--nb-tint);
+}
+.workspace .tool-disclosure[open] > summary,
+.workspace .math-tools[open] > summary {
+  background: var(--nb-tint);
+  color: var(--nb-brand-hover);
+}
+.workspace :is(.touch-setting, .page-settings) select {
+  border: 1px solid var(--nb-line);
+  padding-inline: 9px 28px;
+  border-radius: 7px;
+  min-height: 34px;
+}
+.workspace select.page-jump {
+  background-color: var(--nb-paper);
+  padding-inline: 6px 24px;
+  border-radius: 7px;
+  border: 1px solid var(--nb-line);
+  text-overflow: ellipsis;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workspace
+    :is(
+      .page-settings,
+      .tool-flyout,
+      .math-tool-list,
+      .selection-inspector,
+      .context-menu
+    ),
+  dialog.context-panel[open] {
+    animation: nb-menu 0.16s var(--nb-ease);
+  }
+  @keyframes nb-menu {
+    from {
+      opacity: 0.25;
+      translate: 0 -4px;
+    }
   }
 }

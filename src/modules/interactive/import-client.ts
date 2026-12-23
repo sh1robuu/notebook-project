@@ -22,7 +22,7 @@ function runImport<T extends OpenedHtmlBundle | InspectedGeoGebraFile>(
 ) {
   return new Promise<T>((resolve, reject) => {
     const abortError = () =>
-      new DOMException("Interactive import cancelled.", "AbortError");
+      new DOMException("Đã hủy nhập mô phỏng.", "AbortError");
     if (signal?.aborted) {
       reject(abortError());
       return;
@@ -46,15 +46,12 @@ function runImport<T extends OpenedHtmlBundle | InspectedGeoGebraFile>(
       reject(new Error(message));
     }
     const timer = setTimeout(
-      () =>
-        fail(
-          "Interactive package inspection timed out. Try a smaller package.",
-        ),
+      () => fail("Kiểm tra quá lâu. Hãy dùng gói nhỏ hơn."),
       8_000,
     );
     signal?.addEventListener("abort", abort, { once: true });
     worker.onerror = worker.onmessageerror = () =>
-      fail("The interactive import worker could not finish.");
+      fail("Không nhập được mô phỏng.");
     worker.onmessage = ({ data }: MessageEvent<InteractiveImportReply>) => {
       finish();
       if (data.ok) resolve(data.result as T);
@@ -65,7 +62,7 @@ function runImport<T extends OpenedHtmlBundle | InspectedGeoGebraFile>(
       // source record. Structured clone keeps its ArrayBuffer intact.
       worker.postMessage(request);
     } catch {
-      fail("The package could not be sent to the import worker.");
+      fail("Không gửi được gói để nhập.");
     }
   });
 }

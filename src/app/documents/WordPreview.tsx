@@ -19,14 +19,14 @@ export function WordPreview({ document: model, sources }: Props) {
     setMode("semantic");
   }, [model.id]);
   return (
-    <section className="word-preview" aria-label="Word document preview">
-      <div role="group" aria-label="Preview representation">
+    <section className="word-preview" aria-label="Xem trước tài liệu Word">
+      <div role="group" aria-label="Kiểu xem trước">
         <button
           type="button"
           aria-pressed={mode === "semantic"}
           onClick={() => setMode("semantic")}
         >
-          Teaching layout preview
+          Bố cục trang dạy
         </button>
         {source?.mime === DOCX_MIME ? (
           <button
@@ -34,21 +34,22 @@ export function WordPreview({ document: model, sources }: Props) {
             aria-pressed={mode === "source"}
             onClick={() => setMode("source")}
           >
-            Source layout preview
+            Bố cục gốc
           </button>
         ) : null}
       </div>
       {mode === "semantic" ? (
         <>
           <p>
-            Text wraps to fit this view. Page breaks may differ from Word.
+            Văn bản tự xuống dòng theo khung xem. Vị trí ngắt trang có thể khác
+            trong Word.
           </p>
           <div className="word-preview-blocks">
             {model.blocks.slice(0, visible).map((block, index) => (
               <article
                 key={block.id}
                 data-word-preview-block={block.id}
-                aria-label={`Preview block ${index + 1}`}
+                aria-label={`Xem trước khối ${index + 1}`}
               >
                 <DocumentBlockView
                   block={block}
@@ -65,18 +66,18 @@ export function WordPreview({ document: model, sources }: Props) {
                 setVisible((n) => Math.min(model.blocks.length, n + 25))
               }
             >
-              Show next 25 preview blocks
+              Hiện thêm 25 khối
             </button>
           ) : null}
           <p>
-            {Math.min(visible, model.blocks.length)} of {model.blocks.length}{" "}
-            blocks shown.
+            {Math.min(visible, model.blocks.length)} / {model.blocks.length}{" "}
+            khối đang hiện.
           </p>
         </>
       ) : source ? (
         <SourcePreview bytes={source.bytes} identity={source.id} />
       ) : (
-        <p role="alert">Original DOCX source is unavailable.</p>
+        <p role="alert">Không tìm thấy tệp DOCX gốc.</p>
       )}
     </section>
   );
@@ -99,7 +100,7 @@ function SourcePreview({
     void (async () => {
       if (bytes.length > 5_000_000)
         throw new Error(
-          "This preview supports DOCX files up to 5 MB. Use Teaching layout preview or open the file in Word.",
+          "Chỉ xem trước bố cục gốc với tệp DOCX tối đa 5 MB. Hãy chọn Bố cục trang dạy hoặc mở bằng Word.",
         );
       const { readOoxmlPackage, elements, REL } =
         await import("../../modules/documents/package.ts");
@@ -115,21 +116,21 @@ function SourcePreview({
               /(?:oleObject|aFChunk)$/i.test(rel.getAttribute("Type") ?? "")
             )
               throw new Error(
-                "This file has linked content or embedded objects that this preview cannot display. Use Teaching layout preview instead.",
+                "Không thể hiển thị liên kết hoặc đối tượng nhúng trong tệp này. Hãy chọn Bố cục trang dạy.",
               );
         if (
           /^word\/(?:embeddings|activeX)\//i.test(name) ||
           (/^word\/media\//i.test(name) && !/\.(png|jpe?g)$/i.test(name))
         )
           throw new Error(
-            "This preview supports PNG and JPEG images without embedded objects. Use Teaching layout preview for other content.",
+            "Chỉ hỗ trợ ảnh PNG và JPEG không có đối tượng nhúng. Với nội dung khác, hãy chọn Bố cục trang dạy.",
           );
       }
       if (!live) return;
       const { renderAsync } = await import("docx-preview");
       if (!live) return;
       const detached = window.document.implementation.createHTMLDocument(
-        "Document source preview",
+        "Xem trước tài liệu gốc",
       );
       const body = detached.createElement("div"),
         styles = detached.createElement("div");
@@ -206,7 +207,7 @@ function SourcePreview({
         setError(
           cause instanceof Error
             ? cause.message
-            : "Could not load this preview. Your document and original DOCX are still available.",
+            : "Không tải được bản xem trước. Tài liệu và tệp DOCX gốc vẫn còn.",
         );
     });
     return () => {
@@ -216,21 +217,25 @@ function SourcePreview({
   return (
     <div>
       <p>
-        Page breaks, fonts, equations and positioned objects may look different
-        from Word.
+        Vị trí ngắt trang, phông chữ, phương trình và đối tượng có thể khác
+        trong Word.
       </p>
       {error ? (
         <p role="alert">{error}</p>
       ) : html ? (
         <iframe
-          title="Isolated DOCX source layout preview"
+          title="Xem riêng bố cục DOCX gốc"
           sandbox=""
           referrerPolicy="no-referrer"
           srcDoc={html}
-          style={{ width: "100%", height: 480, border: "1px solid #ccd4d8" }}
+          style={{
+            width: "100%",
+            height: 480,
+            border: "1px solid var(--nb-line)",
+          }}
         />
       ) : (
-        <p role="status">Preparing document preview…</p>
+        <p role="status">Đang chuẩn bị bản xem trước…</p>
       )}
     </div>
   );

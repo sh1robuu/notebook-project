@@ -45,17 +45,17 @@ const keys = [
   [";", ";"],
 ] as const;
 const accessible: Record<string, string> = {
-  "√": "Square root",
-  "ⁿ√": "Nth root",
-  xʸ: "Power",
-  "x!": "Factorial",
-  "|x|": "Absolute value",
-  "log₁₀": "Base-10 logarithm",
-  ";": "Argument separator",
-  "÷": "Divide",
-  "×": "Multiply",
-  "−": "Subtract",
-  "%": "Percent",
+  "√": "Căn bậc hai",
+  "ⁿ√": "Căn bậc n",
+  xʸ: "Lũy thừa",
+  "x!": "Giai thừa",
+  "|x|": "Giá trị tuyệt đối",
+  "log₁₀": "Lôgarit cơ số 10",
+  ";": "Dấu phân cách đối số",
+  "÷": "Chia",
+  "×": "Nhân",
+  "−": "Trừ",
+  "%": "Phần trăm",
   π: "Pi",
 };
 let recentCalculations: Calculation[] = [];
@@ -142,7 +142,7 @@ export function Calculator({
       }
     } catch {
       if (!controller.signal.aborted)
-        setNotice("The calculation could not finish. Try again.");
+        setNotice("Không tính được. Hãy thử lại.");
     } finally {
       if (pending.current === controller) {
         pending.current = undefined;
@@ -154,10 +154,10 @@ export function Calculator({
     if (!value) return;
     try {
       await navigator.clipboard.writeText(value.display);
-      setNotice("Result copied.");
+      setNotice("Đã sao chép kết quả.");
     } catch {
       setNotice(
-        "Clipboard access was unavailable. Select and copy the result manually.",
+        "Không truy cập được bộ nhớ tạm. Hãy chọn và sao chép kết quả.",
       );
     }
   }
@@ -170,7 +170,7 @@ export function Calculator({
       }}
     >
       <div className="calculator-display">
-        <label htmlFor={id}>Calculator expression</label>
+        <label htmlFor={id}>Biểu thức cần tính</label>
         <input
           ref={input}
           id={id}
@@ -187,11 +187,11 @@ export function Calculator({
         <output
           htmlFor={id}
           data-testid="calculator-result"
-          aria-label="Calculation result"
+          aria-label="Kết quả"
         >
           {value ? `≈ ${value.display}` : "—"}
         </output>
-        <div className="angle-modes" role="group" aria-label="Angle mode">
+        <div className="angle-modes" role="group" aria-label="Đơn vị góc">
           {(["DEG", "RAD"] as const).map((angle) => (
             <button
               type="button"
@@ -207,7 +207,7 @@ export function Calculator({
       <div
         className="calculator-keys"
         role="group"
-        aria-label="Scientific keypad"
+        aria-label="Bàn phím khoa học"
       >
         <button
           type="button"
@@ -217,14 +217,14 @@ export function Calculator({
             input.current?.focus();
           }}
         >
-          Clear
+          Xóa hết
         </button>
         <button type="button" onClick={() => write("", true)}>
-          Backspace
+          Xóa ký tự
         </button>
         <button
           type="button"
-          aria-label="Reciprocal"
+          aria-label="Nghịch đảo"
           onClick={() => {
             if (!source.trim()) {
               write("1/(");
@@ -241,7 +241,7 @@ export function Calculator({
         </button>
         <button
           type="button"
-          aria-label="Scientific notation"
+          aria-label="Ký hiệu khoa học"
           onClick={() => write("e")}
         >
           ×10ⁿ
@@ -251,7 +251,7 @@ export function Calculator({
           className="primary"
           disabled={busy || !source.trim()}
         >
-          Calculate
+          Tính
         </button>
         {keys.map(([label, token]) => (
           <button
@@ -265,20 +265,20 @@ export function Calculator({
         ))}
       </div>
       <p className="math-hint">
-        Press Enter to calculate. <code>10%</code> means <code>10/100</code>.
-        Use <code>root(8;3)</code> for a cube root or <code>1.5e3</code> for
-        scientific notation. Decimal commas are accepted. Results show up to 15
-        significant digits.
+        Nhấn Enter để tính. <code>10%</code> nghĩa là <code>10/100</code>. Dùng{" "}
+        <code>root(8;3)</code> để tính căn bậc ba hoặc <code>1.5e3</code> để
+        viết số theo ký hiệu khoa học. Có thể dùng dấu phẩy thập phân. Kết quả
+        hiển thị tối đa 15 chữ số có nghĩa.
       </p>
       {result && result.status !== "supported" ? (
         <p role="alert" className="dialog-error">
           {result.message}
         </p>
       ) : null}
-      {busy ? <p role="status">Calculating…</p> : null}
+      {busy ? <p role="status">Đang tính…</p> : null}
       <div className="math-table-options">
         <button type="button" disabled={!value} onClick={() => void copy()}>
-          Copy result
+          Sao chép kết quả
         </button>
         <button
           type="button"
@@ -287,20 +287,19 @@ export function Calculator({
             if (value)
               setNotice(
                 onInsert(`≈ ${value.display}`)
-                  ? "Result inserted."
-                  : "The result could not be inserted on this page.",
+                  ? "Đã chèn kết quả."
+                  : "Không chèn được kết quả vào trang này.",
               );
           }}
         >
-          Insert result
+          Chèn kết quả
         </button>
       </div>
       {notice ? <p role="status">{notice}</p> : null}
       <details className="math-inspection">
-        <summary>Calculation history</summary>
+        <summary>Lịch sử tính</summary>
         <p className="math-hint">
-          The last 12 results stay available until you reload or close this
-          page.
+          Giữ 12 kết quả gần nhất đến khi tải lại hoặc đóng trang.
         </p>
         {history.length ? (
           <ol>
@@ -325,7 +324,7 @@ export function Calculator({
             ))}
           </ol>
         ) : (
-          <p>No calculations yet.</p>
+          <p>Chưa có phép tính nào.</p>
         )}
       </details>
     </form>

@@ -105,7 +105,7 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
       if (
         !data ||
         (event.target as Element).getAttribute?.("aria-label") !==
-          "Source / paste workspace"
+          "Dán nội dung"
       )
         return;
       const html = data.getData("text/html"),
@@ -143,7 +143,7 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
     job.current?.abort();
     job.current = null;
     setBusy(false);
-    setStatus("Operation cancelled. The compiled lesson is unchanged.");
+    setStatus("Đã hủy. Bài giảng vẫn giữ nguyên.");
   }
   function close() {
     if (busy) {
@@ -165,7 +165,7 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
     const scope = session.scope();
     setBusy(true);
     setError("");
-    setStatus("Reading pasted content…");
+    setStatus("Đang đọc nội dung vừa dán…");
     try {
       const { normalizeClipboard } =
         await import("../../modules/documents/clipboard.ts");
@@ -178,13 +178,13 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
       setSourceDirty(false);
       setDirty(true);
       setCandidate(null);
-      setStatus("Content ready. Review any notices, then save your draft.");
+      setStatus("Đã đọc nội dung. Hãy xem thông báo rồi lưu bản nháp.");
     } catch (reason) {
       if (!task.signal.aborted)
         setError(
           reason instanceof Error
             ? reason.message
-            : "Could not read the pasted content.",
+            : "Không đọc được nội dung vừa dán.",
         );
     } finally {
       finish();
@@ -204,19 +204,19 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
     setBusy(true);
     setError("");
     setCandidate(null);
-    setFileLabel(`${file.name} · ${file.size.toLocaleString()} bytes`);
-    setStatus("Reading DOCX…");
+    setFileLabel(`${file.name} · ${file.size.toLocaleString()} byte`);
+    setStatus("Đang đọc DOCX…");
     try {
       const { inspectDocx } = await import("../../modules/documents/import.ts");
       const result = await inspectDocx(file, task.signal, setStatus);
       if (task.signal.aborted || scope !== session.scope()) return;
       setCandidate(result);
-      setStatus("DOCX ready. Review it before adding it to your draft.");
+      setStatus("Đã đọc DOCX. Hãy kiểm tra trước khi thêm vào bản nháp.");
     } catch (reason) {
       if (!task.signal.aborted) {
         setStatus("");
         setError(
-          reason instanceof Error ? reason.message : "DOCX import failed.",
+          reason instanceof Error ? reason.message : "Không nhập được DOCX.",
         );
       }
     } finally {
@@ -235,15 +235,11 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
       ...candidate.sources,
     });
     setDirty(true);
-    setStatus(
-      "Document added to the draft. Your teaching page has not changed.",
-    );
+    setStatus("Đã thêm tài liệu vào bản nháp. Trang dạy vẫn giữ nguyên.");
   }
   async function save() {
     if (sourceDirty) {
-      setError(
-        "Select Normalize source to apply your pasted content before saving.",
-      );
+      setError("Chọn Xử lý nội dung trước khi lưu phần vừa dán.");
       return false;
     }
     const finish = beginOperation("Lưu bản nháp Word");
@@ -254,13 +250,11 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
       await session.saveWordDraft(model, sources);
       if (scope !== session.scope()) return false;
       setDirty(false);
-      setStatus(
-        "Draft saved on this device. Your teaching page has not changed.",
-      );
+      setStatus("Đã lưu bản nháp trên thiết bị. Trang dạy vẫn giữ nguyên.");
       return true;
     } catch (reason) {
       setError(
-        reason instanceof Error ? reason.message : "Draft could not be saved.",
+        reason instanceof Error ? reason.message : "Không lưu được bản nháp.",
       );
       return false;
     } finally {
@@ -271,12 +265,12 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
   async function compile() {
     setConfirm(null);
     if (sourceDirty) {
-      setError("Normalize source edits before compiling.");
+      setError("Hãy xử lý nội dung đã sửa trước khi tạo trang dạy.");
       return;
     }
     if (!model.blocks.length) {
       setError(
-        "Add at least one supported or diagnosed source block before compiling.",
+        "Cần ít nhất một khối nội dung đã được kiểm tra để tạo trang dạy.",
       );
       return;
     }
@@ -286,7 +280,7 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
     const scope = session.scope();
     setBusy(true);
     setError("");
-    setStatus("Saving your draft…");
+    setStatus("Đang lưu bản nháp…");
     const editor = engine.pages.editor;
     let rollback:
       ReturnType<typeof editor.markHistoryStoppingPoint> | undefined;
@@ -310,14 +304,14 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
           : 0;
       if (required - existing > session.remainingShapes())
         throw new Error(
-          "The compiled blocks exceed the shared 20,000-object capacity. Current teaching content is unchanged.",
+          "Vượt giới hạn 20.000 đối tượng. Nội dung trang dạy vẫn giữ nguyên.",
         );
       engine.cancel();
       session.activate("main");
       rollback = editor.markHistoryStoppingPoint(
-        "Before reviewed Word compilation",
+        "Trước khi tạo trang dạy từ Word",
       );
-      setStatus("Preparing your teaching page…");
+      setStatus("Đang chuẩn bị trang dạy…");
       const result = await compileDocument(
         editor,
         model,
@@ -333,13 +327,13 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
       await session.saving.flush();
       if (session.saving.status.phase !== "saved")
         throw new Error(
-          "Compilation is present but could not be saved. Retry saving or download the lesson.",
+          "Đã tạo trang dạy nhưng chưa lưu được. Hãy thử lưu lại hoặc tải bài giảng xuống.",
         );
       getWordTeaching(editor).stop();
       setDirty(false);
       setCompiled(true);
       setStatus(
-        `Compiled ${model.blocks.length} blocks. ${result.detachedAnnotations ? `${result.detachedAnnotations} notes on removed content were kept in place.` : "Notes remain editable."}`,
+        `Đã xử lý ${model.blocks.length} khối. ${result.detachedAnnotations ? `${result.detachedAnnotations} ghi chú trên phần đã xóa vẫn ở vị trí cũ.` : "Bạn vẫn có thể sửa ghi chú."}`,
       );
     } catch (reason) {
       if (rollback && scope === session.scope()) {
@@ -353,8 +347,10 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
       }
       if (!task.signal.aborted)
         setError(
-          (reason instanceof Error ? reason.message : "Compilation failed.") +
-            " Your previous teaching page was kept.",
+          (reason instanceof Error
+            ? reason.message
+            : "Không tạo được trang dạy.") +
+            " Trang dạy trước đó vẫn được giữ nguyên.",
         );
     } finally {
       finish();
@@ -371,7 +367,7 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
       setCompiled(false);
       setError("");
       setStatus(
-        "Block updated. Save your draft or update the teaching page to keep this change.",
+        "Đã sửa khối. Hãy lưu bản nháp hoặc cập nhật trang dạy để giữ thay đổi.",
       );
     } catch (reason) {
       setError(String(reason));
@@ -382,7 +378,7 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
       const next = insertParagraph(
         model,
         model.blocks.some((b) => b.id === block?.id) ? block!.id : null,
-        equation ? "" : "New explanation",
+        equation ? "" : "Lời giải thích mới",
       );
       if (equation) {
         const p = next.document.blocks.find((b) => b.id === next.blockId)!;
@@ -410,7 +406,7 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
     shownSources = candidate ? { ...sources, ...candidate.sources } : sources;
   return (
     <>
-      <button onClick={() => show()}>Word Terminal</button>
+      <button onClick={() => show()}>Soạn bài từ Word</button>
       <button
         disabled={session.workspace.readOnly}
         onClick={() => {
@@ -418,14 +414,14 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
           picker.current?.click();
         }}
       >
-        Import DOCX
+        Nhập DOCX
       </button>
       <input
         ref={picker}
         hidden
         type="file"
         accept=".docx,.doc"
-        aria-label="DOCX file"
+        aria-label="Tệp DOCX"
         onChange={(event) => {
           const file = event.target.files?.[0];
           event.target.value = "";
@@ -436,7 +432,7 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
         <dialog
           ref={dialog}
           className="context-panel word-dialog"
-          aria-label="Word Terminal"
+          aria-label="Soạn bài từ Word"
           onCancel={(event) => {
             event.preventDefault();
             close();
@@ -451,25 +447,25 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
           }}
         >
           <header className="context-panel-heading word-heading">
-            <h2>Word Terminal</h2>
-            <button onClick={close}>Close terminal</button>
+            <h2>Soạn bài từ Word</h2>
+            <button onClick={close}>Đóng trình soạn bài</button>
           </header>
           <div
             className="word-actions word-document-actions"
             role="group"
-            aria-label="Draft actions"
+            aria-label="Thao tác với bản nháp"
           >
             <button
               disabled={busy || session.workspace.readOnly}
               onClick={() => picker.current?.click()}
             >
-              Choose DOCX
+              Chọn tệp DOCX
             </button>
             <button
               disabled={busy || session.workspace.readOnly}
               onClick={() => void save()}
             >
-              Save draft
+              Lưu bản nháp
             </button>
             <button
               className="primary"
@@ -478,13 +474,13 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
               }
               onClick={() => setConfirm("compile")}
             >
-              Compile teaching page
+              Tạo hoặc cập nhật trang dạy
             </button>
             <button
               disabled={busy || session.workspace.readOnly}
               onClick={() => setConfirm("clear")}
             >
-              Clear draft
+              Xóa bản nháp
             </button>
             {compiled ? (
               <button
@@ -493,18 +489,18 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
                   engine.pages.editor.focus();
                 }}
               >
-                Go to teaching page
+                Đến trang dạy
               </button>
             ) : null}
-            {busy ? <button onClick={stop}>Cancel operation</button> : null}
+            {busy ? <button onClick={stop}>Hủy thao tác</button> : null}
           </div>
           <div className="word-draft-status">
             {fileLabel ? <p>{fileLabel}</p> : null}
             <p role="status" data-testid="word-status">
               {status ||
                 (dirty || sourceDirty
-                  ? "You have unsaved changes. The teaching page has not changed."
-                  : "Import or paste Word content, then compile the draft to a teaching page.")}
+                  ? "Bạn có thay đổi chưa lưu. Trang dạy vẫn giữ nguyên."
+                  : "Nhập hoặc dán nội dung Word rồi tạo trang dạy từ bản nháp.")}
             </p>
           </div>
           {error ? (
@@ -516,20 +512,20 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
             <div
               className="word-confirm"
               role="group"
-              aria-label="Review terminal action"
+              aria-label="Xác nhận thao tác"
             >
               <p>
                 {confirm === "compile"
-                  ? "Add this draft to a teaching page, or update its existing page? Notes on removed content stay in their previous positions. Page breaks may differ from Word. You can undo this change."
+                  ? "Tạo hoặc cập nhật trang dạy từ bản nháp? Ghi chú trên phần đã xóa vẫn ở vị trí cũ. Ngắt trang có thể khác trong Word. Bạn có thể hoàn tác."
                   : confirm === "replace"
-                    ? "Replace this draft with the imported document? Your teaching page will not change."
+                    ? "Thay bản nháp bằng tài liệu vừa nhập? Trang dạy vẫn giữ nguyên."
                     : confirm === "clear"
-                      ? "Clear this draft? Existing teaching pages and original files will remain."
+                      ? "Xóa bản nháp? Các trang dạy và tệp gốc vẫn còn."
                       : confirm === "delete"
-                        ? "Delete this block? Its notes will stay in place when you update the teaching page."
-                        : "Discard unsaved changes and close? Your last saved draft will remain."}
+                        ? "Xóa khối này? Ghi chú vẫn ở vị trí cũ khi bạn cập nhật trang dạy."
+                        : "Bỏ thay đổi chưa lưu và đóng? Bản nháp lưu gần nhất vẫn còn."}
               </p>
-              <button onClick={() => setConfirm(null)}>Cancel action</button>
+              <button onClick={() => setConfirm(null)}>Hủy</button>
               <button
                 disabled={busy}
                 onClick={() => {
@@ -562,44 +558,44 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
                 }}
               >
                 {confirm === "compile"
-                  ? "Confirm compilation"
+                  ? "Xác nhận"
                   : confirm === "replace"
-                    ? "Confirm replacement"
+                    ? "Thay bản nháp"
                     : confirm === "clear"
-                      ? "Confirm clear"
+                      ? "Xóa bản nháp"
                       : confirm === "delete"
-                        ? "Confirm block deletion"
-                        : "Discard unsaved terminal edits"}
+                        ? "Xóa khối"
+                        : "Bỏ thay đổi"}
               </button>
             </div>
           ) : null}
           {candidate ? (
             <div className="word-import-review">
-              <h3>Checked document</h3>
+              <h3>Tài liệu đã kiểm tra</h3>
               <p>
-                {candidate.document.blocks.length} blocks ·{" "}
-                {candidate.document.diagnostics.length} notices. The original
-                DOCX will be kept.
+                {candidate.document.blocks.length} khối ·{" "}
+                {candidate.document.diagnostics.length} thông báo. Tệp DOCX gốc
+                sẽ được giữ lại.
               </p>
               <button
                 onClick={() =>
                   model.blocks.length ? setConfirm("replace") : accept()
                 }
               >
-                Use checked document
+                Dùng tài liệu này
               </button>
               <button onClick={() => setCandidate(null)}>
-                Keep current draft
+                Giữ bản nháp hiện tại
               </button>
             </div>
           ) : null}
           <div className="word-workspace">
-            <section className="word-editor" aria-label="Source draft editor">
-              <h3>Draft editor</h3>
+            <section className="word-editor" aria-label="Soạn bản nháp">
+              <h3>Sửa bản nháp</h3>
               <label>
-                Source / paste workspace
+                Dán nội dung
                 <textarea
-                  aria-label="Source / paste workspace"
+                  aria-label="Dán nội dung"
                   value={sourceText}
                   maxLength={500000}
                   rows={5}
@@ -611,18 +607,18 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
                 />
               </label>
               <p>
-                Paste from Word, or paste plain text with a blank line between
-                paragraphs. If equations or images are missing, import the DOCX
-                file instead. RTF is not supported.
+                Dán từ Word hoặc dán văn bản thuần, cách mỗi đoạn một dòng
+                trống. Nếu thiếu công thức hoặc ảnh, hãy nhập tệp DOCX. Chưa hỗ
+                trợ RTF.
               </p>
               <button
                 disabled={busy || session.workspace.readOnly}
                 onClick={() => void normalize()}
               >
-                Normalize source
+                Xử lý nội dung
               </button>
               <label>
-                Draft title
+                Tên bản nháp
                 <input
                   value={model.title}
                   maxLength={120}
@@ -637,32 +633,41 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
                 />
               </label>
               <label>
-                Document block
+                Khối tài liệu
                 <select
-                  aria-label="Document block"
+                  aria-label="Khối tài liệu"
                   value={block?.id ?? ""}
                   onChange={(event) => setSelected(event.target.value)}
                   disabled={busy}
                 >
                   {blocks.map((block, index) => (
                     <option key={block.id} value={block.id}>
-                      {index + 1}. {block.kind} · {block.id.slice(-16)}
+                      {index + 1}.{" "}
+                      {
+                        {
+                          paragraph: "Đoạn văn",
+                          table: "Bảng",
+                          image: "Ảnh",
+                          unsupported: "Chưa hỗ trợ",
+                        }[block.kind]
+                      }{" "}
+                      · {block.id.slice(-16)}
                     </option>
                   ))}
                 </select>
               </label>
               <div className="word-actions">
                 <button disabled={busy} onClick={() => insert()}>
-                  Insert paragraph after
+                  Chèn đoạn phía sau
                 </button>
                 <button disabled={busy} onClick={() => insert(true)}>
-                  Insert equation after
+                  Chèn phương trình phía sau
                 </button>
                 <button
                   disabled={busy || !block}
                   onClick={() => setConfirm("delete")}
                 >
-                  Delete block
+                  Xóa khối
                 </button>
               </div>
               {block ? (
@@ -675,20 +680,20 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
                   onApply={apply}
                 />
               ) : (
-                <p>No source blocks yet.</p>
+                <p>Chưa có khối nội dung.</p>
               )}
             </section>
             <section
               className="word-preview-panel"
-              aria-label="Document preview"
+              aria-label="Xem trước tài liệu"
             >
-              <h3>Preview</h3>
+              <h3>Xem trước</h3>
               <WordPreview document={shown} sources={shownSources} />
               <details
                 className="word-diagnostics"
                 open={shown.diagnostics.length > 0}
               >
-                <summary>Diagnostics ({shown.diagnostics.length})</summary>
+                <summary>Thông báo ({shown.diagnostics.length})</summary>
                 <ul>
                   {shown.diagnostics.map((diagnostic) => (
                     <li key={diagnostic.id}>
@@ -701,11 +706,11 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
                           onClick={() => {
                             setSelected(diagnostic.blockId!);
                             setStatus(
-                              `Reviewing affected source block: ${diagnostic.code}`,
+                              `Đang xem khối liên quan: ${diagnostic.code}`,
                             );
                           }}
                         >
-                          Review affected block
+                          Xem khối liên quan
                         </button>
                       ) : null}
                     </li>

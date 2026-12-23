@@ -10,7 +10,7 @@ export type ImageHeader = {
 };
 export function readImageHeader(bytes: Uint8Array): ImageHeader {
   if (bytes.length > MAX_IMAGE_BYTES)
-    throw new Error("Image exceeds the 10 MB file limit.");
+    throw new Error("Ảnh vượt giới hạn 10 MB.");
   const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let width = 0,
     height = 0,
@@ -28,7 +28,8 @@ export function readImageHeader(bytes: Uint8Array): ImageHeader {
     mime = "image/jpeg";
     let at = 2;
     while (at < bytes.length) {
-      if (bytes[at++] !== 255) throw new Error("Invalid JPEG marker.");
+      if (bytes[at++] !== 255)
+        throw new Error("Dấu định dạng JPEG không hợp lệ.");
       while (bytes[at] === 255) at++;
       const marker = bytes[at++];
       if (marker === 217 || marker === 218) break;
@@ -36,20 +37,20 @@ export function readImageHeader(bytes: Uint8Array): ImageHeader {
       if (at + 2 > bytes.length) break;
       const length = v.getUint16(at);
       if (length < 2 || at + length > bytes.length)
-        throw new Error("Truncated JPEG image.");
+        throw new Error("Ảnh JPEG bị thiếu dữ liệu.");
       if (
         [
           192, 193, 194, 195, 197, 198, 199, 201, 202, 203, 205, 206, 207,
         ].includes(marker)
       ) {
-        if (length < 8) throw new Error("Invalid JPEG frame.");
+        if (length < 8) throw new Error("Khung ảnh JPEG không hợp lệ.");
         height = v.getUint16(at + 3);
         width = v.getUint16(at + 5);
         break;
       }
       at += length;
     }
-  } else throw new Error("Only PNG and JPEG image content is supported.");
+  } else throw new Error("Chỉ hỗ trợ ảnh PNG và JPEG.");
   if (
     !width ||
     !height ||
@@ -58,25 +59,26 @@ export function readImageHeader(bytes: Uint8Array): ImageHeader {
     width * height > MAX_IMAGE_PIXELS
   )
     throw new Error(
-      "Image dimensions exceed the 8192 px / 16 megapixel limit.",
+      "Kích thước ảnh vượt 8.192 điểm ảnh mỗi chiều hoặc 16 triệu điểm ảnh.",
     );
   return { mime, width, height };
 }
 export function dataImage(src: string): ImageHeader & { bytes: Uint8Array } {
   if (src.length > (MAX_IMAGE_BYTES * 4) / 3 + 100)
-    throw new Error("Image data exceeds the file limit.");
+    throw new Error("Dữ liệu ảnh vượt giới hạn dung lượng tệp.");
   const match =
     /^data:(image\/(?:png|jpeg));base64,([A-Za-z0-9+/]*={0,2})$/.exec(src);
-  if (!match) throw new Error("Only local PNG/JPEG data images are supported.");
+  if (!match)
+    throw new Error("Chỉ hỗ trợ ảnh PNG và JPEG nhúng trên thiết bị.");
   let bytes: Uint8Array;
   try {
     bytes = Uint8Array.from(atob(match[2]), (c) => c.charCodeAt(0));
   } catch {
-    throw new Error("Invalid image encoding.");
+    throw new Error("Mã hóa ảnh không hợp lệ.");
   }
   const header = readImageHeader(bytes);
   if (header.mime !== match[1])
-    throw new Error("Image content and declared type differ.");
+    throw new Error("Nội dung ảnh không khớp với định dạng đã khai báo.");
   return { ...header, bytes };
 }
 export function imageDataUrl(

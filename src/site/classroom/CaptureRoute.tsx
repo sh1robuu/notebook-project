@@ -94,7 +94,7 @@ export default function CaptureRoute() {
           const invalid = unavailable(failure);
           setError(
             invalid
-              ? "Mã chụp ảnh đã hết hạn hoặc không còn dùng được. Quét mã mới trên bảng giảng."
+              ? "Mã chụp ảnh đã hết hạn hoặc không còn dùng được. Quét mã mới trên bảng."
               : participationError(failure),
           );
           setRetryable(!invalid);
@@ -135,7 +135,7 @@ export default function CaptureRoute() {
                 setSession(undefined);
                 setRetryable(false);
                 setError(
-                  "Phiên chụp ảnh đã hết hạn hoặc đã thu hồi. Quét mã mới trên bảng giảng.",
+                  "Phiên chụp ảnh đã hết hạn hoặc đã thu hồi. Quét mã mới trên bảng.",
                 );
               }}
             />
@@ -357,7 +357,7 @@ function CaptureForm({
       </div>
       {!preview && !accepted && (
         <p className="classroom-muted">
-          Chụp ảnh bằng camera sau hoặc chọn ảnh JPEG, PNG hay WebP tối đa 10
+          Dùng máy ảnh sau để chụp hoặc chọn ảnh JPEG, PNG hay WebP tối đa 10
           MB.
         </p>
       )}
@@ -413,7 +413,7 @@ function CaptureForm({
         </p>
       )}
       {accepted && (
-        <p role="status">{accepted} Có thể chèn ảnh trên bảng giảng.</p>
+        <p role="status">{accepted} Có thể chèn ảnh trên bảng.</p>
       )}
       {error && <p role="alert">{error}</p>}
     </>

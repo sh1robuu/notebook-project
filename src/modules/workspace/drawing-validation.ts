@@ -46,15 +46,12 @@ export function validateDrawing(
 ) {
   const doc = value.document;
   if (!object(doc) || !object(doc.store) || !object(doc.schema))
-    throw new WorkspaceError("invalid", "The lesson has no drawing document.");
+    throw new WorkspaceError("invalid", "Bài thiếu dữ liệu bảng vẽ.");
   const migration = sdkSchema.migrateStoreSnapshot(
     doc as unknown as TLStoreSnapshot,
   );
   if (migration.type !== "success")
-    throw new WorkspaceError(
-      "schema",
-      "The drawing schema cannot be migrated safely.",
-    );
+    throw new WorkspaceError("schema", "Không thể chuyển đổi bảng vẽ an toàn.");
   // The SDK returns the caller's store by identity when no migration is needed.
   // Normalize paper into a new map, including on later validation failure.
   migration.value = { ...migration.value };
@@ -80,7 +77,7 @@ export function validateDrawing(
   const inkBounds = new Map<string, LocalBounds>();
   for (const [id, record] of Object.entries(migration.value)) {
     if (id === "__proto__" || !object(record) || record.id !== id)
-      throw new WorkspaceError("invalid", "Invalid drawing record identity.");
+      throw new WorkspaceError("invalid", "Mã đối tượng không hợp lệ.");
     try {
       const type =
         sdkSchema.types[record.typeName as keyof typeof sdkSchema.types];
@@ -89,18 +86,15 @@ export function validateDrawing(
     } catch {
       throw new WorkspaceError(
         "schema",
-        "A drawing record does not match its SDK schema.",
+        "Dữ liệu bảng vẽ không đúng cấu trúc.",
       );
     }
     if (record.typeName === "page") {
       pageCount++;
       if (!options.multiplePages && id !== value.pageId)
-        throw new WorkspaceError(
-          "surface",
-          "The drawing belongs to another page.",
-        );
+        throw new WorkspaceError("surface", "Hình vẽ thuộc trang khác.");
       if (indices.has(String(record.index)))
-        throw new WorkspaceError("surface", "Duplicate page order index.");
+        throw new WorkspaceError("surface", "Trùng số thứ tự trang.");
       indices.add(String(record.index));
       const paper = validatePaper(
         (record.meta as Record<string, unknown>).paper,
@@ -112,10 +106,7 @@ export function validateDrawing(
     } else if (record.typeName === "document") {
       documentCount++;
       if (id !== "document:document")
-        throw new WorkspaceError(
-          "invalid",
-          "Invalid document record identity.",
-        );
+        throw new WorkspaceError("invalid", "Mã tài liệu không hợp lệ.");
     } else if (record.typeName === "user") {
       userCount++;
       if (
@@ -126,7 +117,7 @@ export function validateDrawing(
       )
         throw new WorkspaceError(
           "unsupported",
-          "Linked profile images or excessive attribution records are unsupported by this ink-only version.",
+          "Ảnh hồ sơ hoặc thông tin tác giả chưa được hỗ trợ.",
         );
     } else if (record.typeName === "asset") {
       if (
@@ -136,7 +127,7 @@ export function validateDrawing(
       )
         throw new WorkspaceError(
           "unsupported",
-          "Only local image assets are supported.",
+          "Chỉ hỗ trợ ảnh trên thiết bị.",
         );
       if (options.assetsValidated) continue;
       const image = dataImage(record.props.src);
@@ -158,21 +149,21 @@ export function validateDrawing(
       )
         throw new WorkspaceError(
           "limit",
-          "Image asset dimensions/type/total exceed supported limits.",
+          "Loại, kích thước hoặc số lượng ảnh vượt giới hạn.",
         );
     } else if (record.typeName === "binding") {
       if (record.type !== "arrow")
-        throw new WorkspaceError("unsupported", "Unsupported binding type.");
+        throw new WorkspaceError(
+          "unsupported",
+          "Chưa hỗ trợ kiểu liên kết này.",
+        );
       const anchor = record.props.normalizedAnchor;
       if (
         ![anchor.x, anchor.y].every(
           (n) => Number.isFinite(n) && n >= -0.1 && n <= 1.1,
         )
       )
-        throw new WorkspaceError(
-          "bounds",
-          "Arrow binding anchor exceeds supported bounds.",
-        );
+        throw new WorkspaceError("bounds", "Điểm neo mũi tên vượt giới hạn.");
     } else if (record.typeName === "shape") {
       const science = (record.meta as Record<string, unknown>).science;
       if (
@@ -203,7 +194,7 @@ export function validateDrawing(
       )
         throw new WorkspaceError(
           "unsupported",
-          "This version cannot open that object type.",
+          "Chưa hỗ trợ loại đối tượng này.",
         );
       if (
         ![record.x, record.y, record.rotation].every(
@@ -212,23 +203,29 @@ export function validateDrawing(
         Math.abs(Number(record.x)) > MAX_WORLD_COORDINATE ||
         Math.abs(Number(record.y)) > MAX_WORLD_COORDINATE
       )
-        throw new WorkspaceError("invalid", "Invalid drawing coordinates.");
+        throw new WorkspaceError("invalid", "Tọa độ bản vẽ không hợp lệ.");
       if (!object(record.props))
-        throw new WorkspaceError("invalid", "Invalid object properties.");
+        throw new WorkspaceError(
+          "invalid",
+          "Thuộc tính đối tượng không hợp lệ.",
+        );
       const props = record.props as Record<string, unknown>;
       if (record.type === "math-figure") {
         // A graph's mathematical coordinates and literals are independent of
         // its board geometry. The descriptor validator already checked them.
         finiteBox({ w: record.props.w, h: record.props.h });
         if (record.props.w < 1 || record.props.h < 1)
-          throw new WorkspaceError("bounds", "Invalid math figure dimensions.");
+          throw new WorkspaceError(
+            "bounds",
+            "Kích thước hình toán không hợp lệ.",
+          );
         budget.mathSamples =
           (budget.mathSamples ?? 0) +
           mathFigureSampleCount(record.props.figure);
         if (budget.mathSamples > MAX_LESSON_MATH_SAMPLES)
           throw new WorkspaceError(
             "limit",
-            "Math graphs exceed the shared lesson sample limit.",
+            "Đồ thị vượt giới hạn số điểm mỗi bài.",
           );
         budget.mathSourceChars =
           (budget.mathSourceChars ?? 0) +
@@ -236,21 +233,18 @@ export function validateDrawing(
         if (budget.mathSourceChars > MAX_LESSON_MATH_SOURCE_CHARS)
           throw new WorkspaceError(
             "limit",
-            "Math figures exceed the shared lesson source size limit.",
+            "Dữ liệu hình toán vượt giới hạn mỗi bài.",
           );
       } else if (record.type === "interactive") {
         finiteBox({ w: record.props.w, h: record.props.h });
         if (record.props.w < 1 || record.props.h < 1)
           throw new WorkspaceError(
             "bounds",
-            "Invalid interactive object dimensions.",
+            "Kích thước mô phỏng không hợp lệ.",
           );
         budget.interactiveObjects = (budget.interactiveObjects ?? 0) + 1;
         if (budget.interactiveObjects > MAX_INTERACTIVE_OBJECTS)
-          throw new WorkspaceError(
-            "limit",
-            "The lesson has too many interactive objects.",
-          );
+          throw new WorkspaceError("limit", "Bài có quá nhiều mô phỏng.");
       } else finiteBox(props);
       if (
         record.type === "word-block" &&
@@ -266,12 +260,12 @@ export function validateDrawing(
       )
         throw new WorkspaceError(
           "invalid",
-          "Invalid structured Word block reference or layout.",
+          "Liên kết hoặc bố cục khối Word không hợp lệ.",
         );
       if (typeof props.url === "string" && props.url !== "")
         throw new WorkspaceError(
           "unsupported",
-          "Linked object URLs are unsupported.",
+          "Chưa hỗ trợ URL liên kết đối tượng.",
         );
       if (props.richText !== undefined) validateRichText(props.richText);
       if (
@@ -287,11 +281,11 @@ export function validateDrawing(
       )
         throw new WorkspaceError(
           "invalid",
-          "Invalid equation source or dimensions.",
+          "Nguồn hoặc kích thước phương trình không hợp lệ.",
         );
       if (record.type === "line") {
         if (!object(props.points) || Object.keys(props.points).length > 1024)
-          throw new WorkspaceError("limit", "Line point limit exceeded.");
+          throw new WorkspaceError("limit", "Đường kẻ có quá nhiều điểm.");
         for (const point of Object.values(props.points))
           if (
             !object(point) ||
@@ -302,7 +296,7 @@ export function validateDrawing(
                 Math.abs(n) <= MAX_WORLD_COORDINATE,
             )
           )
-            throw new WorkspaceError("bounds", "Invalid line coordinates.");
+            throw new WorkspaceError("bounds", "Tọa độ đường kẻ không hợp lệ.");
       }
       if (record.type === "arrow")
         for (const key of ["start", "end"]) {
@@ -316,7 +310,7 @@ export function validateDrawing(
                 Math.abs(n) <= MAX_WORLD_COORDINATE,
             )
           )
-            throw new WorkspaceError("bounds", "Invalid arrow coordinates.");
+            throw new WorkspaceError("bounds", "Tọa độ mũi tên không hợp lệ.");
         }
       if (record.type === "image") {
         const asset =
@@ -327,10 +321,7 @@ export function validateDrawing(
           asset.type !== "image" ||
           props.playing !== false
         )
-          throw new WorkspaceError(
-            "invalid",
-            "Image must reference a local source asset.",
-          );
+          throw new WorkspaceError("invalid", "Cần dùng ảnh trên thiết bị.");
         if (props.crop !== null) {
           const crop = props.crop as {
             topLeft: { x: number; y: number };
@@ -346,10 +337,7 @@ export function validateDrawing(
             crop.topLeft.x >= crop.bottomRight.x ||
             crop.topLeft.y >= crop.bottomRight.y
           )
-            throw new WorkspaceError(
-              "bounds",
-              "Image crop exceeds supported bounds.",
-            );
+            throw new WorkspaceError("bounds", "Vùng cắt ảnh quá lớn.");
         }
       }
       if (record.type !== "draw" && record.type !== "highlight") {
@@ -360,7 +348,7 @@ export function validateDrawing(
             props.scale <= 0 ||
             props.scale > 100)
         )
-          throw new WorkspaceError("bounds", "Invalid object scale.");
+          throw new WorkspaceError("bounds", "Tỷ lệ đối tượng không hợp lệ.");
         continue;
       }
       if (
@@ -368,15 +356,9 @@ export function validateDrawing(
         record.props.isComplete !== true ||
         !Array.isArray(record.props.segments)
       )
-        throw new WorkspaceError(
-          "invalid",
-          "The lesson contains an incomplete stroke.",
-        );
+        throw new WorkspaceError("invalid", "Bài có nét vẽ chưa hoàn tất.");
       if (!record.props.segments.length)
-        throw new WorkspaceError(
-          "invalid",
-          "The lesson contains an empty stroke.",
-        );
+        throw new WorkspaceError("invalid", "Bài có nét vẽ trống.");
       const localBox: LocalBounds = {
         minX: Infinity,
         minY: Infinity,
@@ -391,13 +373,10 @@ export function validateDrawing(
           segment.path.length > 2_000_000 ||
           !/^[A-Za-z0-9+/]*={0,2}$/.test(segment.path)
         )
-          throw new WorkspaceError("invalid", "Invalid encoded stroke path.");
+          throw new WorkspaceError("invalid", "Dữ liệu nét vẽ không hợp lệ.");
         budget.pathChars += segment.path.length;
         if (budget.pathChars > 64_000_000)
-          throw new WorkspaceError(
-            "limit",
-            "Stroke paths exceed the editor limit.",
-          );
+          throw new WorkspaceError("limit", "Nét vẽ vượt giới hạn.");
         try {
           const points = b64Vecs.decodePoints(
             segment.path,
@@ -447,13 +426,13 @@ export function validateDrawing(
             )
               throw new WorkspaceError(
                 "bounds",
-                "Stroke coordinates or pressure exceed supported bounds.",
+                "Tọa độ hoặc lực bút vượt giới hạn.",
               );
           }
         } catch {
           throw new WorkspaceError(
             "invalid",
-            "Stroke coordinates or pressure are invalid or exceed supported bounds/point limits.",
+            "Tọa độ, lực bút hoặc số điểm không hợp lệ.",
           );
         }
       }
@@ -466,11 +445,11 @@ export function validateDrawing(
             : Number(record.props[key]) === 0) ||
           Math.abs(Number(record.props[key])) > 100
         )
-          throw new WorkspaceError("invalid", "Invalid stroke scale.");
+          throw new WorkspaceError("invalid", "Tỷ lệ nét vẽ không hợp lệ.");
     } else
       throw new WorkspaceError(
         "unsupported",
-        "The lesson contains content unsupported by this ink-only version.",
+        "Bài có nội dung phiên bản này chưa hỗ trợ.",
       );
   }
   // Parent IDs are authoring ownership, not arbitrary foreign references. Native
@@ -487,7 +466,7 @@ export function validateDrawing(
       )
         throw new WorkspaceError(
           "ownership",
-          "Invalid parent/group ownership or cycle.",
+          "Nhóm đối tượng không hợp lệ hoặc tham chiếu vòng.",
         );
       seen.add(parent);
       parent = shapes[parent].parentId;
@@ -521,14 +500,11 @@ export function validateDrawing(
       )
         throw new WorkspaceError(
           "ownership",
-          "Arrow binding references a missing or unsupported target object.",
+          "Mũi tên trỏ đến đối tượng bị thiếu hoặc chưa hỗ trợ.",
         );
       const key = record.fromId + ":" + record.props.terminal;
       if (terminals.has(key))
-        throw new WorkspaceError(
-          "ownership",
-          "Duplicate arrow terminal binding.",
-        );
+        throw new WorkspaceError("ownership", "Trùng liên kết đầu mũi tên.");
       terminals.add(key);
       dependencies.set(record.fromId, [
         ...(dependencies.get(record.fromId) ?? []),
@@ -540,7 +516,7 @@ export function validateDrawing(
     if (stack.has(id) || stack.size > 32)
       throw new WorkspaceError(
         "ownership",
-        "Cyclic or excessive derived binding geometry.",
+        "Liên kết hình học bị lặp hoặc vượt giới hạn.",
       );
     const cached = depths.get(id);
     if (cached !== undefined) return cached;
@@ -550,10 +526,7 @@ export function validateDrawing(
       depth = Math.max(depth, 1 + visit(to, stack));
     stack.delete(id);
     if (depth > 33)
-      throw new WorkspaceError(
-        "ownership",
-        "Excessive derived binding geometry depth.",
-      );
+      throw new WorkspaceError("ownership", "Liên kết hình học lồng quá sâu.");
     depths.set(id, depth);
     return depth;
   };
@@ -569,7 +542,7 @@ export function validateDrawing(
   )
     throw new WorkspaceError(
       "limit",
-      "The lesson exceeds this editor’s page, stroke or path limits.",
+      "Bài vượt giới hạn số trang hoặc nét vẽ.",
     );
   return {
     document: { store: migration.value, schema: sdkSchema.serialize() },

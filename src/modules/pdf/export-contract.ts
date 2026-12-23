@@ -2,7 +2,7 @@ import type { PdfSource } from "./sources.ts";
 export type ExportBounds = { x: number; y: number; w: number; h: number };
 export class InteractiveExportWarning extends Error {
   constructor(readonly titles: readonly string[]) {
-    super("Some interactive objects have no image for this export.");
+    super("Một số đối tượng tương tác chưa có ảnh để xuất.");
     this.name = "InteractiveExportWarning";
   }
 }

@@ -88,12 +88,12 @@ export function samplePlot(
   if (!validPlotViewport(viewport))
     return {
       status: "invalid",
-      message: "Use finite, ordered graph bounds with a visible span.",
+      message: "Chọn giới hạn hữu hạn, tăng dần và đủ rộng.",
     };
   if (![width, height].every((n) => Number.isFinite(n) && n >= 32 && n <= 8192))
     return {
       status: "invalid",
-      message: "Graph dimensions must be between 32 and 8192 pixels.",
+      message: "Kích thước đồ thị phải từ 32 đến 8.192 px.",
     };
   if (
     !Number.isInteger(maxSamples) ||
@@ -102,11 +102,11 @@ export function samplePlot(
   )
     return {
       status: "limit",
-      message: `Graph sampling is limited to ${MAX_PLOT_SAMPLES} points.`,
+      message: `Đồ thị có tối đa ${MAX_PLOT_SAMPLES} điểm.`,
     };
   const cancelled: MathResult<PlotData> = {
     status: "limit",
-    message: "Graph calculation was cancelled.",
+    message: "Đã hủy vẽ đồ thị.",
   };
   if (signal?.aborted) return cancelled;
 
@@ -114,8 +114,7 @@ export function samplePlot(
   if (domain.discrete)
     return {
       status: "unsupported",
-      message:
-        "A graph needs a continuous real function. Use constant factorials and root degrees.",
+      message: "Cần hàm thực liên tục. Dùng hằng số cho giai thừa và bậc căn.",
     };
 
   const holes: PlotPoint[] = [],
@@ -289,19 +288,19 @@ export function samplePlot(
     return {
       status: "limit",
       message:
-        "Graph sampling reached its work limit. Zoom in or use a simpler function.",
+        "Đã vượt giới hạn tính toán. Hãy phóng to hoặc dùng hàm đơn giản hơn.",
     };
   if (!segments.length && !holes.length) {
     if (unresolvedDomain || unresolvedCurve)
       return {
         status: "inconclusive",
         message:
-          "No reliable curve was found in this window. Try a narrower window or simpler function.",
+          "Không xác định được đường cong. Hãy thu hẹp vùng xem hoặc dùng hàm đơn giản hơn.",
       };
     if (!sawRange)
       return {
         status: "undefined",
-        message: "The function has no real values in this window.",
+        message: "Hàm không nhận giá trị thực trong vùng này.",
       };
   }
   const warnings: string[] = [];

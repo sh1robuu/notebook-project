@@ -31,10 +31,7 @@ export function importedSlideLesson(
   const alreadyImported = pptxDecks[imported.document.sourceId];
   const deck = alreadyImported ?? imported.document;
   if (deck.slides.length + (append ? previous.length : 0) > MAX_PAGES)
-    throw new WorkspaceError(
-      "limit",
-      "This import would exceed 200 main pages.",
-    );
+    throw new WorkspaceError("limit", "Nhập tệp này sẽ vượt 200 trang chính.");
   pptxDecks[deck.sourceId] = deck;
   const candidates = alreadyImported
     ? lesson.pptxSources

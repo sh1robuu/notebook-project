@@ -32,14 +32,14 @@ const hex = /^[a-f0-9]{64}$/;
 export function validateSources(input: unknown): PdfSources {
   if (input === undefined) return {};
   if (!object(input) || Object.keys(input).length > MAX_PAGES)
-    throw new WorkspaceError("source", "Invalid PDF source pool.");
+    throw new WorkspaceError("source", "Tập hợp tệp PDF nguồn không hợp lệ.");
   let total = 0;
   const out: PdfSources = {};
   for (const [id, v] of Object.entries(input)) {
     if (!object(v) || v.sourceVersion !== 1)
       throw new WorkspaceError(
         "version",
-        "Unsupported PDF source format version.",
+        "Chưa hỗ trợ phiên bản định dạng PDF nguồn này.",
       );
     if (
       !object(v) ||
@@ -62,13 +62,13 @@ export function validateSources(input: unknown): PdfSources {
     )
       throw new WorkspaceError(
         "source",
-        "Invalid, missing or oversized original PDF source.",
+        "Tệp PDF gốc bị thiếu, quá lớn hoặc không hợp lệ.",
       );
     total += Number(v.size);
     if (total > MAX_ARCHIVE_BYTES)
       throw new WorkspaceError(
         "limit",
-        "PDF sources exceed the 250 MB lesson/archive budget.",
+        "Tổng dung lượng tệp PDF nguồn vượt giới hạn 250 MB cho mỗi bài giảng hoặc bản sao.",
       );
     for (const p of v.pages) {
       if (
@@ -95,7 +95,10 @@ export function validateSources(input: unknown): PdfSources {
             typeof n === "number" && Number.isFinite(n) && Math.abs(n) <= 1e8,
         )
       )
-        throw new WorkspaceError("source", "Invalid PDF page geometry.");
+        throw new WorkspaceError(
+          "source",
+          "Kích thước trang PDF không hợp lệ.",
+        );
       if (
         p.viewBox[2] <= p.viewBox[0] ||
         p.viewBox[3] <= p.viewBox[1] ||
@@ -103,7 +106,10 @@ export function validateSources(input: unknown): PdfSources {
           p.transform[0] * p.transform[3] - p.transform[1] * p.transform[2],
         ) < 1e-12
       )
-        throw new WorkspaceError("source", "Invalid PDF crop or transform.");
+        throw new WorkspaceError(
+          "source",
+          "Thông số cắt hoặc biến đổi trang PDF không hợp lệ.",
+        );
     }
     out[id] = v as unknown as PdfSource;
   }
@@ -115,7 +121,7 @@ export async function verifySources(input: unknown): Promise<PdfSources> {
     if ((await digest(source.bytes)) !== source.sha256)
       throw new WorkspaceError(
         "integrity",
-        "Original PDF checksum differs. Current work is unchanged.",
+        "Mã kiểm tra PDF gốc không khớp. Nội dung vẫn giữ nguyên.",
       );
   return sources;
 }
@@ -219,10 +225,10 @@ export function hydrateSources(
   bytes: Record<string, Uint8Array>,
 ): unknown {
   if (!object(value))
-    throw new WorkspaceError("source", "Invalid lesson metadata.");
+    throw new WorkspaceError("source", "Thông tin bài giảng không hợp lệ.");
   if (![4, 5, 6].includes(Number(value.version))) return value;
   if (!object(value.pdfSources))
-    throw new WorkspaceError("source", "Missing PDF source manifest.");
+    throw new WorkspaceError("source", "Thiếu danh sách tệp PDF nguồn.");
   return {
     ...value,
     pdfSources: Object.fromEntries(

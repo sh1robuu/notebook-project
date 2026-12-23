@@ -28,7 +28,7 @@ export function pdfTask(bytes: Uint8Array, password?: string) {
 }
 export function abortError() {
   return new DOMException(
-    "Operation cancelled. Current lesson is unchanged.",
+    "Đã hủy thao tác. Bài giảng vẫn giữ nguyên.",
     "AbortError",
   );
 }
@@ -45,18 +45,19 @@ export async function inspectPdf(
   initialPassword?: string,
 ): Promise<{ source: PdfSource; password?: string }> {
   if (file.size > MAX_PDF_BYTES || file.size < 8)
-    throw new WorkspaceError(
-      "limit",
-      "PDF files must be no larger than 50 MB.",
-    );
+    throw new WorkspaceError("limit", "Tệp PDF không được vượt quá 50 MB.");
   checkAbort(signal);
   progress(
-    "Reading " + file.name + " (" + file.size.toLocaleString() + " bytes)…",
+    "Đang đọc " +
+      file.name +
+      " (" +
+      file.size.toLocaleString("vi-VN") +
+      " byte)…",
   );
   const bytes = new Uint8Array(await file.arrayBuffer());
   checkAbort(signal);
   if (!new TextDecoder().decode(bytes.subarray(0, 1024)).includes("%PDF-"))
-    throw new WorkspaceError("pdf", "This file has no valid PDF header.");
+    throw new WorkspaceError("pdf", "Tệp thiếu phần đầu PDF hợp lệ.");
   const task = pdfTask(bytes, initialPassword);
   let secret: string | undefined = initialPassword;
   const cancel = () => void task.destroy();
@@ -76,22 +77,19 @@ export async function inspectPdf(
   try {
     const pdf = await task.promise;
     checkAbort(signal);
-    progress("Checking PDF resource limits…");
+    progress("Đang kiểm tra dung lượng và tài nguyên PDF…");
     await checkPdfResources(bytes, secret, signal);
     if (pdf.numPages > MAX_PAGES)
-      throw new WorkspaceError(
-        "limit",
-        "A PDF can contain at most 200 lesson pages.",
-      );
+      throw new WorkspaceError("limit", "Mỗi tệp PDF có tối đa 200 trang.");
     if (pdf.isPureXfa)
       throw new WorkspaceError(
         "unsupported",
-        "XFA-only forms are unsupported. Print a static PDF in the original application first.",
+        "Chưa hỗ trợ biểu mẫu chỉ chứa XFA. Hãy in thành tệp PDF tĩnh trong ứng dụng gốc trước khi nhập.",
       );
     const pages: PdfPageInfo[] = [];
     for (let i = 1; i <= pdf.numPages; i++) {
       checkAbort(signal);
-      progress("Checking page " + i + " of " + pdf.numPages + "…");
+      progress("Đang kiểm tra trang " + i + " trên " + pdf.numPages + "…");
       const p = await pdf.getPage(i),
         v = p.getViewport({ scale: 1 });
       if (
@@ -99,12 +97,15 @@ export async function inspectPdf(
           (n) => Number.isFinite(n) && n >= 1 && n <= 100000,
         )
       )
-        throw new WorkspaceError("limit", "Unsafe PDF page dimensions.");
+        throw new WorkspaceError(
+          "limit",
+          "Kích thước trang PDF vượt giới hạn an toàn.",
+        );
       const operators = await p.getOperatorList();
       if (operators.fnArray.length > 2_000_000)
         throw new WorkspaceError(
           "limit",
-          "PDF page exceeds the two million drawing operation limit.",
+          "Trang PDF vượt giới hạn 2 triệu thao tác vẽ.",
         );
       let pixels = 0;
       for (let j = 0; j < operators.fnArray.length; j++) {
@@ -117,7 +118,7 @@ export async function inspectPdf(
         if (pixels > 64_000_000)
           throw new WorkspaceError(
             "limit",
-            "PDF page exceeds 64 million decoded image pixels.",
+            "Ảnh trên trang PDF vượt 64 triệu điểm ảnh sau khi giải mã.",
           );
       }
       const annotations = await p.getAnnotations({ intent: "display" }),
@@ -125,7 +126,7 @@ export async function inspectPdf(
       if (annotations.some((a) => a.subtype !== "Link" && !a.hasAppearance))
         throw new WorkspaceError(
           "unsupported",
-          "A PDF annotation has no supported static appearance. Flatten annotations in the original application before importing.",
+          "Không thể hiển thị một ghi chú PDF dưới dạng tĩnh. Hãy gộp ghi chú vào trang trong ứng dụng gốc trước khi nhập.",
         );
       pages.push({
         width: v.width,
@@ -157,7 +158,7 @@ export async function inspectPdf(
     if (signal.aborted) throw abortError();
     throw new WorkspaceError(
       "pdf",
-      e instanceof Error ? e.message : "The PDF could not be checked.",
+      e instanceof Error ? e.message : "Không kiểm tra được PDF.",
     );
   } finally {
     clearTimeout(timer);
@@ -267,7 +268,7 @@ export class PdfRuntime {
     )
       throw new WorkspaceError(
         "integrity",
-        "PDF page geometry differs from its saved source mapping. Keep the original archive.",
+        "Kích thước trang PDF khác với dữ liệu đã lưu. Hãy giữ bản sao gốc.",
       );
     const canvas = document.createElement("canvas");
     canvas.width = size.width;

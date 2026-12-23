@@ -60,7 +60,7 @@ export function validatePaper(value: unknown): Paper {
   )
     throw new WorkspaceError(
       "paper",
-      "Unsupported paper or unsafe page dimensions. Keep the original lesson.",
+      "Kiểu hoặc cỡ giấy chưa hỗ trợ. Hãy giữ bài gốc.",
     );
   if (
     value.kind === "pdf" &&
@@ -71,7 +71,7 @@ export function validatePaper(value: unknown): Paper {
       Number(value.pageIndex) >= 200 ||
       value.color !== "white")
   )
-    throw new WorkspaceError("paper", "Invalid PDF background mapping.");
+    throw new WorkspaceError("paper", "Liên kết nền PDF không hợp lệ.");
   if (
     value.kind === "pptx" &&
     (typeof value.sourceId !== "string" ||
@@ -80,7 +80,10 @@ export function validatePaper(value: unknown): Paper {
       !/^slide:\d{1,10}$/.test(value.slideId) ||
       value.color !== "white")
   )
-    throw new WorkspaceError("paper", "Invalid PowerPoint slide mapping.");
+    throw new WorkspaceError(
+      "paper",
+      "Liên kết trang chiếu PowerPoint không hợp lệ.",
+    );
   return {
     kind: value.kind as Paper["kind"],
     color: value.color as Paper["color"],
@@ -119,7 +122,10 @@ export function validateCamera(value: unknown): Camera {
     value.z < 0.25 ||
     value.z > 4
   )
-    throw new WorkspaceError("view", "Invalid camera coordinates or zoom.");
+    throw new WorkspaceError(
+      "view",
+      "Tọa độ hoặc tỷ lệ thu phóng không hợp lệ.",
+    );
   return { x: Number(value.x), y: Number(value.y), z: value.z };
 }
 export function validateView(value: unknown, pages: Set<string>): LessonView {
@@ -129,14 +135,11 @@ export function validateView(value: unknown, pages: Set<string>): LessonView {
     !object(value.layout) ||
     !object(value.hidden)
   )
-    throw new WorkspaceError("view", "Invalid lesson view preferences.");
+    throw new WorkspaceError("view", "Thiết lập hiển thị không hợp lệ.");
   const cameras: Record<string, Camera> = {};
   for (const [id, camera] of Object.entries(value.mainCameras)) {
     if (!pages.has(id))
-      throw new WorkspaceError(
-        "view",
-        "A saved camera belongs to an absent page.",
-      );
+      throw new WorkspaceError("view", "Không tìm thấy trang đã lưu góc nhìn.");
     cameras[id] = validateCamera(camera);
   }
   const layout = value.layout,
@@ -153,7 +156,7 @@ export function validateView(value: unknown, pages: Set<string>): LessonView {
   )
     throw new WorkspaceError(
       "view",
-      "Invalid split layout or control preferences.",
+      "Bố cục chia màn hình hoặc thiết lập điều khiển không hợp lệ.",
     );
   return {
     mainCameras: cameras,

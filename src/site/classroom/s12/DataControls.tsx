@@ -56,8 +56,8 @@ function Deletion({ data, room, busy, send }: { data: DataSettings; room: Room; 
   const [confirm, setConfirm] = useState("");
   return <details className="study-block">
     <summary>Kết thúc và xóa phòng</summary>
-    <p>Kết thúc phòng trong phần điều khiển lớp để dừng phiên tham gia. Nếu cần giữ bảng điểm, hãy tải XLSX ở mục Chấm &amp; nhận xét trước khi xóa.</p>
-    <p>Khi xác nhận xóa, quyền vào phòng bị thu hồi ngay. Tệp ảnh và dữ liệu trên máy chủ được dọn theo hàng đợi; bản sao lưu và dữ liệu đã gửi tới nhà cung cấp AI có thể còn theo chính sách riêng.</p>
+    <p>Kết thúc phòng trong phần điều khiển lớp để dừng phiên tham gia. Nếu cần giữ bảng điểm, hãy tải XLSX ở mục Chấm và nhận xét trước khi xóa.</p>
+    <p>Khi xác nhận xóa, quyền vào lớp bị thu hồi ngay. Tệp ảnh và dữ liệu trên máy chủ được dọn theo hàng đợi; bản sao lưu và dữ liệu đã gửi tới nhà cung cấp AI có thể còn theo chính sách riêng.</p>
     {data.cleanup !== "none" && <p role="status">{data.cleanup === "complete" ? "Đã dọn dữ liệu." : "Đang chờ dọn dữ liệu."}</p>}
     {data.state === "ended" && <form className="study-form" onSubmit={(event) => { event.preventDefault(); if (confirm === room.title) send({ type: "delete", confirmTitle: confirm }); }}>
       <label>Nhập đúng tên phòng để xác nhận

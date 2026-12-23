@@ -30,8 +30,7 @@ export class MathWorkerClient {
   ): Promise<MathResult<MathJobOutput[J["kind"]]>> {
     this.#cancel?.();
     return new Promise((resolve, reject) => {
-      const aborted = () =>
-        new DOMException("Calculation cancelled.", "AbortError");
+      const aborted = () => new DOMException("Đã hủy phép tính.", "AbortError");
       if (signal?.aborted) {
         reject(aborted());
         return;
@@ -42,7 +41,7 @@ export class MathWorkerClient {
       } catch {
         resolve({
           status: "inconclusive",
-          message: "The calculation worker could not start.",
+          message: "Không khởi động được công cụ tính.",
         });
         return;
       }
@@ -65,7 +64,7 @@ export class MathWorkerClient {
         finish(true);
         resolve({
           status: "inconclusive",
-          message: "The calculation worker could not finish. Try again.",
+          message: "Không tính được. Hãy thử lại.",
         });
       };
       const timer = setTimeout(() => {
@@ -73,7 +72,7 @@ export class MathWorkerClient {
         resolve({
           status: "limit",
           message:
-            "Calculation took too long. Try a simpler expression or a smaller graph window.",
+            "Tính quá lâu. Hãy rút gọn biểu thức hoặc thu hẹp phạm vi đồ thị.",
         });
       }, this.#timeout);
       this.#cancel = abort;

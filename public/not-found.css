@@ -1,7 +1,7 @@
 body {
   margin: 0;
-  background: #fff;
-  color: #182b2b;
+  background: #fffcf7;
+  color: #242228;
   font-family: system-ui, sans-serif;
   line-height: 1.7;
 }
@@ -16,11 +16,11 @@ h1 {
   letter-spacing: -0.04em;
 }
 a {
-  color: #0f766e;
+  color: #c52738;
   padding-block: 12px;
   display: inline-block;
 }
 a:focus-visible {
-  outline: 3px solid #0f766e;
+  outline: 3px solid #c52738;
   outline-offset: 4px;
 }

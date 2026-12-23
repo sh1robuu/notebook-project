@@ -22,14 +22,14 @@ export function TeachingControls({ engine }: { engine: BoardEngine }) {
     const dispose = [
       engine.commands.register(
         "word-next",
-        "Reveal next",
+        "Hiện khối tiếp theo",
         controller.next,
         ["ArrowRight", "PageDown"],
         enabled,
       ),
       engine.commands.register(
         "word-previous",
-        "Reveal previous",
+        "Hiện khối trước",
         controller.previous,
         ["ArrowLeft", "PageUp"],
         enabled,
@@ -58,13 +58,13 @@ export function TeachingControls({ engine }: { engine: BoardEngine }) {
     <div
       className="word-teaching-controls"
       role="group"
-      aria-label="Structured teaching"
+      aria-label="Dạy theo từng khối"
     >
       {!state.enabled ? (
         <>
-          <button onClick={controller.start}>Start teaching</button>
+          <button onClick={controller.start}>Bắt đầu dạy</button>
           {state.currentBlockId ? (
-            <button onClick={controller.resume}>Resume teaching</button>
+            <button onClick={controller.resume}>Tiếp tục dạy</button>
           ) : null}
         </>
       ) : (
@@ -72,8 +72,8 @@ export function TeachingControls({ engine }: { engine: BoardEngine }) {
           <button
             type="button"
             className="context-icon"
-            aria-label="Reveal previous"
-            title="Reveal previous"
+            aria-label="Hiện khối trước"
+            title="Hiện khối trước"
             onClick={controller.previous}
             disabled={!state.visibleIds.length}
           >
@@ -82,8 +82,8 @@ export function TeachingControls({ engine }: { engine: BoardEngine }) {
           <button
             type="button"
             className="context-icon"
-            aria-label="Reveal next"
-            title="Reveal next"
+            aria-label="Hiện khối tiếp theo"
+            title="Hiện khối tiếp theo"
             onClick={controller.next}
             disabled={state.visibleIds.length === state.total}
           >
@@ -92,33 +92,41 @@ export function TeachingControls({ engine }: { engine: BoardEngine }) {
           <button
             type="button"
             className="context-icon"
-            aria-label="Reveal all"
-            title="Reveal all"
+            aria-label="Hiện tất cả"
+            title="Hiện tất cả"
             onClick={controller.revealAll}
             disabled={state.visibleIds.length === state.total}
           >
             <Icon name="reveal" />
           </button>
-          <button onClick={controller.stop}>Return to editing</button>
+          <button onClick={controller.stop}>Quay lại chỉnh sửa</button>
         </>
       )}
-      <span aria-label="Teaching progress">
-        {state.enabled ? state.visibleIds.length : state.total} of {state.total}{" "}
-        blocks
+      <span aria-label="Tiến độ giảng dạy">
+        {state.enabled ? state.visibleIds.length : state.total} / {state.total}{" "}
+        khối
       </span>
       <select
-        aria-label="Select teaching block"
+        aria-label="Chọn khối bài giảng"
         value={state.currentBlockId ?? ""}
         onChange={(event) => controller.selectBlock(event.target.value)}
       >
-        <option value="">Select a block</option>
+        <option value="">Chọn khối</option>
         {orderedTeachingBlocks(model)
           .filter(
             (block) => !state.enabled || state.visibleIds.includes(block.id),
           )
           .map((block, index) => (
             <option key={block.id} value={block.id}>
-              {index + 1}. {block.kind}
+              {index + 1}.{" "}
+              {
+                {
+                  paragraph: "Đoạn văn",
+                  table: "Bảng",
+                  image: "Ảnh",
+                  unsupported: "Chưa hỗ trợ",
+                }[block.kind]
+              }
             </option>
           ))}
       </select>
@@ -128,27 +136,27 @@ export function TeachingControls({ engine }: { engine: BoardEngine }) {
         }
         onClick={edit}
       >
-        Edit revealed block
+        Sửa khối đang hiện
       </button>
       {model.sections.length > 1 ? (
         <select
-          aria-label="Jump to document section"
+          aria-label="Chuyển đến mục"
           defaultValue=""
           onChange={(event) => {
             if (event.target.value != "")
               controller.jumpSection(Number(event.target.value));
           }}
         >
-          <option value="">Section</option>
+          <option value="">Mục</option>
           {model.sections.map((section, index) => (
             <option key={section.id} value={index}>
-              Section {index + 1} · {section.orientation}
+              Mục {index + 1} · {section.orientation}
             </option>
           ))}
         </select>
       ) : null}
       <small>
-        Reveal position resets on reopen. Exports contain all compiled blocks.
+        Khi mở lại, nội dung sẽ hiện từ đầu. Bản xuất luôn có đủ các khối.
       </small>
     </div>
   );

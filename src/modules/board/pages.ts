@@ -60,7 +60,7 @@ export class PageController {
     this.engine.session.activate("main");
     this.engine.cancel();
     const id = PageRecordType.createId();
-    this.editor.markHistoryStoppingPoint("Add page");
+    this.editor.markHistoryStoppingPoint("Thêm trang");
     this.editor.run(() => {
       const color = devicePreferences.getSnapshot().value.paperColor;
       this.editor.createPage({
@@ -119,11 +119,11 @@ export class PageController {
       validateLesson({ ...lesson, document: { ...lesson.document, store } });
     } catch (error) {
       this.engine.session.notify(
-        error instanceof Error ? error.message : "Page cannot be duplicated.",
+        error instanceof Error ? error.message : "Không nhân bản được trang.",
       );
       return;
     }
-    this.editor.markHistoryStoppingPoint("Duplicate page");
+    this.editor.markHistoryStoppingPoint("Nhân bản trang");
     this.editor.run(() => {
       this.editor.duplicatePage(original, id);
       this.editor.updatePage({ id, meta: structuredClone(original.meta) });
@@ -139,7 +139,7 @@ export class PageController {
     if (next < 0 || next >= pages.length) return;
     this.engine.cancel();
     const others = pages.filter((v) => v.id !== p.id);
-    this.editor.markHistoryStoppingPoint("Reorder page");
+    this.editor.markHistoryStoppingPoint("Sắp xếp lại trang");
     this.editor.updatePage({
       id: p.id,
       index: getIndexBetween(others[next - 1]?.index, others[next]?.index),
@@ -155,7 +155,7 @@ export class PageController {
     this.engine.session.activate("main");
     this.engine.cancel();
     this.engine.session.retireSources(this.editor.getAssets().map((a) => a.id));
-    this.editor.markHistoryStoppingPoint("Delete page");
+    this.editor.markHistoryStoppingPoint("Xóa trang");
     this.editor.deletePage(id);
   }
   paper(update: Partial<Paper>) {
@@ -166,7 +166,7 @@ export class PageController {
     const p = this.editor.getCurrentPage(),
       paper = validatePaper({ ...validatePaper(p.meta.paper), ...update });
     this.engine.cancel();
-    this.editor.markHistoryStoppingPoint("Paper properties");
+    this.editor.markHistoryStoppingPoint("Thuộc tính giấy");
     this.editor.updatePage({ id: p.id, meta: { ...p.meta, paper } });
   }
 }
@@ -337,7 +337,7 @@ export class PagePreviews {
         if (paper.kind !== "blank" && this.background) {
           const href = await this.background(paper, signal);
           if (this.#closed || signal?.aborted) return;
-          if (!href) throw new Error("Page preview background unavailable.");
+          if (!href) throw new Error("Không thể xem trước nền trang.");
           const image = doc.createElementNS(
             "http://www.w3.org/2000/svg",
             "image",

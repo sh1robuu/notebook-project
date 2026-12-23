@@ -27,63 +27,63 @@ export class CommandRegistry {
     ) => this.#commands.set(id, { id, label, run, keys, enabled });
     add(
       "undo",
-      "Undo",
+      "Hoàn tác",
       () => engine.undo(),
       ["mod+z"],
       () => writable() && engine.state.canUndo,
     );
     add(
       "redo",
-      "Redo",
+      "Làm lại",
       () => engine.redo(),
       ["mod+shift+z", "mod+y"],
       () => writable() && engine.state.canRedo,
     );
     add(
       "select",
-      "Select",
+      "Chọn",
       () => engine.setTool("select"),
       ["v"],
       () => true,
     );
-    add("pen", "Pen", () => engine.setTool("draw"), ["p"]);
-    add("highlight", "Highlighter", () => engine.setTool("highlight"), [
+    add("pen", "Bút viết", () => engine.setTool("draw"), ["p"]);
+    add("highlight", "Bút đánh dấu", () => engine.setTool("highlight"), [
       "shift+p",
     ]);
-    add("erase", "Whole stroke eraser", () => engine.setTool("eraser"), ["e"]);
-    add("partial", "Partial eraser", () => engine.setTool("partial_eraser"), [
+    add("erase", "Tẩy cả nét", () => engine.setTool("eraser"), ["e"]);
+    add("partial", "Tẩy một phần", () => engine.setTool("partial_eraser"), [
       "shift+e",
     ]);
     add(
       "hand",
-      "Pan",
+      "Di chuyển bảng",
       () => engine.setTool("hand"),
       ["h"],
       () => true,
     );
-    add("text", "Text", () => engine.setTool("text"), ["t"]);
-    add("shapes", "Shapes", () => engine.setTool("geo"), ["r"]);
+    add("text", "Văn bản", () => engine.setTool("text"), ["t"]);
+    add("shapes", "Hình vẽ", () => engine.setTool("geo"), ["r"]);
     add(
       "copy",
-      "Copy",
+      "Sao chép",
       () => void engine.clipboard.copy(),
       ["mod+c"],
       selected,
     );
-    add("cut", "Cut", () => void engine.clipboard.copy(true), ["mod+x"], edit);
-    add("paste", "Paste", () => void engine.clipboard.paste(), ["mod+v"]);
-    add("duplicate", "Duplicate", () => e.duplicate(), ["mod+d"], edit);
-    add("delete", "Delete", () => e.delete(), ["Delete", "Backspace"], edit);
+    add("cut", "Cắt", () => void engine.clipboard.copy(true), ["mod+x"], edit);
+    add("paste", "Dán", () => void engine.clipboard.paste(), ["mod+v"]);
+    add("duplicate", "Nhân bản", () => e.duplicate(), ["mod+d"], edit);
+    add("delete", "Xóa", () => e.delete(), ["Delete", "Backspace"], edit);
     add(
       "all",
-      "Select all",
+      "Chọn tất cả",
       () => e.selectAll(),
       ["mod+a"],
       () => true,
     );
     add(
       "escape",
-      "Deselect",
+      "Bỏ chọn",
       () => {
         engine.escape();
       },
@@ -92,30 +92,30 @@ export class CommandRegistry {
     );
     add(
       "group",
-      "Group",
+      "Nhóm",
       () => e.group(),
       ["mod+g"],
       () => writable() && e.state.selected.length > 1,
     );
     add(
       "ungroup",
-      "Ungroup",
+      "Bỏ nhóm",
       () => e.ungroup(),
       ["mod+shift+g"],
       () => writable() && e.state.selected.some((s) => s.type === "group"),
     );
-    add("front", "Bring to front", () => e.arrange(true), undefined, edit);
-    add("back", "Send to back", () => e.arrange(false), undefined, edit);
+    add("front", "Đưa lên trên cùng", () => e.arrange(true), undefined, edit);
+    add("back", "Đưa xuống dưới cùng", () => e.arrange(false), undefined, edit);
     add(
       "fit",
-      "Fit drawing",
+      "Vừa nội dung",
       () => engine.zoom("fit"),
       undefined,
       () => true,
     );
     add(
       "equation",
-      "Edit equation",
+      "Sửa công thức",
       () => e.editEquation(),
       ["Enter"],
       () =>
@@ -125,7 +125,7 @@ export class CommandRegistry {
     );
     add(
       "math-figure",
-      "Edit math figure",
+      "Sửa hình toán học",
       () => e.editMathFigure(),
       ["Enter"],
       () =>

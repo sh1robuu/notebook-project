@@ -8,7 +8,7 @@ const helpSections = [
   {
     id: "mo-bang",
     title: "Mở bảng giảng",
-    text: "Chọn Mở Noteboard để bắt đầu. Bài đã lưu sẽ mở lại khi bạn dùng cùng trình duyệt và địa chỉ website.",
+    text: "Chọn Mở bảng để bắt đầu. Bài đã lưu sẽ mở lại khi bạn dùng cùng trình duyệt và địa chỉ trang web.",
     items: [
       "Trở lại đúng trình duyệt và địa chỉ đã dùng để tìm bài cũ.",
       "Khi chuyển sang địa chỉ khác, tải tệp .teachboard từ địa chỉ cũ trước rồi khôi phục tại địa chỉ mới.",
@@ -17,17 +17,17 @@ const helpSections = [
   {
     id: "viet-ve",
     title: "Viết, chọn và chỉnh",
-    text: "Chọn Pen để viết hoặc Highlighter để đánh dấu. Dùng Select để di chuyển, đổi kích thước và chỉnh các đối tượng. Màu, độ dày, hình, văn bản và công thức nằm trong thanh công cụ.",
+    text: "Chọn Bút viết để viết hoặc Bút đánh dấu để đánh dấu. Dùng công cụ Chọn để di chuyển, đổi kích thước và chỉnh các đối tượng. Màu, độ dày, hình, văn bản và công thức nằm trong thanh công cụ.",
     items: [
-      "Undo và Redo áp dụng trên mặt bảng đang hoạt động.",
-      "Whole stroke eraser xóa nét hoặc đối tượng phù hợp. Partial eraser cắt phần nét viết được hỗ trợ.",
-      "Dùng Pan và các nút zoom để thay đổi góc nhìn mà không đổi vị trí nội dung.",
+      "Hoàn tác và Làm lại áp dụng trên mặt bảng đang hoạt động.",
+      "Dùng Tẩy cả nét để xóa trọn nét bút. Muốn xóa một đoạn, chọn Tẩy một phần.",
+      "Dùng công cụ Di chuyển bảng và các nút thu phóng để thay đổi góc nhìn mà không đổi vị trí nội dung.",
     ],
   },
   {
     id: "trang",
     title: "Chia bài giảng thành trang",
-    text: "Dùng Add page để tạo trang và Show page list để xem các bản thu nhỏ. Page settings cho phép nhân bản, sắp xếp hoặc xóa trang khi đang chỉnh sửa.",
+    text: "Dùng Thêm trang để tạo trang và Hiện danh sách trang để xem các bản thu nhỏ. Cài đặt trang cho phép nhân bản, sắp xếp hoặc xóa trang khi đang chỉnh sửa.",
     items: [
       "Thay màu, kích thước và hướng giấy cho trang trắng.",
       "Trang PDF và PowerPoint giữ kích thước nguồn. Phần chú thích có thể chỉnh sửa riêng.",
@@ -36,8 +36,8 @@ const helpSections = [
   },
   {
     id: "nhap",
-    title: "Mở thêm nháp độc lập",
-    text: "Chọn Open scratchpad để giữ nháp cạnh bài giảng. Nhấn vào mặt bảng muốn thao tác. Mỗi bên có nội dung, góc nhìn và lịch sử hoàn tác riêng.",
+    title: "Dùng bảng nháp",
+    text: "Chọn Mở bảng nháp để viết nháp bên cạnh bài giảng. Nhấn vào mặt bảng muốn thao tác. Mỗi bên có nội dung, góc nhìn và lịch sử hoàn tác riêng.",
     items: [
       "Điều chỉnh phần chia hoặc đổi vị trí khung nháp theo màn hình.",
       "Chuyển trang chính vẫn giữ phần nháp.",
@@ -47,22 +47,22 @@ const helpSections = [
   {
     id: "tai-lieu",
     title: "Nhập tài liệu",
-    text: "Chọn Import PDF, Import DOCX hoặc Import PowerPoint. Xem trước tài liệu và đọc thông báo trước khi thêm vào bài. Tài liệu được xử lý trên thiết bị và lưu cùng tệp bài giảng.",
+    text: "Mở Tài liệu, sau đó chọn Nhập PDF, Nhập DOCX hoặc Nhập PowerPoint. Xem trước tài liệu và đọc thông báo trước khi thêm vào bài. Tài liệu được xử lý trên thiết bị và lưu cùng tệp bài giảng.",
     items: [
       "PDF dùng làm nền cho chú thích. Bản quét chưa có OCR. PDF mã hóa cần mở khóa trong phiên làm việc.",
-      "Với DOCX, dùng Word Terminal để sửa văn bản, bảng và công thức Word (OMML), rồi chia thành từng phần để trình bày. Một số bố cục Word và công thức MathType cũ có thể hiển thị khác bản gốc hoặc không chỉnh sửa được.",
-      "Với PPTX, bạn có thể chuyển slide và hiện nội dung từng bước. Một số hiệu ứng được chuyển thành thao tác hiện nội dung đơn giản. Biểu đồ, SmartArt, âm thanh, video và một số phông chữ hoặc hiệu ứng chưa được hỗ trợ đầy đủ.",
+      "Với DOCX, dùng Soạn bài từ Word để sửa văn bản, bảng và công thức Word (OMML), rồi chia thành từng phần để trình bày. Một số bố cục Word và công thức MathType cũ có thể hiển thị khác bản gốc hoặc không chỉnh sửa được.",
+      "Với PPTX, bạn có thể chuyển trang chiếu và hiện nội dung từng bước. Một số hiệu ứng được chuyển thành thao tác hiện nội dung đơn giản. Biểu đồ, SmartArt, âm thanh, video và một số phông chữ hoặc hiệu ứng chưa được hỗ trợ đầy đủ.",
       "Chưa hỗ trợ .doc/.ppt cũ hoặc tài liệu chứa macro. Mỗi tệp DOCX hoặc PPTX có dung lượng tối đa 50 MB.",
     ],
   },
   {
     id: "sao-luu",
     title: "Giữ bản sao có thể mở lại",
-    text: "Chọn Download lesson để tải tệp .teachboard. Đây là bản sao dùng để tiếp tục chỉnh sửa. Chọn Open lesson, đợi kiểm tra rồi chọn Open checked lesson để khôi phục.",
+    text: "Chọn Tải bài giảng để tải tệp .teachboard. Đây là bản sao dùng để tiếp tục chỉnh sửa. Chọn Mở bài giảng, đợi kiểm tra rồi chọn Mở bài giảng đã kiểm tra để khôi phục.",
     items: [
       "Lưu trữ của trình duyệt có thể bị xóa, mất quyền ghi hoặc hết dung lượng. Tải bản sao định kỳ, nhất là trước khi dọn dữ liệu trình duyệt.",
       "Không giữ bản duy nhất trong cửa sổ riêng tư vì dữ liệu có thể bị xóa khi đóng cửa sổ.",
-      "Export tạo PNG/PDF trình bày. Bản xuất này có thể dùng lớp ảnh cho một số nội dung và không thay thế tệp .teachboard.",
+      "Chọn Xuất để tạo ảnh PNG hoặc tệp PDF. Bản xuất này có thể dùng lớp ảnh cho một số nội dung và không thay thế tệp .teachboard.",
       "Khi khôi phục lỗi, giữ tệp gốc và đọc thông báo. Tránh xóa bài hiện tại để thử lại.",
     ],
   },
@@ -179,10 +179,7 @@ export function InfoPage({
           <>
             <header className="info-heading">
               <p className="section-topic">Dữ liệu & quyền riêng tư</p>
-              <h1>
-                Bảng cá nhân ở<br />
-                thiết bị của bạn.
-              </h1>
+              <h1>Bài giảng được lưu ở đâu?</h1>
               <p>
                 Cách {product.name} lưu bài giảng và xử lý tài liệu của bạn.
               </p>
@@ -196,7 +193,7 @@ export function InfoPage({
                   giữa các máy và không yêu cầu tài khoản.
                 </p>
                 <p>
-                  Dữ liệu thuộc từng địa chỉ website và hồ sơ trình duyệt. Mở
+                  Dữ liệu thuộc từng địa chỉ trang web và hồ sơ trình duyệt. Mở
                   bằng tên miền khác, hồ sơ khác hoặc chế độ riêng tư không tự
                   chuyển bài giảng. Trình duyệt hoặc người dùng có thể xóa vùng
                   lưu này. Tệp .teachboard là cách giữ bản sao riêng.
@@ -225,9 +222,9 @@ export function InfoPage({
               </Article>
               <Article id="ket-noi" title="Những kết nối vẫn có thể xảy ra">
                 <p>
-                  Website và tài nguyên của ứng dụng được phân phối qua Vercel.
-                  Nhà cung cấp hạ tầng có thể xử lý thông tin yêu cầu mạng để
-                  phục vụ và vận hành website theo chính sách của họ.
+                  Trang web và tài nguyên của ứng dụng được phân phối qua
+                  Vercel. Nhà cung cấp hạ tầng có thể xử lý thông tin yêu cầu
+                  mạng để phục vụ và vận hành trang web theo chính sách của họ.
                 </p>
                 <p>
                   Khi mở bảng, thư viện vẽ tldraw có thể tải tài nguyên và gửi
@@ -236,8 +233,9 @@ export function InfoPage({
                   nằm trong thông tin này.
                 </p>
                 <p>
-                  Trang giới thiệu dùng ảnh và phông chữ lưu cùng website. Trang
-                  này không dùng quảng cáo hoặc công cụ phân tích truy cập.
+                  Trang giới thiệu dùng ảnh và phông chữ lưu cùng trang web.
+                  Trang này không dùng quảng cáo hoặc công cụ phân tích truy
+                  cập.
                 </p>
                 <p>
                   <a href="https://vercel.com/legal/privacy-policy">
@@ -256,7 +254,7 @@ export function InfoPage({
                   hồ sơ trình duyệt có thể mở lại bài đã lưu.
                 </p>
                 <p>
-                  Bạn có thể xóa dữ liệu website trong cài đặt trình duyệt sau
+                  Bạn có thể xóa dữ liệu trang web trong cài đặt trình duyệt sau
                   khi đã kiểm tra bản sao. Việc xóa này không xóa các tệp đã tải
                   xuống hoặc đã chia sẻ.
                 </p>

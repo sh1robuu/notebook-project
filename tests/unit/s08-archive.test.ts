@@ -22,7 +22,7 @@ test('teachboard verifies ZIP CRC independently from the valid manifest hashes',
   const view=new DataView(bytes.buffer);
   view.setUint32(first.at+16,0x12345678,true);
   view.setUint32(first.local+14,0x12345678,true);
-  await assert.rejects(decodeArchive(bytes),/zip.*checksum|crc/i);
+  await assert.rejects(decodeArchive(bytes),/Tệp bài giảng có mã kiểm tra hoặc kích thước không khớp với thư mục ZIP\./);
 });
 
 test('teachboard rejects mismatching local and central ZIP filenames before parsing payloads',async()=>{
@@ -37,7 +37,7 @@ test('manifest keys must name actual ZIP members even for inherited object keys'
   const manifest=JSON.parse(new TextDecoder().decode(files['manifest.json']));
   manifest.files={toString:{bytes:0,sha256:createHash('sha256').update('').digest('hex')}};
   files['manifest.json']=new TextEncoder().encode(JSON.stringify(manifest));
-  await assert.rejects(decodeArchive(zipSync(files)),/integrity check failed/i);
+  await assert.rejects(decodeArchive(zipSync(files)),/Độ dài dữ liệu hoặc mã SHA-256 không khớp\./);
 });
 
 test('portable serialization excludes unrelated device and session configuration',async()=>{
@@ -97,7 +97,7 @@ test('bounded ZIP output accepts a genuinely high compression ratio and rejects 
   view.setUint32(entry.at+24,exaggerated,true);view.setUint32(entry.local+22,exaggerated,true);
   assert.throws(()=>readBoundedZip(packed,limits),error=>error.code==='limit');
   view.setUint32(entry.at+24,10,true);view.setUint32(entry.local+22,10,true);
-  assert.throws(()=>readBoundedZip(packed,limits),/checksum|size/i);
+  assert.throws(()=>readBoundedZip(packed,limits),/Fixture có mã kiểm tra hoặc kích thước không khớp với thư mục ZIP\./);
 });
 
 test('stored source entries retain their own byte buffers',async()=>{
@@ -118,5 +118,5 @@ test('staged inspection returns validated source identity and rejects contradict
   assert.equal(inspected.info.sourceLessonId,source.id);assert.equal(inspected.info.mainPages,1);
   assert.equal(inspected.info.scratchpadObjects,0);assert.equal(inspected.info.applicationVersion,'0.1.0');
   const files=unzipSync(bytes);const manifest=JSON.parse(new TextDecoder().decode(files['manifest.json']));manifest.sourceLessonId='another-lesson';files['manifest.json']=new TextEncoder().encode(JSON.stringify(manifest));
-  await assert.rejects(decodeArchive(zipSync(files)),/compatibility metadata/i);
+  await assert.rejects(decodeArchive(zipSync(files)),/Thông tin tương thích không khớp với bài giảng\./);
 });

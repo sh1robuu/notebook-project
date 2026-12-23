@@ -24,12 +24,12 @@ export function PresentationControls({ session }: { session: LessonSession }) {
   return (
     <nav
       className="command-group presentation-commands"
-      aria-label="Presentation controls"
+      aria-label="Công cụ trình chiếu"
     >
       <button
         type="button"
-        aria-label="Laser pointer"
-        title="Laser pointer"
+        aria-label="Bút laser"
+        title="Bút laser"
         aria-pressed={laser}
         onClick={toggleLaser}
       >
@@ -37,16 +37,16 @@ export function PresentationControls({ session }: { session: LessonSession }) {
       </button>
       <button
         type="button"
-        aria-label={state.presentation ? "Exit presentation" : "Present"}
-        title={state.presentation ? "Exit presentation" : "Present"}
+        aria-label={state.presentation ? "Thoát trình chiếu" : "Trình chiếu"}
+        title={state.presentation ? "Thoát trình chiếu" : "Trình chiếu"}
         onClick={() => session.setPresentation(!state.presentation)}
       >
         <Icon name="slides" />
       </button>
       <FullscreenControl />
       <details data-tool-disclosure className="tool-disclosure view-disclosure">
-        <summary className="chrome-control" title="View">
-          <Icon name="settings" /> <span className="sr-only">View</span>
+        <summary className="chrome-control" title="Hiển thị">
+          <Icon name="settings" /> <span className="sr-only">Hiển thị</span>
         </summary>
         <div className="tool-flyout">
           <button
@@ -57,7 +57,7 @@ export function PresentationControls({ session }: { session: LessonSession }) {
               })
             }
           >
-            {hidden.pages ? "Show page controls" : "Hide page controls"}
+            {hidden.pages ? "Hiện công cụ trang" : "Ẩn công cụ trang"}
           </button>
           <button
             type="button"
@@ -67,9 +67,7 @@ export function PresentationControls({ session }: { session: LessonSession }) {
               })
             }
           >
-            {hidden.scratch
-              ? "Show scratchpad controls"
-              : "Hide scratchpad controls"}
+            {hidden.scratch ? "Hiện công cụ bảng nháp" : "Ẩn công cụ bảng nháp"}
           </button>
         </div>
       </details>
@@ -82,13 +80,13 @@ export function PresentationExit({ session }: { session: LessonSession }) {
     <div
       className="presentation-exit"
       role="group"
-      aria-label="Presentation controls"
+      aria-label="Công cụ trình chiếu"
     >
       {state.laser !== null ? (
         <button
           type="button"
-          aria-label="Laser pointer"
-          title="Exit laser pointer"
+          aria-label="Bút laser"
+          title="Tắt bút laser"
           aria-pressed="true"
           onClick={() =>
             session.engines.get(state.laser ?? state.active)?.stopLaser()
@@ -100,8 +98,8 @@ export function PresentationExit({ session }: { session: LessonSession }) {
       {state.presentation ? (
         <button
           type="button"
-          aria-label="Exit presentation"
-          title="Exit presentation"
+          aria-label="Thoát trình chiếu"
+          title="Thoát trình chiếu"
           onClick={() => session.setPresentation(false)}
         >
           <Icon name="stop" />
@@ -120,7 +118,7 @@ function FullscreenControl() {
     document.addEventListener("fullscreenchange", change);
     return () => document.removeEventListener("fullscreenchange", change);
   }, []);
-  const label = fullscreen ? "Exit fullscreen" : "Fullscreen";
+  const label = fullscreen ? "Thoát toàn màn hình" : "Toàn màn hình";
   return (
     <>
       <button
@@ -134,10 +132,10 @@ function FullscreenControl() {
             if (document.fullscreenElement) await document.exitFullscreen();
             else if (document.documentElement.requestFullscreen)
               await document.documentElement.requestFullscreen();
-            else throw new Error("Fullscreen unavailable");
+            else throw new Error("Không hỗ trợ toàn màn hình");
           } catch {
             setError(
-              "Fullscreen is unavailable. Presentation controls remain available.",
+              "Không thể mở toàn màn hình. Bạn vẫn có thể dùng các công cụ trình chiếu.",
             );
           }
         }}

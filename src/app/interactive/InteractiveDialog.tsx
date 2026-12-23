@@ -34,7 +34,7 @@ export default function InteractiveDialog({
   const [large, setLarge] = useState(false);
   const [docked, setDocked] = useState(false);
   const shape = useValue(
-    "active interactive material",
+    "mô phỏng đang mở",
     () =>
       request.kind === "material"
         ? scopedInteractive(engine, request.scope, request.id)

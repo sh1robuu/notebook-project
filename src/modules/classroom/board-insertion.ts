@@ -93,7 +93,7 @@ async function insert(
         throw new Error("Bài giảng đã đạt giới hạn đối tượng.");
       if ("asset" in content) checkAssetBudget(editor, [content.asset]);
       const center = editor.getViewportPageBounds().center;
-      const inserted = engine.editing.command("Insert classroom work", () => {
+      const inserted = engine.editing.command("Chèn bài làm của lớp", () => {
         const meta = { classroomInsertion: insertionId };
         if ("asset" in content) {
           const asset = content.asset;

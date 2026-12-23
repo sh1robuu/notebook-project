@@ -107,17 +107,25 @@ export class LessonSession {
       canSave: () => [...this.engines.values()].every((e) => !e.isPointing()),
       write: async (value) => {
         try {
-          const insertions = [...this.#boardInsertions.values()].filter((entry) => {
-            const drawing = entry.surface === "main" ? value.document : value.scratchpad.document;
-            return entry.lessonId === workspace.lesson.id &&
-              !!drawing.store[entry.shapeId as keyof typeof drawing.store];
-          });
+          const insertions = [...this.#boardInsertions.values()].filter(
+            (entry) => {
+              const drawing =
+                entry.surface === "main"
+                  ? value.document
+                  : value.scratchpad.document;
+              return (
+                entry.lessonId === workspace.lesson.id &&
+                !!drawing.store[entry.shapeId as keyof typeof drawing.store]
+              );
+            },
+          );
           this.lastCommit = await workspace.save(
             value,
             workspace.lesson.revision,
             insertions,
           );
-          for (const entry of insertions) this.#boardInsertions.delete(entry.id);
+          for (const entry of insertions)
+            this.#boardInsertions.delete(entry.id);
           return this.lastCommit;
         } catch (error) {
           if (workspace.readOnly)
@@ -153,7 +161,10 @@ export class LessonSession {
     this.saving.request();
     await this.saving.flush();
     const receipt = await this.workspace.boardInsertion(insertion.id);
-    if (!receipt) throw new Error("Ảnh hoặc tên đã chèn nhưng chưa lưu xong trên thiết bị. Hãy thử lại.");
+    if (!receipt)
+      throw new Error(
+        "Ảnh hoặc tên đã chèn nhưng chưa lưu xong trên thiết bị. Hãy thử lại.",
+      );
     return receipt;
   }
   getWordDraft() {
@@ -164,11 +175,11 @@ export class LessonSession {
     incoming: DocumentSources = {},
   ) {
     if (this.workspace.readOnly)
-      throw new Error("This workspace is read-only.");
+      throw new Error("Bạn chỉ có quyền xem bảng này.");
     const scope = this.scope();
     await verifyDocumentSources(incoming);
     if (scope !== this.scope())
-      throw new Error("The lesson changed. Draft was not applied.");
+      throw new Error("Bài giảng đã thay đổi. Chưa áp dụng bản nháp.");
     const sources = { ...this.wordSources, ...incoming };
     const checked = draft === null ? null : validateDocument(draft, sources);
     validateLesson({
@@ -186,7 +197,7 @@ export class LessonSession {
       await this.saving.flush();
       if (this.saving.status.phase !== "saved")
         throw new Error(
-          "The source draft could not be saved. The compiled lesson is unchanged; retry or download your work.",
+          "Không lưu được bản nháp. Bài giảng hiện tại vẫn giữ nguyên. Hãy thử lại hoặc tải bài giảng về máy.",
         );
     } catch (error) {
       if (scope === this.scope() && this.#wordDraft === checked) {
@@ -327,7 +338,7 @@ export class LessonSession {
       const existing = next[source.id];
       if (existing && existing.kind !== source.kind)
         throw new Error(
-          "The same source bytes already use a different interactive format.",
+          "Tệp nguồn này đã được dùng cho một định dạng tương tác khác.",
         );
       next[source.id] = existing ?? source;
     }
@@ -341,7 +352,7 @@ export class LessonSession {
         ...Object.values(next),
       ].reduce((sum, source) => sum + source.size, 0) > 250_000_000
     )
-      throw new Error("Lesson sources exceed 250 MB.");
+      throw new Error("Tổng dung lượng tệp nguồn vượt 250 MB.");
     this.interactiveSources = next;
     let committed = false;
     try {
@@ -388,7 +399,7 @@ export class LessonSession {
         } catch (error) {
           editor[direction === "undo" ? "redo" : "undo"]();
           this.notify(
-            `${direction === "undo" ? "Undo" : "Redo"} was cancelled: ${error instanceof Error ? error.message : "lesson limit exceeded"}`,
+            `Đã hủy thao tác ${direction === "undo" ? "hoàn tác" : "làm lại"}. ${error instanceof Error ? error.message : "Bài giảng vượt giới hạn."}`,
           );
           return;
         }
@@ -463,7 +474,7 @@ export class LessonSession {
           const existing = assets.get(record.id);
           if (existing && existing.props.src !== record.props.src)
             throw new Error(
-              "Conflicting shared image identity. Work has been kept.",
+              "Hai ảnh khác nhau có cùng mã định danh. Nội dung vẫn được giữ lại.",
             );
           assets.set(record.id, record);
         }
@@ -541,7 +552,9 @@ export class LessonSession {
     for (const e of this.engines.values()) e.cancel();
     await this.saving.flush();
     if (this.saving.status.phase !== "saved")
-      throw new Error("Finish or cancel active input before opening a lesson.");
+      throw new Error(
+        "Hãy hoàn tất hoặc hủy thao tác đang thực hiện trước khi mở bài giảng.",
+      );
     this.#apply(await this.workspace.restore(checked), pdfPasswords);
   }
   previousLesson() {
@@ -552,7 +565,7 @@ export class LessonSession {
     for (const e of this.engines.values()) e.cancel();
     await this.saving.flush();
     if (this.saving.status.phase !== "saved")
-      throw new Error("Finish or cancel active input first.");
+      throw new Error("Hãy hoàn tất hoặc hủy thao tác đang thực hiện.");
     this.#apply(await this.workspace.activatePrevious());
   }
   applyWorkspaceLesson(lesson: Lesson) {

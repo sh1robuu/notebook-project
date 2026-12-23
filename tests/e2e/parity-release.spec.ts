@@ -9,13 +9,13 @@ const btn = (page: Page, name: string) =>
 async function documentCommand(page: Page, name: string) {
   const command = btn(page, name);
   if (!(await command.isVisible())) {
-    const menu = btn(page, "Lesson and view commands");
+    const menu = btn(page, "Bài giảng và chế độ xem");
     if (
       (await menu.isVisible()) &&
       (await menu.getAttribute("aria-expanded")) === "false"
     )
       await menu.click();
-    if (!(await command.isVisible())) await btn(page, "Documents").click();
+    if (!(await command.isVisible())) await btn(page, "Tài liệu").click();
   }
   await command.click();
 }
@@ -30,25 +30,25 @@ test("durable ink, real PDF and editable graph survive reload and archive restor
   const original = await decodeArchive(ink);
   await page.reload();
   await saved(page);
-  await expect(page.getByTestId("stroke-count")).toHaveText("1 stroke");
+  await expect(page.getByTestId("stroke-count")).toHaveText("1 nét");
   const pdf = await PDFDocument.create();
   pdf.addPage().drawText("Noteboard release fixture");
-  await documentCommand(page, "Import PDF");
+  await documentCommand(page, "Nhập PDF");
   await page
-    .getByLabel("PDF file", { exact: true })
+    .getByLabel("Tệp PDF", { exact: true })
     .setInputFiles({
       name: "lesson.pdf",
       mimeType: "application/pdf",
       buffer: Buffer.from(await pdf.save()),
     });
-  await btn(page, "Append PDF pages").click();
+  await btn(page, "Thêm các trang PDF vào cuối").click();
   await expect(page.locator('[data-pdf-render="ready"]')).toBeVisible();
-  if (!(await btn(page, "Math tools").isVisible()))
-    await btn(page, "Ink and teaching tools").click();
-  await btn(page, "Math tools").click();
-  await btn(page, "Function graph").click();
-  await page.getByLabel("Function expression", { exact: true }).fill("x^2+3");
-  await btn(page, "Insert graph").click();
+  if (!(await btn(page, "Công cụ toán").isVisible()))
+    await btn(page, "Bút và công cụ giảng dạy").click();
+  await btn(page, "Công cụ toán").click();
+  await btn(page, "Đồ thị hàm số").click();
+  await page.getByLabel("Biểu thức hàm số", { exact: true }).fill("x^2+3");
+  await btn(page, "Chèn đồ thị").click();
   await saved(page);
   const lesson = await exported(page);
   expect(Object.values(lesson.document.store)).toContainEqual(
@@ -62,13 +62,13 @@ test("durable ink, real PDF and editable graph survive reload and archive restor
     }),
   );
   await page
-    .getByLabel("Lesson file")
+    .getByLabel("Tệp bài giảng")
     .setInputFiles({
       name: "old.teachboard",
       mimeType: "application/zip",
       buffer: Buffer.from(ink),
     });
-  await btn(page, "Open checked lesson").click();
+  await btn(page, "Mở bài giảng đã kiểm tra").click();
   await expect(page.getByRole("dialog")).toBeHidden();
   await saved(page);
   expect((await exported(page)).document).toEqual(original.document);
@@ -96,7 +96,7 @@ test("passive HTML previews isolate external content", async ({ page }) => {
   await expect(dialog.frameLocator("iframe").getByRole("heading")).toHaveText(
     "Lesson demo",
   );
-  await expect(dialog).toContainText("External resource blocked");
+  await expect(dialog).toContainText("Đã chặn tài nguyên ngoài");
   await btn(page, "Chèn vào bảng").click();
   await saved(page);
   await page.reload();
@@ -155,7 +155,7 @@ test("fixture tutor requires teacher approval and keeps criteria private on phon
     .getByLabel("Đáp án hoặc tiêu chí riêng")
     .fill("PRIVATE_TEACHER_CRITERION: 2");
   await expect(button(panel, "Xuất bản hoạt động")).toBeDisabled();
-  await panel.getByLabel("Ảnh để chép lời").check();
+  await panel.getByLabel("Nhận dạng chữ trong ảnh").check();
   const approve = panel.getByLabel("Tôi đã kiểm tra các câu hỏi");
   const consent = panel.getByLabel("Tôi được phép gửi câu hỏi");
   await approve.check();
@@ -347,7 +347,7 @@ test("citations, manual grades and moderated peer feedback remain scoped to thei
       .getByRole("button", { name: /Người học 1 Cá nhân · Bài nộp có nguồn/ })
       .click();
     await expect(page.getByText("Nguồn: Sách Toán, trang 12")).toBeVisible();
-    await button(page, "Chấm & nhận xét").click();
+    await button(page, "Chấm và nhận xét").click();
     const assessment = page.getByRole("region", {
       name: "Chấm và nhận xét",
       exact: true,
@@ -525,7 +525,7 @@ async function room(page: Page, title: string) {
   await button(page, "Mở phòng").click();
   await button(page, "Tạo mã mời").click();
   await expect(
-    page.getByRole("img", { name: "Mã QR tham gia phòng", exact: true }),
+    page.getByRole("img", { name: "Mã QR vào lớp", exact: true }),
   ).toHaveAttribute("src", /^data:image\/png;base64,/);
   return await page
     .getByLabel("Liên kết tham gia", { exact: true })
@@ -598,7 +598,7 @@ test("manual quiz authoring preserves stable questions across reorder, deletion,
 }) => {
   await login(page);
   await room(page, "S11 soạn tay " + randomUUID().slice(0, 8));
-  await button(page, "Live Quiz").click();
+  await button(page, "Kiểm tra trực tiếp").click();
   await button(page, "Soạn đề mới").click();
   const editor = page.getByRole("region", {
     name: "Soạn bộ câu hỏi",
@@ -653,7 +653,7 @@ test("manual quiz authoring preserves stable questions across reorder, deletion,
   await button(editor, "Lưu bản nháp").click();
   await expect(editor).toHaveCount(0);
   await page.reload();
-  await button(page, "Live Quiz").click();
+  await button(page, "Kiểm tra trực tiếp").click();
   await button(page, "Sửa đề").click();
   await expect(
     editor.getByRole("textbox", { name: "Nội dung câu hỏi", exact: true }),
@@ -701,7 +701,7 @@ test("DOCX review leads to a real quiz with two students, receipts, reconnect, l
       "S11 phòng khác " + randomUUID().slice(0, 8),
     );
     await join(outsider, otherLink, "Ngoài phòng");
-    await button(page, "Live Quiz").click();
+    await button(page, "Kiểm tra trực tiếp").click();
     await button(page, "Soạn đề mới").click();
     const editor = page.getByRole("region", {
       name: "Soạn bộ câu hỏi",
@@ -761,11 +761,11 @@ test("DOCX review leads to a real quiz with two students, receipts, reconnect, l
     await page.getByLabel("Thời gian làm bài (giây)").fill("600");
     await button(page, "Tạo lượt làm bài").click();
     await button(page, "Mở phòng chờ").click();
-    const qa = a.getByRole("region", { name: "Bài quiz của bạn", exact: true }),
-      qb = b.getByRole("region", { name: "Bài quiz của bạn", exact: true });
+    const qa = a.getByRole("region", { name: "Bài kiểm tra của bạn", exact: true }),
+      qb = b.getByRole("region", { name: "Bài kiểm tra của bạn", exact: true });
     await expect(qa).toContainText("Chờ giáo viên bắt đầu");
     await expect(qa.locator(".quiz-student-question")).toHaveCount(0);
-    await button(page, "Bắt đầu quiz").click();
+    await button(page, "Bắt đầu kiểm tra").click();
     await expect(qa.locator(".quiz-student-question")).toHaveCount(3);
     await expect(qb.locator(".quiz-student-question")).toHaveCount(3);
     const studentView = await a.request.get("/api/classroom/participant/quiz");
@@ -838,7 +838,7 @@ test("DOCX review leads to a real quiz with two students, receipts, reconnect, l
     await a.reload();
     await accepted(
       a
-        .getByRole("region", { name: "Bài quiz của bạn" })
+        .getByRole("region", { name: "Bài kiểm tra của bạn" })
         .locator(".quiz-student-question")
         .nth(1),
       2,
@@ -885,15 +885,15 @@ test("DOCX review leads to a real quiz with two students, receipts, reconnect, l
     );
     expect(late.status()).toBe(409);
     expect(current.grades).toEqual([]);
-    await button(page, "Kết thúc quiz").click();
+    await button(page, "Kết thúc kiểm tra").click();
     await expect(
       page
-        .getByRole("region", { name: "Live Quiz", exact: true })
+        .getByRole("region", { name: "Kiểm tra trực tiếp", exact: true })
         .locator(".quiz-countdown"),
     ).toHaveCount(0);
     await expect(
       a
-        .getByRole("region", { name: "Bài quiz của bạn", exact: true })
+        .getByRole("region", { name: "Bài kiểm tra của bạn", exact: true })
         .locator(".quiz-countdown"),
     ).toHaveCount(0);
     await page
@@ -924,7 +924,7 @@ test("DOCX review leads to a real quiz with two students, receipts, reconnect, l
         .quiz.grades,
     ).toHaveLength(1);
     const teacherRegion = page.getByRole("region", {
-      name: "Live Quiz",
+      name: "Kiểm tra trực tiếp",
       exact: true,
     });
     await teacherRegion.screenshot({ path: output + "/quiz-report-1440.png" });

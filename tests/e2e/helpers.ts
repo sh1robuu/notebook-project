@@ -5,10 +5,10 @@ import { decodeArchive } from "../../src/modules/workspace/archive-core.ts";
 export async function openBoard(page: Page) {
   await page.goto("/app");
   await expect(
-    page.getByRole("button", { name: "Pen", exact: true }),
+    page.getByRole("button", { name: "Bút viết", exact: true }),
   ).toBeEnabled();
   await expect(page.getByTestId("save-status")).toContainText(
-    "Saved on this device",
+    "Đã lưu trên thiết bị",
   );
   await expect(page.getByTestId("board")).toBeVisible();
 }
@@ -22,16 +22,16 @@ export async function draw(page: Page, offset = 0) {
 }
 export async function saved(page: Page) {
   await expect(page.getByTestId("save-status")).toContainText(
-    "Saved on this device",
+    "Đã lưu trên thiết bị",
   );
 }
 export async function downloaded(page: Page) {
   const downloadButton = page.getByRole("button", {
-    name: "Download lesson",
+    name: "Tải bài giảng",
     exact: true,
   });
   const collapsedMenu = page.getByRole("button", {
-    name: "Lesson and view commands",
+    name: "Bài giảng và chế độ xem",
     exact: true,
   });
   await expect(

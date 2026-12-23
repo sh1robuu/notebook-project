@@ -34,10 +34,10 @@ dialog.math-dialog .dialog-actions {
   box-sizing: border-box;
   min-width: 0;
   min-height: 32px;
-  padding: 6px 8px;
+  padding-block: 6px;
   border: 1px solid var(--edge);
   border-radius: 6px;
-  background: #fff;
+  background-color: var(--nb-paper);
   color: var(--ink);
   font: inherit;
 }
@@ -63,7 +63,7 @@ dialog.math-dialog .dialog-actions {
 }
 .math-graph-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 170px;
+  grid-template-columns: minmax(0, 1fr) 208px;
   align-items: start;
   gap: 10px;
 }
@@ -97,8 +97,8 @@ dialog.math-dialog .dialog-actions {
 }
 .math-crop {
   position: absolute;
-  background: #226abd24;
-  border: 1px solid #226abd;
+  background: rgb(197 39 56 / 14%);
+  border: 1px solid var(--nb-brand);
   pointer-events: none;
 }
 .math-view-tools,
@@ -152,7 +152,7 @@ dialog.math-dialog .dialog-actions {
 }
 .math-analysis > div {
   display: grid;
-  grid-template-columns: 85px minmax(0, 1fr);
+  grid-template-columns: 105px minmax(0, 1fr);
   gap: 8px;
 }
 .math-analysis dt {

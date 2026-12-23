@@ -38,13 +38,13 @@ export function verifyInteractiveMaterials(
         )
           throw new WorkspaceError(
             "integrity",
-            "Saved interactive state does not match its source.",
+            "Trạng thái đã lưu không khớp mô phỏng gốc.",
           );
       }
       if (performance.now() - start > 5_000)
         throw new WorkspaceError(
           "limit",
-          "Interactive archive inspection timed out. Try a smaller lesson.",
+          "Kiểm tra mô phỏng quá lâu. Hãy dùng bài nhỏ hơn.",
         );
     }
 }

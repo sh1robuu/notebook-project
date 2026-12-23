@@ -39,7 +39,7 @@ export function App() {
             error:
               error instanceof Error
                 ? error.message
-                : "Local storage could not be opened.",
+                : "Không mở được bộ nhớ trên thiết bị.",
           });
       });
     return () => {
@@ -81,7 +81,7 @@ export function App() {
       {boot.error ? (
         recovery(boot.error)
       ) : (
-        <p role="status">Opening your teaching workspace…</p>
+        <p role="status">Đang mở không gian giảng dạy…</p>
       )}
     </main>
   );

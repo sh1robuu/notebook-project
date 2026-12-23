@@ -56,7 +56,7 @@ try {
   const origin = siteOrigin(env.VITE_SITE_URL || product.siteUrl);
   if (env.VITE_CLASSROOM_ENABLED === "true") {
     const classroom = template
-      .replace(/<title>.*?<\/title>/, "<title>GroupHub — Noteboard</title>")
+      .replace(/<title>.*?<\/title>/, "<title>Phòng học — Noteboard</title>")
       .replace(/^\s*<link[^>]+rel="(?:manifest|apple-touch-icon)"[^>]*>\r?\n/gm, "")
       .replace(/(<meta\s+name="robots"\s+content=")[^"]*(")/s, "$1noindex, nofollow, noarchive$2")
       .replace(/<div id="root">.*?<\/div>/s, '<div id="root"><main>Đang mở lớp học…</main></div>');

@@ -12,10 +12,10 @@ self.onmessage = async (
       (pdf.getForm().hasXFA() || pdf.getForm().getFields().length > 0)
     )
       throw new Error(
-        "Interactive PDF forms and XFA are unsupported. Flatten the form in its original application before importing.",
+        "Chưa hỗ trợ biểu mẫu PDF tương tác và XFA. Hãy gộp biểu mẫu vào trang trong ứng dụng gốc trước khi nhập.",
       );
     if (entries.length > 200000)
-      throw new Error("PDF exceeds 200,000 indirect objects.");
+      throw new Error("PDF vượt 200.000 đối tượng gián tiếp.");
     for (const [, value] of entries) {
       if (!(value instanceof PDFRawStream)) continue;
       const subtype = pdf.context.lookup(value.dict.get(PDFName.of("Subtype")));
@@ -30,15 +30,14 @@ self.onmessage = async (
         h.asNumber() <= 0 ||
         w.asNumber() * h.asNumber() > 16_000_000
       )
-        throw new Error(
-          "PDF image exceeds the 16 million pixel source-image limit.",
-        );
+        throw new Error("Ảnh gốc trong PDF vượt 16 triệu điểm ảnh.");
     }
     self.postMessage({ ok: true });
   } catch (e) {
     self.postMessage({
       ok: false,
-      error: e instanceof Error ? e.message : "PDF resource validation failed.",
+      error:
+        e instanceof Error ? e.message : "Không kiểm tra được tài nguyên PDF.",
     });
   }
 };

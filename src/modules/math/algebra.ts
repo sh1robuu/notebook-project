@@ -22,7 +22,7 @@ export function algebraBudget(
     if (signal?.aborted || --remaining < 0)
       throw new AlgebraError(
         "limit",
-        "The variation analysis exceeded its calculation budget or was cancelled.",
+        "Đã hủy hoặc vượt giới hạn tính bảng biến thiên.",
       );
   };
 }
@@ -45,15 +45,12 @@ function gcd(a: bigint, b: bigint) {
 
 export function rational(n: bigint, d = 1n): Rational {
   if (d === 0n)
-    throw new AlgebraError("undefined", "Division by zero has no real value.");
+    throw new AlgebraError("undefined", "Phép chia cho 0 không xác định.");
   if (n === 0n) return zero;
   const divisor = gcd(n, d) * (d < 0n ? -1n : 1n);
   const reduced = { n: n / divisor, d: d / divisor };
   if (bits(reduced.n) > 256 || bits(reduced.d) > 256)
-    throw new AlgebraError(
-      "limit",
-      "An exact coefficient is too large for the variation table.",
-    );
+    throw new AlgebraError("limit", "Hệ số quá lớn để lập bảng biến thiên.");
   return reduced;
 }
 
@@ -74,7 +71,7 @@ function fromLiteral(raw: string): Rational {
   if (!match || !(match[1] || match[2]))
     throw new AlgebraError(
       "unsupported",
-      "This coefficient cannot be represented exactly.",
+      "Không thể biểu diễn chính xác hệ số này.",
     );
   const decimals = match[2] ?? "";
   const digits = (match[1] + decimals).replace(/^0+/, "");
@@ -87,7 +84,7 @@ function fromLiteral(raw: string): Rational {
   )
     throw new AlgebraError(
       "limit",
-      "Use at most 64 significant digits and a decimal exponent from −64 to 64 for exact analysis.",
+      "Dùng tối đa 64 chữ số có nghĩa và số mũ từ −64 đến 64.",
     );
   const magnitude = 10n ** BigInt(Math.abs(exponent));
   return exponent >= 0
@@ -118,10 +115,7 @@ export function subtract(a: Polynomial, b: Polynomial) {
 export function multiply(a: Polynomial, b: Polynomial): Polynomial {
   if (isZero(a) || isZero(b)) return [zero];
   if (degree(a) + degree(b) > 8)
-    throw new AlgebraError(
-      "unsupported",
-      "An intermediate polynomial exceeds degree 8.",
-    );
+    throw new AlgebraError("unsupported", "Đa thức trung gian vượt bậc 8.");
   const result = Array<Rational>(a.length + b.length - 1).fill(zero);
   for (let i = 0; i < a.length; i++) {
     for (let j = 0; j < b.length; j++)
@@ -166,10 +160,7 @@ function fraction(
   exclusions: Polynomial[] = [],
 ): Fraction {
   if (isZero(denominator))
-    throw new AlgebraError(
-      "undefined",
-      "The denominator vanishes throughout its real domain.",
-    );
+    throw new AlgebraError("undefined", "Mẫu số luôn bằng 0.");
   const normalization = over(one, lead(denominator));
   return {
     numerator: scale(numerator, normalization),
@@ -208,14 +199,14 @@ export function asFraction(ast: MathAst, spend: Budget): Fraction {
         if (!exponent || exponent.d !== 1n || flip(exponent.n) > 8n)
           throw new AlgebraError(
             "unsupported",
-            "Exact rational analysis requires integer literal powers from −8 to 8.",
+            "Dùng số mũ nguyên từ −8 đến 8.",
           );
         const inverse = exponent.n < 0n;
         const excludesZero = exponent.n <= 0n;
         if (excludesZero && isZero(a.numerator))
           throw new AlgebraError(
             "undefined",
-            "Zero to a nonpositive power is undefined.",
+            "Lũy thừa của 0 với số mũ không dương không xác định.",
           );
         let numerator = [one],
           denominator = [one];
@@ -262,7 +253,7 @@ export function asFraction(ast: MathAst, spend: Budget): Fraction {
   }
   throw new AlgebraError(
     "unsupported",
-    "Verified tables support rational-coefficient polynomials, low-degree rational functions, and ln, sqrt, or abs of an affine expression.",
+    "Hỗ trợ đa thức hệ số hữu tỉ, phân thức bậc thấp và ln, sqrt hoặc abs của ax + b.",
   );
 }
 
@@ -320,7 +311,7 @@ export function realRoots(
   if (degree(poly) !== 2)
     throw new AlgebraError(
       "unsupported",
-      "An original denominator or derivative factor exceeds degree 2.",
+      "Mẫu số hoặc một thừa số của đạo hàm vượt bậc 2.",
     );
   const twoA = times(rational(2n), a);
   const center = over(negative(b), twoA);
@@ -395,7 +386,7 @@ export function compareSurds(a: Surd, b: Surd, spend: Budget): Sign {
   }
   throw new AlgebraError(
     "inconclusive",
-    "Two exact boundaries could not be separated within the calculation budget.",
+    "Không thể tách hai điểm biên trong giới hạn tính toán.",
   );
 }
 

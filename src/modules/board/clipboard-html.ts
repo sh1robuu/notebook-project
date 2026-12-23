@@ -23,9 +23,9 @@ export function clipboardHtml(html: string): {
   notice: string;
 } {
   if (html.length > MAX_CLIPBOARD_CHARS)
-    throw new Error("Clipboard content exceeds the 20 MB text limit.");
+    throw new Error("Nội dung đã sao chép vượt giới hạn 20 MB văn bản.");
   if (/<\s*(script|iframe|object|embed|svg|math|link|meta|style)\b/i.test(html))
-    throw new Error("Executable or unsupported markup was rejected.");
+    throw new Error("Đã bỏ qua mã lệnh hoặc định dạng chưa được hỗ trợ.");
   const safe = DOMPurify.sanitize(html, {
     ALLOWED_TAGS: [
       "p",
@@ -77,16 +77,14 @@ export function clipboardHtml(html: string): {
       const src = node.getAttribute("src");
       if (src) {
         if (images.length >= 12)
-          throw new Error("Paste at most 12 images at once.");
+          throw new Error("Mỗi lần chỉ dán tối đa 12 ảnh.");
         const image = dataImage(src);
         imagePixels += image.width * image.height;
         if (imagePixels > MAX_TOTAL_IMAGE_PIXELS)
-          throw new Error(
-            "Clipboard images exceed the 32 megapixel decoded limit.",
-          );
+          throw new Error("Tổng số điểm ảnh sau giải mã vượt 32 triệu.");
         images.push({
           src,
-          alt: (node.getAttribute("alt") ?? "Pasted image").slice(0, 120),
+          alt: (node.getAttribute("alt") ?? "Ảnh đã dán").slice(0, 120),
         });
       }
       return;
@@ -131,6 +129,6 @@ export function clipboardHtml(html: string): {
     richText,
     images,
     notice:
-      "Imported supported text formatting and local data images. Linked images, tables, CSS layout and RTF/Word fidelity require separate import support.",
+      "Đã nhập định dạng văn bản được hỗ trợ và ảnh nhúng. Chưa thể dán ảnh liên kết, bảng, bố cục CSS hay giữ nguyên định dạng RTF và Word.",
   };
 }

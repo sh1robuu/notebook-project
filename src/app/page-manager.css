@@ -30,7 +30,7 @@
 
 .workspace .page-icon-control[aria-expanded="true"],
 .workspace .page-options[open] > summary {
-  color: var(--app-accent, #8c1827);
+  color: var(--app-accent, var(--nb-brand));
   background: var(--app-accent-soft, #f8ecee);
   border-color: var(--app-accent-soft, #f8ecee);
 }
@@ -136,7 +136,7 @@
 
 .workspace .page-preview-button[aria-current="page"] {
   outline: none;
-  color: var(--app-accent, #8c1827);
+  color: var(--app-accent, var(--nb-brand));
   font-weight: 750;
 }
 
@@ -145,12 +145,12 @@
 }
 
 .page-preview-button[aria-current="page"] .page-preview-frame {
-  border-color: var(--app-accent, #8c1827);
-  outline: 1px solid var(--app-accent, #8c1827);
+  border-color: var(--app-accent, var(--nb-brand));
+  outline: 1px solid var(--app-accent, var(--nb-brand));
 }
 
 .page-preview-button:focus-visible .page-preview-frame {
-  outline: 2px solid var(--app-focus, #315a98);
+  outline: 2px solid var(--app-focus, var(--nb-brand));
   outline-offset: 2px;
 }
 
@@ -190,7 +190,7 @@
   padding: 2px 4px;
   border: 1px solid transparent;
   border-radius: 4px;
-  background: transparent;
+  background-color: transparent;
   color: var(--app-ink, #2b2c2f);
   font: inherit;
 }
@@ -226,7 +226,7 @@
   border: 1px solid var(--app-edge, #e6e7ea);
   border-radius: 7px;
   background: #fff;
-  box-shadow: 0 6px 24px #25262a16;
+  box-shadow: 0 6px 24px #24222816;
   color: var(--app-ink, #2b2c2f);
   font-size: 12px;
   white-space: normal;
@@ -262,7 +262,7 @@
 
 .workspace .page-settings [type="checkbox"] {
   margin-inline: auto 0;
-  accent-color: var(--app-accent, #8c1827);
+  accent-color: var(--app-accent, var(--nb-brand));
 }
 
 .page-settings p {
@@ -278,7 +278,7 @@
     inset-block: 0 var(--app-footer-height, 34px);
     inset-inline-start: 0;
     inline-size: 138px;
-    box-shadow: 4px 0 14px #25262a15;
+    box-shadow: 4px 0 14px #24222815;
   }
 }
 
