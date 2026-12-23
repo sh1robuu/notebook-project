@@ -1,0 +1,14 @@
+# S14 Science Studio master plan
+
+Start at S13 fbb702d on codex/s14-science-studio. [Official guide](https://noterenderer.io.vn/huong-dan) §§25.4–25.9 documents subject selection, a predictive classroom demonstration, time controls, local magnification and editable frame insertion, plus circuits, forces, rays, graphs and waves. Its catalog count and cross-device claims are vendor documentation. The audit in ../research must distinguish observed behavior and unknowns. S13 has tldraw, local lesson archives, mathematical figures and sandboxed external activities. None supplies this native experiment lifecycle.
+
+## Order and acceptance
+
+1. P0 typed definitions, bounded checkpoint, Vietnamese subject/search preferences, keyboard modal, shared analytical clock and independent tests. Reject unknown versions and bad domains. Drawing history changes once per insert or update.
+2. P1 kinematics to first impact, static/kinetic friction, Hooke and small-angle motion, fixed/free modes, reflection and Snell with TIR, signed lenses, ideal gas. Test independent values, extrema, limiting cases and labelled graph scales. Editable terminal-linked circuits are diagrams only. Use the same player for measurement, prediction and graph capture.
+3. P2 vector fields and rotatable direction demonstrations, apparatus and cited constants. P3 extend subjects only with validated content. Leave unsupported experiments out of search. No imported code, textures or licensed embeds. Three.js MIT in a lazy chunk, retain notices. Check third-party terms before any integrations.
+4. Exercise desktop and touch layouts, invalid inputs, scrubbing, pointer isolation, drawing over an insertion, undo, redo, edit after reload, backup and flattened export. Review screenshots. Run S13 regressions, measure frame and bundle cost, preserve logs. Only preview using isolated safe configuration. No production writes. Track scientific, local, hosted and release gates separately. Investigate prior S13 failures after studio verification.
+
+## Boundaries
+
+src/modules/science owns pure definitions and solvers, SI parameters and ranges, finite measurements, plotted samples, model-specific scene factories. src/app/science owns presentation and the modal lifecycle. Lazy WebGL with a disposable scene per model and parameter set, update from absolute time. Pause hidden work. Snapshot only on demand into an existing image asset. Image shape metadata carries a validated version, model ID, parameters, seconds, rate, view and optional diagram state. Use existing command transaction, limits, archive validation and PDF renderer. Stale sessions must fail safely. Keep existing pen tools available. No server or database migration. Guard against long or malicious inputs, invalid asset budgets, unsupported WebGL and missed focus restoration. A passing unit fixture alone cannot release an experiment.
