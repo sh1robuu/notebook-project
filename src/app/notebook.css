@@ -806,11 +806,10 @@
 
 .workspace
   :is(
-    .page-settings,
     .tool-flyout,
     .math-tool-list,
     .selection-inspector,
-    .context-menu
+    .board-context-menu
   ) {
   border: 1px solid var(--nb-line);
   box-shadow: var(--nb-shadow);
@@ -819,7 +818,7 @@
   padding: 7px;
 }
 .workspace
-  :is(.math-tool-list, .tool-flyout:not(.extra-swatches), .context-menu)
+  :is(.math-tool-list, .tool-flyout:not(.extra-swatches), .board-context-menu)
   button:not(dialog *) {
   display: flex;
   align-items: center;
@@ -835,7 +834,7 @@
   color: var(--nb-ink);
 }
 .workspace
-  :is(.math-tool-list, .tool-flyout:not(.extra-swatches), .context-menu)
+  :is(.math-tool-list, .tool-flyout:not(.extra-swatches), .board-context-menu)
   button:enabled:is(:hover, :focus-visible):not(dialog *) {
   color: var(--nb-brand-hover);
   background: var(--nb-tint);
@@ -845,7 +844,7 @@
   background: var(--nb-tint);
   color: var(--nb-brand-hover);
 }
-.workspace :is(.touch-setting, .page-settings) select {
+.workspace .touch-setting select {
   border: 1px solid var(--nb-line);
   padding-inline: 9px 28px;
   border-radius: 7px;
@@ -865,7 +864,7 @@
       .tool-flyout,
       .math-tool-list,
       .selection-inspector,
-      .context-menu
+      .board-context-menu
     ),
   dialog.context-panel[open] {
     animation: nb-menu 0.16s var(--nb-ease);
@@ -876,4 +875,77 @@
       translate: 0 -4px;
     }
   }
+}
+.workspace input.editor-switch {
+  appearance: none;
+  display: grid;
+  align-items: center;
+  flex: none;
+  width: 36px;
+  height: 21px;
+  padding: 3px;
+  margin: 0;
+  background: #8c8991;
+  border-radius: 20px;
+  border: 0;
+  cursor: pointer;
+}
+.editor-switch::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #24222833;
+}
+.workspace .editor-switch:checked {
+  background: var(--nb-brand);
+}
+.editor-switch:checked::before {
+  translate: 15px;
+}
+.workspace .editor-switch:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+@media (forced-colors: active) {
+  .workspace input.editor-switch {
+    appearance: auto;
+  }
+  .editor-switch::before {
+    display: none;
+  }
+}
+.workspace .drawing-settings .tool-flyout {
+  min-width: 230px;
+  padding: 10px;
+  gap: 6px;
+}
+.drawing-settings .snap-control {
+  font-size: 13px;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+.workspace
+  :is(.document-actions, .view-disclosure .tool-flyout, .board-context-menu)
+  button {
+  gap: 10px;
+  white-space: normal;
+}
+.workspace .view-disclosure .tool-flyout {
+  width: 245px;
+}
+.workspace .board-context-menu {
+  width: min(226px, calc(100vw - 16px));
+  overscroll-behavior: contain;
+}
+.workspace .board-context-menu button svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.workspace .board-context-menu button[data-action="delete"] {
+  color: var(--danger);
 }

@@ -98,46 +98,156 @@
   padding: 20px;
   flex: 1;
 }
-.sc-library input {
-  flex: 1;
-  min-width: 168px;
+.sc-filters,
+.sc-subjects {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.sc-search {
+  flex: 1 1 228px;
+  position: relative;
+}
+.sc-search svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--nb-muted);
+  pointer-events: none;
+}
+.sc-library .sc-search input {
+  width: 100%;
+  padding-left: 38px;
+}
+.sc-subjects {
+  justify-content: start;
 }
 .sc-catalog {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 12px;
-  margin-top: 20px;
+  margin-top: 18px;
 }
 .sc-catalog > div {
   position: relative;
 }
 .science-room .sc-item {
   display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 26px;
   align-content: start;
-  gap: 6px;
+  justify-content: stretch;
+  gap: 2px 12px;
   width: 100%;
   height: 100%;
   text-align: left;
-  padding: 16px 42px 16px 16px;
+  padding: 15px 16px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-radius: 12px;
   font-weight: 400;
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s;
 }
 .sc-item strong {
-  font-size: 17px;
+  font-size: 16px;
+  line-height: 1.4;
+  grid-column: 2;
 }
 .sc-item small {
-  color: var(--sc-accent);
-  font-weight: 650;
+  color: var(--nb-brand-hover);
+  font-size: 12px;
+  font-weight: 600;
+  grid-column: 2;
 }
 .sc-item span {
   color: var(--nb-muted);
+  grid-column: 1/-1;
+  margin-top: 8px;
+  text-wrap: pretty;
 }
-.science-room .sc-star {
+.sc-icon {
+  grid-row: 1/3;
+  align-self: start;
+  padding: 8px;
+  border-radius: 12px;
+  color: #b2273b;
+  background: #ffecee;
+}
+:is([data-tool="incline"], [data-tool="gas"], [data-tool="circuit"]) .sc-icon {
+  color: #a85008;
+  background: #fff1d8;
+}
+:is(
+    [data-tool="pendulum"],
+    [data-tool="traveling"],
+    [data-tool="lens"],
+    [data-tool="apparatus"]
+  )
+  .sc-icon {
+  color: #08796e;
+  background: #dff6ef;
+}
+:is(
+    [data-tool="standing"],
+    [data-tool="refraction"],
+    [data-tool="magnetic"],
+    [data-tool="math"]
+  )
+  .sc-icon {
+  color: #295fb4;
+  background: #e7f1ff;
+}
+:is([data-tool="spring"], [data-tool="electric"], [data-tool="constants"])
+  .sc-icon {
+  color: #7140b2;
+  background: #f1eaff;
+}
+.science-room .sc-item:hover {
+  border-color: #dba0aa;
+  background: var(--nb-paper);
+  box-shadow: 0 3px 12px #54242c10;
+}
+.science-room button.sc-star {
   position: absolute;
   top: 6px;
   right: 6px;
-  font-size: 20px;
+  min-width: 38px;
+  padding: 6px;
+  color: var(--nb-muted);
   border: none;
-  padding: 3px 9px;
+  background: transparent;
+}
+.science-room button.sc-star:hover,
+.science-room .sc-star[aria-pressed="true"] {
+  background: #fff1d8;
+  color: #ac550a;
+}
+.sc-empty {
+  padding: 24px 8px;
+  text-align: center;
+}
+@media (max-width: 530px) {
+  .sc-subjects {
+    gap: 6px;
+  }
+  .science-room .sc-subjects button {
+    font-size: 13px;
+    padding: 6px 9px;
+  }
+  .sc-library .sc-search input {
+    font-size: 16px;
+  }
+  .sc-catalog {
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .science-room .sc-item {
+    padding: 13px;
+    column-gap: 9px;
+  }
 }
 .sc-model {
   display: grid;

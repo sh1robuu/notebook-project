@@ -109,7 +109,9 @@ function oscillator(pend: boolean): Model {
     id: pend ? "pendulum" : "spring",
     group: "Dao động",
     title: pend ? "Con lắc đơn" : "Con lắc lò xo",
-    objective: "Khảo sát chu kỳ và li độ khi thả từ biên.",
+    objective: pend
+      ? "Thay đổi chiều dài dây để xem chu kỳ con lắc thay đổi ra sao."
+      : "Khảo sát chu kỳ dao động khi thay đổi khối lượng và độ cứng của lò xo.",
     assumptions: pend
       ? "Góc nhỏ ≤ 12°, sai số chu kỳ dưới 0,3%. Không ma sát."
       : "Lực cản tuyến tính, β = b/(2m) < ω₀. Vận tốc xanh, gia tốc đỏ.",
@@ -157,7 +159,9 @@ function waves(standing: boolean): Model {
     id: standing ? "standing" : "traveling",
     group: "Sóng",
     title: standing ? "Sóng dừng" : "Sóng truyền",
-    objective: "Theo dõi li độ tại điểm màu cam trên đoạn dây dài 12 m.",
+    objective: standing
+      ? "Quan sát vị trí các nút và bụng sóng khi đổi bậc dao động."
+      : "Theo dõi điểm màu cam khi sóng truyền dọc theo dây.",
     assumptions: standing
       ? "Nút đỏ, bụng xanh. Đầu trái cố định. Tốc độ sóng thành phần thay đổi theo tần số ở cùng bậc."
       : "Sóng truyền theo chiều +x. Độ lệch pha so với x = 0 là kx. Trục đứng phóng đại.",

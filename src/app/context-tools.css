@@ -46,6 +46,8 @@ dialog.context-panel :is(button, select, input:not([type="checkbox"])) {
 
 dialog.context-panel button {
   padding: 4px 9px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 dialog.context-panel button.context-panel-close {
@@ -132,13 +134,51 @@ dialog.export-panel {
   width: min(510px, calc(100vw - 24px));
 }
 
+.workspace .tool-flyout.document-actions {
+  display: grid;
+  width: 202px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.workspace .extra-ink > .extra-swatches {
+  left: auto;
+  right: 0;
+}
+
+@media (max-width: 755px) and (max-height: 560px) {
+  /* A submenu below the expanded drawing controls can fall off a short screen. */
+  .workspace
+    .drawing-bar
+    .drawing-extra
+    .adaptive-content
+    :is(.drawing-settings, .shapes-disclosure, .math-tools)
+    > :is(.tool-flyout, .math-tool-list) {
+    position: fixed;
+    inset: calc(var(--app-command-height) + var(--app-tools-height) + 6px) auto
+      auto 8px;
+    max-height: calc(
+      100dvh - var(--app-command-height) - var(--app-tools-height) - 14px
+    );
+    overflow: auto;
+  }
+}
+
 .context-panel .export-fields {
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 
 .context-panel .export-fields :is(select, input) {
   min-width: 0;
   max-width: 100%;
+}
+
+@media (max-width: 410px) {
+  .export-fields label:has(> select) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
 }
 
 .equation-panel textarea {
@@ -314,7 +354,9 @@ dialog.context-panel.word-dialog {
 }
 
 .workspace .math-tool-list button {
-  min-height: 32px;
+  justify-content:flex-start;
+  gap:10px;
+  min-height:36px;
   border-color: transparent;
   background: transparent;
   text-align: start;

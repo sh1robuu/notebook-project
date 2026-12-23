@@ -57,6 +57,7 @@ export function PresentationControls({ session }: { session: LessonSession }) {
               })
             }
           >
+            <Icon name="notebook" />
             {hidden.pages ? "Hiện công cụ trang" : "Ẩn công cụ trang"}
           </button>
           <button
@@ -67,6 +68,7 @@ export function PresentationControls({ session }: { session: LessonSession }) {
               })
             }
           >
+            <Icon name="scratch" />
             {hidden.scratch ? "Hiện công cụ bảng nháp" : "Ẩn công cụ bảng nháp"}
           </button>
         </div>

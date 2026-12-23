@@ -27,16 +27,22 @@ export default function MathPanel({
     const node = dialog.current;
     const opener = document.activeElement;
     node?.showModal();
+    if (
+      request.kind === "calculator" &&
+      window.matchMedia("(pointer:coarse)").matches
+    )
+      return cleanup;
     node
       ?.querySelector<HTMLInputElement>("input.math-input")
       ?.focus({ preventScroll: true });
-    return () => {
+    return cleanup;
+    function cleanup() {
       worker.close();
       if (node?.open) node.close();
       if (opener instanceof HTMLElement && opener.isConnected)
         opener.focus({ preventScroll: true });
-    };
-  }, [worker]);
+    }
+  }, [worker, request.kind]);
   let title: string;
   let panel: ReactNode;
   const original = request.shape?.props.figure;
@@ -74,6 +80,7 @@ export default function MathPanel({
       <Calculator
         worker={worker}
         readOnly={readOnly}
+        onClose={close}
         onInsert={(text) => engine.editing.insertCalculation(text)}
       />
     );

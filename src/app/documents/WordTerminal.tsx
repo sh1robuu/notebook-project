@@ -1,3 +1,4 @@
+import { Icon } from "../Icon.tsx";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import type { BoardEngine } from "../../modules/board/engine.ts";
@@ -406,7 +407,10 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
     shownSources = candidate ? { ...sources, ...candidate.sources } : sources;
   return (
     <>
-      <button onClick={() => show()}>Soạn bài từ Word</button>
+      <button onClick={() => show()}>
+        <Icon name="pen" />
+        Soạn bài từ Word
+      </button>
       <button
         disabled={session.workspace.readOnly}
         onClick={() => {
@@ -414,6 +418,7 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
           picker.current?.click();
         }}
       >
+        <Icon name="scratch" />
         Nhập DOCX
       </button>
       <input

@@ -1,3 +1,4 @@
+import { definiteIntegral } from "./definiteIntegral.ts";
 import { evaluateExpression, parseExpression } from "./expression.ts";
 import type { AngleMode, Calculation, MathResult } from "./types.ts";
 
@@ -7,6 +8,12 @@ export function calculate(
 ): MathResult<Calculation> {
   if (mode !== "RAD" && mode !== "DEG")
     return { status: "invalid", message: "Chọn radian hoặc độ." };
+  if (typeof source === "string" && source.trim().startsWith("∫("))
+    return displayCalculation(
+      source,
+      mode,
+      definiteIntegral(source.trim(), mode),
+    );
   const parsed = parseExpression(source, {
     angleMode: mode,
     allowVariable: false,
@@ -15,6 +22,14 @@ export function calculate(
   const evaluated = evaluateExpression(parsed.value, undefined, {
     remaining: 4096,
   });
+  return displayCalculation(source, mode, evaluated);
+}
+
+function displayCalculation(
+  source: string,
+  mode: AngleMode,
+  evaluated: MathResult<number>,
+): MathResult<Calculation> {
   if (evaluated.status !== "supported") return evaluated;
   const value = evaluated.value;
   // Keep the full binary64 number for continued calculation and round only the display.

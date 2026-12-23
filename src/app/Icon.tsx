@@ -1,5 +1,6 @@
 const paths = {
-  tutor: "M12 7C9 5 6 5 2 5v13c4 0 7 0 10 2 3-2 6-2 10-2v-7M12 7v13M18 2l1.1 3L22 6l-2.9 1-1.1 3-1.1-3L14 6l2.9-1L18 2Z",
+  tutor:
+    "M12 7C9 5 6 5 2 5v13c4 0 7 0 10 2 3-2 6-2 10-2v-7M12 7v13M18 2l1.1 3L22 6l-2.9 1-1.1 3-1.1-3L14 6l2.9-1L18 2Z",
   quiz: "M5 3h14v18H5V3Zm4 5h6m-6 4h6m-6 4h3M3 6h4m-4 5h4m-4 5h4",
   prediction: "M3 20h18M5 20v-6h3v6m3 0V9h3v11m3 0V4h3v16",
   select: "M5 3v17l5-5 4 7 3-2-4-7h7L5 3Z",
@@ -25,6 +26,19 @@ const paths = {
   pagePlus: "M6 3h8l4 4v14H6V3Zm8 0v4h4m-6 4v6m-3-3h6",
   up: "m6 15 6-6 6 6",
   down: "m6 9 6 6 6-6",
+  fitWidth: "M2 5v14M22 5v14M5 12h14M9 8l-4 4 4 4m6-8 4 4-4 4",
+  duplicate:
+    "M5 15H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h9a1 1 0 0 1 1 1v1M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Zm4.5 3.5v6m-3-3h6",
+  moveUp: "M5 4h14M12 20V8m-5 5 5-5 5 5",
+  moveDown: "M5 20h14M12 4v12m-5-5 5 5 5-5",
+  portrait: "M6 3h12v18H6zM10 17h4",
+  landscape: "M3 5h18v14H3zM10 15h4",
+  copy: "M5 15H3V3h12v2M8 8h13v13H8z",
+  cut: "M9 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm0 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm-1-2L21 3M8 8l13 13",
+  paste: "M8 5H5v16h14V5h-3M9 3h6v4H9zM9 12h6m-6 4h4",
+  all: "M7 3H3v4m0 3v4m0 3v4h4m3 0h4m3 0h4v-4m0-3v-4m0-3V3h-4m-3 0h-4M8 8h8v8H8z",
+  group: "M3 3h18v18H3zM7 7h6v6H7zm9 4h1v6h-6v-1",
+  ungroup: "M3 7V3h4m10 0h4v4M3 17v4h4m10 0h4v-4M7 7h6v6H7zm9 4h1v6h-6v-1",
   trash: "M4 7h16M10 7V4h4v3m4 0-1 13H7L6 7m4 4v5m4-5v5",
   fit: "M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5",
   check: "m5 12 4 4L19 6",
@@ -38,6 +52,8 @@ const paths = {
   notebook:
     "M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 0v18m4-13h5m-5 4h5",
   simulation: "M4 5h16v14H4V5Zm2 3h12m-8 3 5 3-5 3v-6Z",
+  variation: 'M3 4h18v16H3zM3 9h18M8 4v16m3-4 6-4m-3 0h3v3',
+  calculator: 'M6 2h12q2 0 2 2v16q0 2-2 2H6q-2 0-2-2V4q0-2 2-2ZM8 6h8v3H8zM8 13h.2m3.8 0h.2m3.8 0h.2M8 17h.2m3.8 0h.2m3.8 0h.2',
   graph: "M4 3v17h17M7 14l4-7 4 9 5-12",
   documents: "M8 5V3h9l4 4v12h-3m-2-16v5h5M4 7h8l5 5v9H4Zm8 0v6h5M7 17h6",
   slides: "M3 4h18M5 4v11h14V4M12 15v5m-4 1 4-3 4 3m-7-9 4-3-4-3Z",

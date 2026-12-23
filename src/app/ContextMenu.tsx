@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { Icon } from "./Icon.tsx";
+import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import type { BoardEngine } from "../modules/board/engine.ts";
 export function ContextMenu({ engine }: { engine: BoardEngine }) {
   const [position, setPosition] = useState<{ x: number; y: number } | null>(
@@ -7,12 +8,20 @@ export function ContextMenu({ engine }: { engine: BoardEngine }) {
     ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     return engine.editing.onContextMenu((point) => {
-      setPosition({
-        x: Math.max(8, Math.min(point.x, window.innerWidth - 210)),
-        y: Math.max(8, Math.min(point.y, window.innerHeight - 360)),
-      });
+      setPosition({ x: point.x, y: point.y });
     });
   }, [engine]);
+  useLayoutEffect(() => {
+    const menu = ref.current;
+    if (!menu || !position) return;
+    const fit = () => {
+      menu.style.left = `${Math.max(8, Math.min(position.x, window.innerWidth - menu.offsetWidth - 8))}px`;
+      menu.style.top = `${Math.max(8, Math.min(position.y, window.innerHeight - menu.offsetHeight - 8))}px`;
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [position]);
   useEffect(() => {
     if (!position) return;
     ref.current
@@ -78,12 +87,24 @@ export function ContextMenu({ engine }: { engine: BoardEngine }) {
         <button
           key={c.id}
           role="menuitem"
+          data-action={c.id}
           disabled={!c.enabled}
           onClick={() => {
             setPosition(null);
             engine.commands.execute(c.id);
           }}
         >
+          <Icon
+            name={
+              c.id === "delete"
+                ? "trash"
+                : c.id === "front"
+                  ? "moveUp"
+                  : c.id === "back"
+                    ? "moveDown"
+                    : (c.id as Parameters<typeof Icon>[0]["name"])
+            }
+          />
           {c.label}
         </button>
       ))}

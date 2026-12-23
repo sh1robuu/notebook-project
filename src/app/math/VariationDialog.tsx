@@ -139,7 +139,10 @@ export function VariationDialog({
           aria-label="Ví dụ"
           value=""
           onChange={(event) => {
-            if (event.target.value) setSource(event.target.value);
+            if (event.target.value) {
+              setSource(event.target.value);
+              setNotice("");
+            }
           }}
         >
           <option value="">Chọn ví dụ</option>

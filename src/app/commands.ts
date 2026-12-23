@@ -197,6 +197,8 @@ export class CommandRegistry {
       (e) => {
         if (e.isComposing || this.#composing || e.keyCode === 229) return;
         const target = e.target instanceof Element ? e.target : null;
+        // SVG buttons rely on their own key handlers. Native buttons still activate by default.
+        if (target?.closest('dialog svg [role="button"]')) return;
         if (
           (e.key === "Enter" || e.key === " ") &&
           target?.closest('button,a[href],summary,[role="button"]')

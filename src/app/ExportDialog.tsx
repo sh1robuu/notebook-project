@@ -1,3 +1,4 @@
+import { Icon } from "./Icon.tsx";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useValue } from "tldraw";
@@ -145,6 +146,7 @@ export function ExportDialog({ engine }: { engine: BoardEngine }) {
           setMissingPreviews([]);
         }}
       >
+        <Icon name="download" />
         Xuất
       </button>
       {createPortal(

@@ -1,3 +1,4 @@
+import { Icon } from "../Icon.tsx";
 import {
   useCallback,
   useEffect,
@@ -193,6 +194,7 @@ export function PptxImport({ engine }: { engine: BoardEngine }) {
         disabled={session.workspace.readOnly || ui.presentation}
         onClick={() => setOpen(true)}
       >
+        <Icon name="slides" />
         Nhập PowerPoint
       </button>
       {createPortal(

@@ -1,3 +1,4 @@
+import { Icon } from "./Icon.tsx";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import type { BoardEngine } from "../modules/board/engine.ts";
@@ -183,6 +184,7 @@ export function PdfImport({ engine }: { engine: BoardEngine }) {
           setOpen(true);
         }}
       >
+        <Icon name="portrait" />
         Nhập PDF
       </button>
       {createPortal(

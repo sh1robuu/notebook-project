@@ -147,3 +147,42 @@ test("teacher annotates a paused checkpoint and exports a PDF", async ({
   await d.saveAs("tmp/s14/annotation.pdf");
   expect(await d.failure()).toBeNull();
 });
+
+test("catalog labels stay within their cards at every width", async ({
+  page: p,
+}) => {
+  await openBoard(p);
+  await enter(p);
+  const room = p.getByRole("dialog", { name: "Phòng khoa học" });
+  const cards = room.locator("[data-tool]");
+  await expect(cards).toHaveCount(16);
+  await p.evaluate(() => document.fonts.ready);
+  for (const width of [1263, 1024, 850, 768, 680, 390, 320]) {
+    await p.setViewportSize({ width, height: width < 680 ? 740 : 939 });
+    const clipped = await room.evaluate((node) =>
+      [
+        ...node.querySelectorAll<HTMLElement>(
+          ".sc-library,.sc-catalog,.sc-item,.sc-item strong,.sc-item span,.sc-item small",
+        ),
+      ]
+        .filter(
+          (el) =>
+            el.scrollWidth > el.clientWidth + 1 ||
+            (el.closest(".sc-item") && el.scrollHeight > el.clientHeight + 1),
+        )
+        .map(
+          (el) =>
+            el.closest("[data-tool]")?.getAttribute("data-tool") ||
+            el.className,
+        ),
+    );
+    expect(clipped, "width " + width).toEqual([]);
+  }
+  await expect(cards.locator("svg[aria-hidden=true]")).toHaveCount(16);
+  await room.getByRole("searchbox").fill("duong suc");
+  await expect(cards).toHaveCount(2);
+  await b(p, "Yêu thích Đường sức từ").click();
+  await b(p, "Yêu thích").click();
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toHaveAttribute("data-tool", "magnetic");
+});

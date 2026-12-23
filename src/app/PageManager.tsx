@@ -15,6 +15,7 @@ import type { ReactNode } from "react";
 import { useValue } from "tldraw";
 import type { TLPageId } from "tldraw";
 import type { BoardEngine } from "../modules/board/engine.ts";
+import { paperColors } from "../modules/board/pages.ts";
 import { MAX_PAGES } from "../modules/workspace/contracts.ts";
 import { validatePaper } from "../modules/workspace/lesson-view.ts";
 import type { Paper } from "../modules/workspace/lesson-view.ts";
@@ -461,22 +462,37 @@ function PageSettings({ ui }: { ui: PageUI }) {
         <Icon name="more" />
       </summary>
       <div className="page-settings">
-        <strong>Trang {index + 1}</strong>
+        <div className="page-settings-heading">
+          <Icon name="notebook" />
+          <strong>Trang {index + 1}</strong>
+          <PageButton
+            name="Đóng cài đặt trang"
+            icon="close"
+            onClick={() => {
+              if (details.current) details.current.open = false;
+              summary.current?.focus();
+            }}
+          />
+        </div>
         <div className="page-settings-actions">
           <button
             type="button"
+            title="Vừa chiều rộng trang"
+            aria-label="Vừa chiều rộng trang"
             onClick={() => {
               engine.cancel();
               engine.pages.fitWidth();
             }}
           >
-            Vừa chiều rộng trang
+            <Icon name="fitWidth" />
+            Vừa chiều rộng
           </button>
           <button
             type="button"
             disabled={readonly || pages.length >= MAX_PAGES}
             onClick={() => engine.pages.duplicate()}
           >
+            <Icon name="duplicate" />
             Nhân bản trang
           </button>
           <button
@@ -484,151 +500,179 @@ function PageSettings({ ui }: { ui: PageUI }) {
             disabled={readonly || index === 0}
             onClick={() => engine.pages.move(-1)}
           >
-            Chuyển trang lên
+            <Icon name="moveUp" />
+            Chuyển lên
           </button>
           <button
             type="button"
             disabled={readonly || index === pages.length - 1}
             onClick={() => engine.pages.move(1)}
           >
-            Chuyển trang xuống
-          </button>
-          <button
-            type="button"
-            disabled={readonly || pages.length === 1}
-            onClick={() => confirmDelete(current.id)}
-          >
-            Xóa trang
+            <Icon name="moveDown" />
+            Chuyển xuống
           </button>
         </div>
-        <label>
-          Kiểu giấy
-          <select
-            aria-label="Kiểu giấy"
-            disabled={paperDisabled}
-            value={paper.pattern ?? "blank"}
-            onChange={(event) => {
-              const pattern = event.target.value as
-                "blank" | NonNullable<Paper["pattern"]>;
-              engine.pages.paper({
-                pattern: pattern === "blank" ? undefined : pattern,
-                titleGuide: pattern === "ruled" && !!paper.titleGuide,
-              });
-            }}
-          >
-            <option value="blank">Giấy trắng trơn</option>
-            <option value="ruled">Kẻ ngang</option>
-            <option value="grid">Ô vuông</option>
-            <option value="dotted">Chấm bi</option>
-          </select>
-        </label>
-        {paper.pattern === "ruled" ? (
+        <div className="page-paper-fields">
           <label>
-            Khung tiêu đề
-            <input
-              type="checkbox"
-              checked={!!paper.titleGuide}
-              disabled={paperDisabled}
-              onChange={(event) =>
-                engine.pages.paper({ titleGuide: event.target.checked })
-              }
-            />
+            Kiểu giấy
+            <span className="paper-choice">
+              <span
+                aria-hidden="true"
+                data-pattern={paper.pattern ?? "blank"}
+              />
+              <select
+                aria-label="Kiểu giấy"
+                disabled={paperDisabled}
+                value={paper.pattern ?? "blank"}
+                onChange={(event) => {
+                  const pattern = event.target.value as
+                    "blank" | NonNullable<Paper["pattern"]>;
+                  engine.pages.paper({
+                    pattern: pattern === "blank" ? undefined : pattern,
+                    titleGuide: pattern === "ruled" && !!paper.titleGuide,
+                  });
+                }}
+              >
+                <option value="blank">Giấy trắng trơn</option>
+                <option value="ruled">Kẻ ngang</option>
+                <option value="grid">Ô vuông</option>
+                <option value="dotted">Chấm bi</option>
+              </select>
+            </span>
           </label>
-        ) : null}
-        <label>
-          Màu giấy
-          <select
-            aria-label="Màu giấy"
-            disabled={paperDisabled}
-            value={paper.color}
-            onChange={(event) =>
-              engine.pages.paper({
-                color: event.target.value as Paper["color"],
-              })
+          {paper.pattern === "ruled" ? (
+            <label>
+              Khung tiêu đề
+              <input
+                type="checkbox"
+                className="editor-switch"
+                checked={!!paper.titleGuide}
+                disabled={paperDisabled}
+                onChange={(event) =>
+                  engine.pages.paper({ titleGuide: event.target.checked })
+                }
+              />
+            </label>
+          ) : null}
+          <label>
+            Màu giấy
+            <span className="paper-choice">
+              <span
+                aria-hidden="true"
+                style={{ backgroundColor: paperColors[paper.color] }}
+              />
+              <select
+                aria-label="Màu giấy"
+                disabled={paperDisabled}
+                value={paper.color}
+                onChange={(event) =>
+                  engine.pages.paper({
+                    color: event.target.value as Paper["color"],
+                  })
+                }
+              >
+                <option value="white">Trắng</option>
+                <option value="dark">Tối</option>
+                <option value="green">Xanh lá</option>
+              </select>
+            </span>
+          </label>
+          <label>
+            Khổ giấy
+            <select
+              aria-label="Khổ giấy"
+              disabled={paperDisabled}
+              value={
+                paper.kind !== "blank"
+                  ? paper.kind
+                  : Math.min(paper.width, paper.height) === 794
+                    ? "a4"
+                    : "board"
+              }
+              onChange={(event) => {
+                const [longEdge, shortEdge] =
+                  event.target.value === "a4" ? [1123, 794] : [1280, 960];
+                engine.pages.paper(
+                  paper.width < paper.height
+                    ? { width: shortEdge, height: longEdge }
+                    : { width: longEdge, height: shortEdge },
+                );
+              }}
+            >
+              {paper.kind !== "blank" ? (
+                <option value={paper.kind}>
+                  {paper.kind === "pdf" ? "PDF" : "Trang chiếu"} ·{" "}
+                  {Math.round(paper.width)} × {Math.round(paper.height)}
+                </option>
+              ) : null}
+              <option value="board">Bảng · 1280 × 960</option>
+              <option value="a4">A4 · 1123 × 794</option>
+            </select>
+          </label>
+          <label>
+            Hướng giấy
+            <span className="paper-choice">
+              <Icon
+                name={paper.width >= paper.height ? "landscape" : "portrait"}
+              />
+              <select
+                aria-label="Hướng giấy"
+                disabled={paperDisabled}
+                value={paper.width >= paper.height ? "landscape" : "portrait"}
+                onChange={(event) => {
+                  if (
+                    (event.target.value === "landscape") !==
+                    paper.width >= paper.height
+                  )
+                    engine.pages.paper({
+                      width: paper.height,
+                      height: paper.width,
+                    });
+                }}
+              >
+                <option value="landscape">Ngang</option>
+                <option value="portrait">Dọc</option>
+              </select>
+            </span>
+          </label>
+          {paper.kind === "blank" ? (
+            <p>
+              Đường kẻ chỉ hiện trong bài giảng, không xuất ra PDF hoặc PNG.
+            </p>
+          ) : (
+            <p>Trang nhập từ tài liệu giữ nguyên định dạng gốc.</p>
+          )}
+        </div>
+        <label className="page-extension">
+          <span>
+            Vuốt để thêm trang
+            <small>Vuốt lên ở trang cuối để thêm trang trắng.</small>
+          </span>
+          <input
+            className="editor-switch"
+            type="checkbox"
+            aria-label="Vuốt để thêm trang"
+            disabled={
+              paperDisabled ||
+              index !== pages.length - 1 ||
+              pages.length >= MAX_PAGES
             }
-          >
-            <option value="white">Trắng</option>
-            <option value="dark">Tối</option>
-            <option value="green">Xanh lá</option>
-          </select>
-        </label>
-        <label>
-          Khổ giấy
-          <select
-            aria-label="Khổ giấy"
-            disabled={paperDisabled}
-            value={
-              paper.kind !== "blank"
-                ? paper.kind
-                : Math.min(paper.width, paper.height) === 794
-                  ? "a4"
-                  : "board"
-            }
-            onChange={(event) =>
-              engine.pages.paper(
-                event.target.value === "a4"
-                  ? { width: 1123, height: 794 }
-                  : { width: 1280, height: 960 },
-              )
-            }
-          >
-            {paper.kind !== "blank" ? (
-              <option value={paper.kind}>
-                {paper.kind === "pdf" ? "PDF" : "Trang chiếu"} ·{" "}
-                {Math.round(paper.width)} × {Math.round(paper.height)}
-              </option>
-            ) : null}
-            <option value="board">Bảng · 1280 × 960</option>
-            <option value="a4">A4 · 1123 × 794</option>
-          </select>
-        </label>
-        <label>
-          Hướng giấy
-          <select
-            aria-label="Hướng giấy"
-            disabled={paperDisabled}
-            value={paper.width >= paper.height ? "landscape" : "portrait"}
+            checked={state.extension}
             onChange={(event) => {
-              if (
-                (event.target.value === "landscape") !==
-                paper.width >= paper.height
-              )
-                engine.pages.paper({
-                  width: paper.height,
-                  height: paper.width,
-                });
+              session.activate("main");
+              session.armExtension(event.target.checked);
             }}
-          >
-            <option value="landscape">Ngang</option>
-            <option value="portrait">Dọc</option>
-          </select>
+          />
         </label>
-        {paper.kind === "blank" ? (
-          <p>
-            Các đường kẻ được lưu cùng bài giảng. Khi xuất PDF hoặc PNG, chỉ màu
-            giấy được giữ lại.
-          </p>
-        ) : null}
         <button
           type="button"
-          disabled={
-            paperDisabled ||
-            index !== pages.length - 1 ||
-            pages.length >= MAX_PAGES
-          }
-          aria-pressed={state.extension}
-          onClick={() => {
-            session.activate("main");
-            session.armExtension(!state.extension);
-            if (details.current) details.current.open = false;
-            summary.current?.focus();
-          }}
+          className="page-remove"
+          disabled={readonly || pages.length === 1}
+          onClick={() => confirmDelete(current.id)}
         >
-          {state.extension
-            ? "Tắt vuốt để thêm trang"
-            : "Bật vuốt để thêm trang"}
+          <Icon name="trash" />
+          Xóa trang
         </button>
-        <p>Bật tùy chọn này rồi vuốt lên ở trang cuối để thêm trang trắng.</p>
       </div>
     </details>
   );

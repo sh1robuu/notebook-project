@@ -47,6 +47,7 @@ export function MathTools({
                 editing.openMath(kind);
               }}
             >
+              <Icon name={kind} />
               {label}
             </button>
           ))}

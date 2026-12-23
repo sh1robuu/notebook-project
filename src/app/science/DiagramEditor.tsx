@@ -405,7 +405,10 @@ export default function DiagramEditor({
               tabIndex={0}
               onClick={() => choose(0, i)}
               onKeyDown={(e) => {
-                if (e.key === "Enter") choose(0, i);
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  choose(0, i);
+                }
               }}
             >
               <path d={line} stroke="transparent" strokeWidth={16} />

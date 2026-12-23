@@ -374,6 +374,7 @@ function DrawingSettings({ engine }: { engine: BoardEngine }) {
         <label className="snap-control">
           <input
             type="checkbox"
+            className="editor-switch"
             checked={snap}
             onChange={(event) => engine.editing.setSnap(event.target.checked)}
           />{" "}

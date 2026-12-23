@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { TLShapeId } from "tldraw";
+import { CatalogIcon } from "./CatalogIcon.tsx";
 import type { BoardEngine } from "../../modules/board/engine.ts";
 import { checkpoint } from "../../modules/science/checkpoint.ts";
 import type { Checkpoint } from "../../modules/science/checkpoint.ts";
@@ -280,7 +281,7 @@ export default function Studio({
         if (
           e.code === "Space" &&
           !(e.target as HTMLElement).closest(
-            "input,select,textarea,button,summary",
+            'input,select,textarea,button,summary,[role="button"]',
           )
         ) {
           e.preventDefault();
@@ -323,23 +324,44 @@ export default function Studio({
           </p>
         ) : (
           <div className="sc-library">
-            <div className="sc-flex">
-              <input
-                type="search"
-                aria-label="Tìm công cụ"
-                placeholder="Tìm thí nghiệm, dụng cụ…"
-                value={search}
-                onChange={(e) => query(e.target.value)}
-              />
-              {subjects.map((s, i) => (
-                <button
-                  key={s}
-                  aria-pressed={pref.subject === i}
-                  onClick={() => prefer({ ...pref, subject: i })}
+            <div className="sc-filters">
+              <label className="sc-search">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  aria-hidden="true"
                 >
-                  {s}
-                </button>
-              ))}
+                  <circle cx="10" cy="10" r="7" />
+                  <path d="m15 15 6 6" />
+                </svg>{" "}
+                <input
+                  type="search"
+                  aria-label="Tìm công cụ"
+                  placeholder="Tìm thí nghiệm, dụng cụ…"
+                  value={search}
+                  onChange={(e) => query(e.target.value)}
+                />
+              </label>
+              <div
+                className="sc-subjects"
+                role="group"
+                aria-label="Lọc công cụ"
+              >
+                {subjects.map((s, i) => (
+                  <button
+                    key={s}
+                    aria-pressed={pref.subject === i}
+                    onClick={() => prefer({ ...pref, subject: i })}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
             </div>
             <div className="sc-catalog">
               {catalog.map((t) => {
@@ -351,7 +373,7 @@ export default function Studio({
                       data-tool={t.id}
                       onClick={() => open(t.id)}
                     >
-                      <small>{t.group}</small>
+                      <CatalogIcon id={t.id} /> <small>{t.group}</small>
                       <strong>{t.title}</strong>
                       <span>{t.detail}</span>
                     </button>
@@ -368,14 +390,41 @@ export default function Studio({
                         })
                       }
                     >
-                      {starred ? "★" : "☆"}
+                      <svg
+                        aria-hidden="true"
+                        width="19"
+                        height="19"
+                        viewBox="0 0 24 24"
+                        fill={starred ? "currentColor" : "none"}
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinejoin="round"
+                      >
+                        <path d="m12 2 3 6.4 7 1-5 5 .95 7L12 18l-6 3.4 1-7-5-5 7-1Z" />
+                      </svg>
                     </button>
                   </div>
                 );
               })}
             </div>
             {!catalog.length && (
-              <p>Không có công cụ phù hợp. Chọn Tất cả để xem danh mục.</p>
+              <div className="sc-empty" role="status">
+                <p>
+                  {search.trim()
+                    ? "Không tìm thấy công cụ nào. Thử từ khóa khác hoặc bỏ bộ lọc."
+                    : pref.subject === 5
+                      ? "Bạn chưa có mục yêu thích. Chọn ngôi sao trên thẻ để lưu công cụ."
+                      : "Bạn chưa mở công cụ nào gần đây."}
+                </p>
+                <button
+                  onClick={() => {
+                    query("");
+                    prefer({ ...pref, subject: 0 });
+                  }}
+                >
+                  Xem tất cả công cụ
+                </button>
+              </div>
             )}
           </div>
         )
