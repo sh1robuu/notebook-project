@@ -105,3 +105,45 @@ test("circuit checkpoint, undo redo and independent flat copy", async ({
   expect(shapes).toHaveLength(2);
   expect(shapes.filter((s) => s.meta.science)).toHaveLength(1);
 });
+
+test("teacher annotates a paused checkpoint and exports a PDF", async ({
+  page: p,
+}) => {
+  await openBoard(p);
+  await enter(p);
+  await p.locator("[data-tool=motion]").click();
+  await b(p, "Đặt lại thời gian").click();
+  const angle = p.locator("[data-param=angle]");
+  await angle.fill("95");
+  await expect(b(p, "Chèn vào trang")).toBeDisabled();
+  await angle.fill("35");
+  await b(p, "Chèn vào trang").click();
+  await expect(p.locator(".science-room")).toBeHidden();
+  await b(p, "Pen").click();
+  const box = (await p.getByTestId("board").boundingBox())!;
+  const x = box.x + box.width / 2,
+    y = box.y + box.height / 2;
+  await p.mouse.move(x - 90, y - 30);
+  await p.mouse.down();
+  await p.mouse.move(x + 90, y + 30, { steps: 20 });
+  await p.mouse.up();
+  await saved(p);
+  await p.screenshot({ path: "tmp/s14/annotation.png" });
+  const doc = (await decodeArchive(await downloaded(p))).document;
+  expect(
+    Object.values(doc.store).some(
+      (s) => s.typeName === "shape" && s.type === "draw",
+    ),
+  ).toBeTruthy();
+  await b(p, "Documents").click();
+  await p
+    .getByRole("button", { name: /^(Export|Xuất)/ })
+    .first()
+    .click();
+  await p.getByLabel("Export format", { exact: true }).selectOption("pdf");
+  const ev = p.waitForEvent("download");
+  await b(p, "Prepare export").click();
+  const d = await ev;
+  await d.saveAs("tmp/s14/annotation.pdf");
+  expect(await d.failure()).toBeNull();
+});
