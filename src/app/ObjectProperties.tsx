@@ -19,6 +19,20 @@ export function ObjectProperties({ engine }: { engine: BoardEngine }) {
           : `${selected.length} selected`}
       </h2>
       <div className="object-actions">
+        {single?.type === "image" && !!single.meta.science && (
+          <button
+            disabled={single.isLocked}
+            onClick={() =>
+              engine.pages.editor
+                .getContainer()
+                .dispatchEvent(
+                  new CustomEvent("science-edit", { detail: single.id }),
+                )
+            }
+          >
+            Sửa thí nghiệm
+          </button>
+        )}
         <button onClick={() => c.duplicate()} aria-label="Duplicate">
           Duplicate
         </button>

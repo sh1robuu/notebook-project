@@ -1,0 +1,279 @@
+.science-room {
+  --teal: #09685e;
+  --edge: #d8e3e8;
+  box-sizing: border-box;
+  color: #16344a;
+  background: white;
+  max-width: 98vw;
+  width: 1180px;
+  height: min(90dvh, 900px);
+  max-height: 98dvh;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  padding: 0;
+  margin: auto;
+  box-shadow: 0 16px 80px #0c203747;
+  font:
+    14px/1.5 system-ui,
+    sans-serif;
+}
+.science-room[open] {
+  display: flex;
+  flex-direction: column;
+}
+.science-room::backdrop {
+  background: #10273878;
+}
+.science-room * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.science-room :is(button, input, select, textarea) {
+  color: inherit;
+  font: inherit;
+  border: 1px solid #c9d7de;
+  background: white;
+  border-radius: 8px;
+  min-height: 38px;
+  padding: 6px 10px;
+  accent-color: var(--teal);
+}
+.science-room input:is([type="range"], [type="checkbox"]) {
+  min-height: 20px;
+  vertical-align: middle;
+  margin: 0;
+  cursor: pointer;
+  padding: 0;
+}
+.science-room button {
+  cursor: pointer;
+  font-weight: 600;
+}
+.science-room button:hover {
+  background: #edf6f6;
+}
+.science-room button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.science-room :is(.sc-primary, button[aria-pressed="true"]) {
+  background: var(--teal);
+  color: white;
+  border-color: var(--teal);
+}
+.science-room :focus-visible {
+  outline: 3px solid #2686d2;
+  outline-offset: 2px;
+}
+.science-room :is(header, footer, header > div),
+.sc-flex,
+.sc-transport,
+.sc-camera {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.science-room > header,
+.science-room > footer {
+  padding: 12px 20px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--edge);
+}
+.science-room > footer {
+  border: 0;
+  border-top: 1px solid var(--edge);
+  justify-content: flex-end;
+}
+.science-room h2 {
+  font-size: 19px;
+  margin: 0;
+  outline: none !important;
+}
+.science-room [role="alert"] {
+  color: #a23118;
+}
+.sc-library,
+.sc-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px;
+  flex: 1;
+}
+.sc-library input {
+  flex: 1;
+  min-width: 168px;
+}
+.sc-catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+.sc-catalog > div {
+  position: relative;
+}
+.science-room .sc-item {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  text-align: left;
+  padding: 16px 42px 16px 16px;
+  font-weight: 400;
+}
+.sc-item strong {
+  font-size: 17px;
+}
+.sc-item small {
+  color: var(--teal);
+  font-weight: 650;
+}
+.sc-item span {
+  color: #526879;
+}
+.science-room .sc-star {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  font-size: 20px;
+  border: none;
+  padding: 3px 9px;
+}
+.sc-model {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 20px;
+}
+.sc-model aside {
+  border-left: 1px solid var(--edge);
+  padding-left: 16px;
+}
+.sc-model aside p:first-child {
+  margin-top: 0;
+}
+.sc-formula {
+  color: #115d59;
+  background: #ecf6f4;
+  border-radius: 8px;
+  padding: 12px;
+}
+.sc-params label {
+  display: grid;
+  grid-template-columns: 1fr 90px;
+  align-items: center;
+  gap: 5px;
+  margin: 12px 0;
+}
+.sc-params select,
+.sc-params [type="range"] {
+  grid-column: 1/-1;
+  width: 100%;
+}
+.sc-stage {
+  position: relative;
+}
+.sc-stage canvas,
+.sc-body svg[data-scene],
+.sc-body svg[data-plot] {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  touch-action: none;
+}
+.sc-camera {
+  padding: 6px 0;
+}
+.sc-camera button,
+.sc-transport button {
+  padding: 5px 9px;
+}
+.sc-transport {
+  padding: 8px 0;
+  border-block: 1px solid var(--edge);
+}
+.sc-transport input {
+  flex: 1;
+}
+.sc-transport output {
+  font-variant-numeric: tabular-nums;
+  min-width: 62px;
+}
+.sc-readings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding: 14px 0;
+  font-variant-numeric: tabular-nums;
+}
+.sc-readings span,
+.sc-readings b {
+  display: block;
+}
+.sc-readings span {
+  font-size: 13px;
+  color: #526879;
+}
+.sc-readings b {
+  font-size: 16px;
+}
+.sc-predict textarea {
+  display: block;
+  width: 100%;
+}
+.sc-predict label {
+  display: block;
+  margin: 10px 0;
+}
+.sc-body > a {
+  display: block;
+  margin: 16px 0;
+}
+.sc-body > svg[data-scene] {
+  max-height: 58dvh;
+}
+@media (max-width: 850px) {
+  .sc-model {
+    display: block;
+  }
+  .sc-model aside {
+    padding: 12px 0;
+    border: 0;
+  }
+  .science-room {
+    height: 98dvh;
+  }
+  .sc-library,
+  .sc-body {
+    padding: 12px;
+  }
+  .science-room > header,
+  .science-room > footer {
+    padding: 8px;
+    flex-wrap: nowrap;
+  }
+  .science-room h2 {
+    font-size: 16px;
+  }
+  .sc-camera,
+  .sc-transport {
+    gap: 4px;
+  }
+  .sc-camera button,
+  .sc-transport button {
+    font-size: 13px;
+  }
+  .sc-transport input {
+    order: 9;
+    flex-basis: 100%;
+  }
+  .science-room button {
+    min-height: 42px;
+  }
+  .sc-params input[type="range"] {
+    min-height: 30px;
+  }
+}
+@media(min-width:851px){.sc-model{grid-template-rows:minmax(0,1fr)}.sc-model>main,.sc-model>aside{overflow:auto;scrollbar-gutter:stable;padding-right:7px}}

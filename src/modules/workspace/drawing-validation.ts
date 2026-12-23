@@ -1,3 +1,4 @@
+import { bounded, checkpoint } from "../science/checkpoint.ts";
 import type { TLStoreSnapshot } from "tldraw";
 import { b64Vecs } from "@tldraw/tlschema";
 import { lessonSchema as sdkSchema } from "./schema.ts";
@@ -173,6 +174,15 @@ export function validateDrawing(
           "Arrow binding anchor exceeds supported bounds.",
         );
     } else if (record.typeName === "shape") {
+      const science = (record.meta as Record<string, unknown>).science;
+      if (
+        science !== undefined &&
+        (record.type !== "image" ||
+          !bounded(science) ||
+          ((science as { version: number }).version === 1 &&
+            !checkpoint(science)))
+      )
+        throw new WorkspaceError("invalid", "Dữ liệu thí nghiệm không hợp lệ.");
       budget.shapes++;
       shapes[id] = record;
       if (

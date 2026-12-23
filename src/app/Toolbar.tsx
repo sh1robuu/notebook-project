@@ -4,6 +4,7 @@ import type { BoardEngine } from "../modules/board/engine.ts";
 import { Icon } from "./Icon.tsx";
 import { CallerTools } from "./classroom/CallerTools.tsx";
 import { ObjectProperties } from "./ObjectProperties.tsx";
+import { ScienceTools } from "./science/ScienceTools.tsx";
 import { MathTools } from "./math/MathTools.tsx";
 import { InteractiveTools } from "./interactive/InteractiveTools.tsx";
 import { AdaptiveTools } from "./ToolDisclosures.tsx";
@@ -125,6 +126,11 @@ export function Toolbar({ engine }: { engine: BoardEngine }) {
           aria-label="Math and simulations"
         >
           <MathTools engine={engine} request={math} readOnly={readOnly} />
+          <ScienceTools
+            key={"science" + engine.surface + engine.editorEpoch}
+            engine={engine}
+            readOnly={readOnly}
+          />
           <InteractiveTools
             key={engine.surface + ":" + engine.editorEpoch}
             engine={engine}
