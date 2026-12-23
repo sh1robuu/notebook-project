@@ -1,0 +1,62 @@
+.s14-diagram {
+  color: #153944;
+  font: 14px/1.4 system-ui;
+  min-width: 0;
+  width: 100%;
+}
+.s14-diagram .diagram-bar,
+.s14-diagram label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.s14-diagram :is(button, input, select) {
+  padding: 5px 8px;
+  border: 1px solid #acc6ca;
+  background: white;
+  border-radius: 7px;
+  min-height: 34px;
+  color: inherit;
+  font: inherit;
+}
+.s14-diagram input {
+  width: 90px;
+}
+.s14-diagram input[type="color"] {
+  width: 44px;
+}
+.s14-diagram button:disabled {
+  opacity: 0.5;
+}
+.s14-diagram .diagram-add {
+  background: #066760;
+  color: white;
+}
+.s14-diagram svg[data-scene] {
+  display: block;
+  touch-action: none;
+  user-select: none;
+  width: 100%;
+  max-height: 50vh;
+  margin: 8px auto;
+  border: 1px solid #c4dada;
+  border-radius: 10px;
+  background: white;
+}
+.s14-diagram [role="button"] {
+  cursor: pointer;
+}
+.s14-diagram [aria-pressed="true"],
+.s14-diagram [role="button"]:hover {
+  filter: drop-shadow(0 0 4px #15baa8);
+}
+.s14-diagram :focus-visible {
+  outline: 2px solid #007168;
+  outline-offset: 2px;
+}
+.s14-diagram small {
+  display: block;
+  margin-top: 6px;
+  color: #365965;
+}
