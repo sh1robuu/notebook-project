@@ -1,0 +1,66 @@
+{
+  "startedAt": "2026-12-23T01:01:47.469Z",
+  "rooms": 20,
+  "participantsPerRoom": 60,
+  "participants": 1200,
+  "simulatedRttMs": 100,
+  "environment": {
+    "node": "v24.19.0",
+    "os": "Windows_NT 10.0.26200",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12500H",
+    "postgres": "18.6"
+  },
+  "measurement": "Real Fastify injection and PostgreSQL commands with 50 ms per simulated REST direction; real loopback SSE, 50 ms per delivered chunk. Room-final projections measure visibility after each room final acknowledgement. Not hosted performance.",
+  "phases": [
+    {
+      "kind": "quiz",
+      "acknowledgementMs": {
+        "samples": 1200,
+        "p50": 6138.85,
+        "p95": 11483.05,
+        "max": 12404.42
+      },
+      "roomFinalVisibilityAfterAckMs": {
+        "samples": 20,
+        "p50": 718.28,
+        "p95": 939.92,
+        "max": 971.13
+      },
+      "targetP95Ms": 2000,
+      "targetMet": true
+    },
+    {
+      "kind": "prediction",
+      "acknowledgementMs": {
+        "samples": 1200,
+        "p50": 10216.56,
+        "p95": 24998.49,
+        "max": 25607.71
+      },
+      "roomFinalVisibilityAfterAckMs": {
+        "samples": 20,
+        "p50": 485.9,
+        "p95": 1174.59,
+        "max": 1197.41
+      },
+      "targetP95Ms": 2000,
+      "targetMet": true
+    }
+  ],
+  "passed": true,
+  "openStreams": 1220,
+  "reconnectBurst": {
+    "streams": 60,
+    "totalMs": 271.29
+  },
+  "revokedStreamIsolated": true,
+  "pool": {
+    "max": 12,
+    "peakConnections": 12,
+    "peakWaiters": 49
+  },
+  "peakRssBytes": 372674560,
+  "unexpectedClosedStreams": 0,
+  "sampledStreamErrors": [],
+  "finishedAt": "2026-12-23T01:03:21.482Z"
+}

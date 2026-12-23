@@ -144,7 +144,12 @@ export function registerRoomRoutes(
         async (db) => {
           const actor = await teacher(db, request);
           const room = await roomRow(db, id);
-          if (!room || room.owner_id !== actor.id || room.s12_deletion_requested_at) return missingRoom();
+          if (
+            !room ||
+            room.owner_id !== actor.id ||
+            room.s12_deletion_requested_at
+          )
+            return missingRoom();
           return { room: await teacherRoom(db, room, secret) };
         },
         true,
@@ -224,6 +229,156 @@ export function registerRoomRoutes(
     },
   );
 
+  // A room write holds its row lock until commit. Keep competing requests out
+  // of the connection pool so reads and authorization checks can still run.
+  // Stream identity is a scheduling hint only. Each command authenticates anew.
+  const activeRooms = new Set<string>();
+  const liveRooms = new Map<string, { roomId: string; count: number }>();
+  const waiting: { room?: string; start: () => void }[] = [];
+  const concurrency = Math.max(
+    1,
+    Math.floor(((pool.options.max ?? 12) * 2) / 3),
+  );
+  let writing = 0;
+  function dispatch() {
+    while (writing < concurrency) {
+      const index = waiting.findIndex(
+        ({ room }) => !room || !activeRooms.has(room),
+      );
+      if (index < 0) return;
+      const [next] = waiting.splice(index, 1);
+      if (next.room) activeRooms.add(next.room);
+      writing++;
+      next.start();
+    }
+  }
+  app.addHook("onRoute", (route) => {
+    if (
+      route.method !== "POST" ||
+      ![
+        base + "/participant/quiz/commands",
+        base + "/participant/prediction/commands",
+      ].includes(route.url)
+    )
+      return;
+    const handler = route.handler;
+    route.handler = async function (request, reply) {
+      if (waiting.length >= realtimeLimit)
+        throw new RoomError(
+          503,
+          "activity_busy",
+          "Classroom activity is busy. Try again shortly.",
+        );
+      const hash = cookieHash(request, origin, "participant");
+      const room = hash ? liveRooms.get(hash)?.roomId : undefined;
+      await new Promise<void>((start) => {
+        waiting.push({ room, start });
+        dispatch();
+      });
+      try {
+        return await handler.call(this, request, reply);
+      } finally {
+        writing--;
+        if (room) activeRooms.delete(room);
+        dispatch();
+      }
+    };
+  });
+
+  type Subscriber = {
+    id: string;
+    hash: string;
+    cursor: number;
+    resolve: (events: ReplayEvent[]) => void;
+    reject: (error: unknown) => void;
+  };
+  const pending = new Map<string, Subscriber[]>();
+  async function flush(roomId: string, group: Subscriber[]) {
+    pending.delete(roomId);
+    try {
+      const { valid, batches } = await transaction(
+        pool,
+        async (db) => {
+          // Resolve ownership from the authenticated room under participant RLS.
+          // Only the internal roster check uses owner scope, as in quiz scoring.
+          await setScope(db, {
+            actor: "participant",
+            actorId: group[0].id,
+            roomId,
+          });
+          const room = await roomRow(db, roomId);
+          if (
+            !room ||
+            room.state === "archived" ||
+            room.s12_deletion_requested_at
+          )
+            return expiredSession();
+          await setScope(db, {
+            actor: "teacher",
+            actorId: room.owner_id,
+            roomId,
+          });
+          const { rows } = await db.query<{
+            token_hash: string;
+            participant_id: string;
+          }>(
+            `SELECT s.token_hash, s.participant_id
+             FROM public.classroom_participant_sessions s
+             JOIN public.classroom_participants p ON p.room_id = s.room_id AND p.id = s.participant_id
+            WHERE s.room_id = $1 AND s.token_hash = ANY($2::text[])
+              AND s.revoked_at IS NULL AND s.expires_at > statement_timestamp()
+              AND p.removed_at IS NULL`,
+            [roomId, group.map((s) => s.hash)],
+          );
+          const valid = new Map(
+            rows.map((row) => [row.token_hash, row.participant_id]),
+          );
+          const members = group.filter((s) => valid.get(s.hash) === s.id);
+          if (!members.length) return expiredSession();
+          await setScope(db, {
+            actor: "participant",
+            actorId: members[0].id,
+            roomId,
+          });
+          const batches = new Map<number, ReplayEvent[]>();
+          for (const { cursor } of members) {
+            if (!batches.has(cursor))
+              batches.set(
+                cursor,
+                await pollRoom(db, roomId, cursor, members[0].id),
+              );
+          }
+          return { valid, batches };
+        },
+        true,
+      );
+      for (const s of group) {
+        if (valid.get(s.hash) !== s.id)
+          s.reject(new RoomError(401, "session_expired", "Session expired."));
+        else s.resolve(batches.get(s.cursor)!);
+      }
+    } catch (error) {
+      for (const s of group) s.reject(error);
+    }
+  }
+
+  function nextEvents(
+    roomId: string,
+    id: string,
+    hash: string,
+    cursor: number,
+  ) {
+    return new Promise<ReplayEvent[]>((resolve, reject) => {
+      let group = pending.get(roomId);
+      if (!group) {
+        group = [];
+        pending.set(roomId, group);
+        setTimeout(flush, 100, roomId, group).unref();
+      }
+      group.push({ id, hash, cursor, resolve, reject });
+    });
+  }
+
   async function eventBatch(
     request: FastifyRequest,
     roomId: string | undefined,
@@ -241,6 +396,11 @@ export function registerRoomRoutes(
         }
         const actor = await participant(db, request);
         return {
+          member: {
+            roomId: actor.roomId,
+            id: actor.id,
+            hash: cookieHash(request, origin, "participant")!,
+          },
           actor: "participant:" + actor.roomId + ":" + actor.id,
           events: await pollRoom(db, actor.roomId, cursor, actor.id),
         };
@@ -283,6 +443,12 @@ export function registerRoomRoutes(
     const stream = new AbortController();
     streams.add(stream);
     perActor.set(first.actor, count + 1);
+    const member = first.member;
+    if (member)
+      liveRooms.set(member.hash, {
+        roomId: member.roomId,
+        count: (liveRooms.get(member.hash)?.count ?? 0) + 1,
+      });
     const raw = reply.raw;
     function close() {
       stream.abort();
@@ -314,9 +480,12 @@ export function registerRoomRoutes(
       publish(first.events);
       let nextHeartbeat = Date.now() + 10_000;
       while (!stream.signal.aborted) {
-        await delay(1000, undefined, { signal: stream.signal, ref: false });
-        const batch = await eventBatch(request, roomId, cursor);
-        publish(batch.events);
+        await delay(800, undefined, { signal: stream.signal, ref: false });
+        publish(
+          member
+            ? await nextEvents(member.roomId, member.id, member.hash, cursor!)
+            : (await eventBatch(request, roomId, cursor)).events,
+        );
         if (Date.now() >= nextHeartbeat) {
           write("event: heartbeat\ndata: {}\n\n");
           nextHeartbeat = Date.now() + 10_000;
@@ -333,6 +502,10 @@ export function registerRoomRoutes(
       close();
       raw.removeListener("close", close);
       streams.delete(stream);
+      if (member) {
+        const live = liveRooms.get(member.hash);
+        if (live && --live.count === 0) liveRooms.delete(member.hash);
+      }
       const remaining = (perActor.get(first.actor) ?? 1) - 1;
       if (remaining > 0) perActor.set(first.actor, remaining);
       else perActor.delete(first.actor);

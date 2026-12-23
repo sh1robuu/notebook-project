@@ -62,7 +62,7 @@ const report = {
     cpu: os.cpus()[0]?.model,
   },
   measurement:
-    "Real Fastify injection and PostgreSQL commands with 50 ms per simulated REST direction; real loopback SSE, 50 ms per delivered chunk. Twenty room-final projections measure visibility after each room final acknowledgement. Not hosted performance.",
+    "Real Fastify injection and PostgreSQL commands with 50 ms per simulated REST direction; real loopback SSE, 50 ms per delivered chunk. Room-final projections measure visibility after each room final acknowledgement. Not hosted performance.",
   phases: [],
   passed: false,
 };
@@ -112,11 +112,14 @@ async function observe(actor, roomId) {
     { headers: { Cookie: actor.cookie }, signal: controller.signal },
   );
   assert.equal(result.status, 200);
-  let latest = 0,
+  let revoked = false,
+    latest = 0,
     pending = "";
   const decoder = new TextDecoder();
   const feed = {
     controller,
+    expectRevocation: false,
+    get revoked() { return revoked; },
     get latest() {
       return latest;
     },
@@ -139,6 +142,11 @@ async function observe(actor, roomId) {
         while ((boundary = pending.indexOf("\n\n")) >= 0) {
           const frame = pending.slice(0, boundary);
           pending = pending.slice(boundary + 2);
+          if (frame.includes("event: authorization")) {
+            assert(frame.includes('data: {"error":"session_expired"}'));
+            assert(feed.expectRevocation, "unexpected stream authorization loss");
+            revoked = true;
+          }
           if (frame.includes("event: room") || frame.includes("event: reset")) {
             const data = /^data: (.+)$/m.exec(frame);
             if (data) {
@@ -149,6 +157,7 @@ async function observe(actor, roomId) {
           }
         }
       }
+      if (!controller.signal.aborted && !revoked) closedStreams++;
     } catch (error) {
       if (!controller.signal.aborted) {
         closedStreams++;
@@ -403,6 +412,7 @@ try {
   await Promise.all(
     reconnect.map(async ({ actor, room }) => {
       const feed = await observe(actor);
+      actor.feed = feed;
       await feed.waitFor(room.latestAck.revision);
     }),
   );
@@ -410,6 +420,22 @@ try {
     streams: reconnect.length,
     totalMs: Number((performance.now() - start).toFixed(2)),
   };
+  stage = "participant revocation";
+  const sample = rooms[0];
+  const [victim, peer] = sample.actors;
+  await Promise.all([victim, peer].map((a) => a.feed.waitFor(sample.latestAck.revision)));
+  victim.feed.expectRevocation = true;
+  const before = victim.feed.latest;
+  const removed = await rest("/rooms/" + sample.room.id + "/commands", sample.teacher, {
+    type: "removeParticipant", participantId: victim.id,
+  });
+  await peer.feed.waitFor(removed.data.room.revision);
+  const end = performance.now() + 5000;
+  while (!victim.feed.revoked && performance.now() < end) await delay(25);
+  assert.equal(victim.feed.revoked, true);
+  assert.equal(victim.feed.latest, before);
+  assert.equal(peer.feed.revoked, false);
+  report.revokedStreamIsolated = true;
   report.passed =
     report.phases.every((p) => p.targetMet) && closedStreams === 0;
   if (!report.passed) process.exitCode = 1;
