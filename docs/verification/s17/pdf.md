@@ -1,0 +1,7 @@
+# S17 · Cắt trang PDF và chừa khoảng viết
+
+Trong **Tài liệu → Nhập PDF**, chọn tệp, duyệt trang và kéo từ góc này đến góc đối diện. **Chọn cả trang** đặt lại vùng cắt. Bật **Chừa khoảng viết**, chọn vị trí theo chiều cao vùng cắt và độ rộng khoảng trống theo phần trăm chiều rộng ảnh. Vị trí 100% chừa chỗ bên dưới. **Chèn vào bảng hiện tại** dùng bảng đang hoạt động và bật bút. Hai phần ảnh di chuyển độc lập và hoàn tác cùng nhau. Tùy chọn thêm toàn bộ hoặc thay trang trên bảng chính vẫn dùng luồng lưu PDF gốc.
+
+Đối chiếu [NR-NB-008](../../research/noterenderer-feature-catalog.md) và [tổng hợp hướng dẫn, mục 33–36 và 40](../../research/noterenderer-deep-audit.md) về ghi chú và chấm bài PDF. Chưa xác nhận trực tiếp thao tác cắt và chừa chỗ trong NoteRenderer. Một lần chèn tạo tối đa một khoảng trống. Ảnh cắt là ảnh tĩnh, không mang theo văn bản tìm kiếm hay tệp PDF gốc. Khoảng viết để lộ nền của bảng, kể cả nội dung có sẵn.
+
+Đã chạy Chrome cục bộ tại cổng 5282, ba ca đạt. Tệp thử tạo trực tiếp bằng pdf-lib. Kiểm tra vùng chọn ngược trên trang 2, khe rộng 30% chiều rộng ảnh, hoàn tác và làm lại cả hai ảnh, viết bút, xuất bài giảng không có PDF nguồn, tải lại vẫn có ảnh. Đã kiểm tra thêm toàn bộ PDF và chèn cả trang ở 390 × 844 rồi hoàn tác. Ảnh chụp trong `tmp/s17-pdf/`. Đã kiểm tra TypeScript và `node --check` với module và tệp kiểm thử. Chưa chạy riêng PDF mã hóa, bảng nháp, thay bài giảng hoặc thiết bị cảm ứng thật.

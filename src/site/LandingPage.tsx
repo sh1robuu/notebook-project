@@ -123,16 +123,23 @@ export function LandingPage({ editorAvailable }: { editorAvailable: boolean }) {
             </a>
           </div>
           <ol className="workflow-list">
-            {[
-              "Giáo viên đăng nhập bằng Google và tạo phòng.",
-              "Học sinh quét mã QR hoặc nhập mã mời.",
-              ...(participationEnabled
-                ? [
-                    "Học sinh gửi bài từ điện thoại hoặc máy tính.",
-                    "Giáo viên chọn bài để trình chiếu.",
-                  ]
-                : []),
-            ].map((step, i) => (
+            {(classroomEnabled
+              ? [
+                  "Giáo viên đăng nhập bằng Google và tạo phòng.",
+                  "Học sinh quét mã QR hoặc nhập mã mời.",
+                  ...(participationEnabled
+                    ? [
+                        "Học sinh gửi bài từ điện thoại hoặc máy tính.",
+                        "Giáo viên chọn bài để trình chiếu.",
+                      ]
+                    : []),
+                ]
+              : [
+                  "Mở bảng cá nhân trong trình duyệt.",
+                  "Viết hoặc nhập tài liệu để bắt đầu bài giảng.",
+                  "Tải bài giảng để giữ bản sao trên máy.",
+                ]
+            ).map((step, i) => (
               <li key={step}>
                 <span aria-hidden="true">{i + 1}</span>
                 {step}

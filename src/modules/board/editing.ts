@@ -535,6 +535,19 @@ export class EditingController {
       this.editor.getIsReadonly()
     )
       return false;
+    return this.#insertBoardText(text);
+  }
+  insertReference(text: string, scope: string) {
+    if (
+      !text.trim() ||
+      text.length > 600 ||
+      scope !== this.#scope() ||
+      this.editor.getIsReadonly()
+    )
+      return false;
+    return this.#insertBoardText(text);
+  }
+  #insertBoardText(text: string) {
     return this.command("insert calculation", () => {
       const id = createShapeId();
       if (!canCreateShapes(this.editor, [id]))

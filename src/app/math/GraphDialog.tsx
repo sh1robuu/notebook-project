@@ -1,12 +1,23 @@
+import {
+  bindParameters,
+  defaults,
+  parameterNames,
+  type GraphValues,
+} from "../../modules/math/parameters.ts";
 import { mathText } from "../../modules/math/mathText.ts";
 import { useId, useMemo, useRef, useState } from "react";
 import type { PointerEvent } from "react";
-import { defaultFigureStyle } from "../../modules/math/descriptor.ts";
+import {
+  graphCurves,
+  graphSteps,
+  maxGraphCurves,
+  defaultFigureStyle,
+} from "../../modules/math/descriptor.ts";
 import type { MathFigure } from "../../modules/math/descriptor.ts";
 import { FigureSvg, graphFrame } from "../../modules/math/figure-svg.tsx";
 import type { PlotViewport } from "../../modules/math/types.ts";
 import type { MathWorkerClient } from "../../modules/math/worker-client.ts";
-import { useMathJob } from "./useMathJob.ts";
+import { useGraphPlots } from "./useGraphPlots.ts";
 
 type Graph = Extract<MathFigure, { kind: "graph" }>;
 const initialViewport: PlotViewport = { xMin: -5, xMax: 5, yMin: -5, yMax: 10 };
@@ -19,6 +30,11 @@ const boundLabels = {
 };
 const examples = [
   "x^2",
+  "ax^2 + bx + c",
+  "a(x - b)^2 + c",
+  "a*sin(x + b) + c",
+  "x^3 - 3x + m",
+  "sin(k*x)",
   "x^3 - 3x",
   "1/x",
   "(x^2 - 1)/(x - 1)",
@@ -50,7 +66,48 @@ export function GraphDialog({
   onSave: (figure: Graph, dimensions: { w: number; h: number }) => boolean;
 }) {
   const id = useId();
-  const [source, setSource] = useState(original?.expression.source ?? "x^2");
+  const initial = original ? graphCurves(original) : [];
+  const [rows, setRows] = useState(() =>
+    initial.length
+      ? initial.map((c) => ({
+          template: c.parameters?.template ?? c.expression.source,
+          stroke: c.stroke,
+        }))
+      : [{ template: "x^2", stroke: defaultFigureStyle.stroke }],
+  );
+  const [steps, setSteps] = useState<GraphValues>(
+    original?.parameterSteps ?? {},
+  );
+  const [inputs, setInputs] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      Object.entries(
+        Object.assign(
+          {},
+          defaults,
+          ...initial.map((c) => c.parameters?.values),
+        ),
+      ).map(([k, v]) => [k, String(v)]),
+    ),
+  );
+  const coefficients = Object.fromEntries(
+    parameterNames.map((k) => [k, number(inputs[k])]),
+  );
+  const bound = rows.map((r) => bindParameters(r.template, coefficients));
+  const adjustable = parameterNames.filter((k) =>
+    bound.some((b) => b.values[k] !== undefined),
+  );
+  const invalid = adjustable.find(
+    (k) =>
+      !(
+        Math.abs(coefficients[k]) <= 10 &&
+        Math.round(coefficients[k] * 100) / 100 === coefficients[k]
+      ),
+  );
+  const empty = rows.findIndex((r) => !r.template.trim());
+  const update = (i: number, patch: Partial<(typeof rows)[number]>) => {
+    setRows(rows.map((row, j) => (j === i ? { ...row, ...patch } : row)));
+    setNotice("");
+  };
   const [fields, setFields] = useState(() =>
     fieldValues(original?.viewport ?? initialViewport),
   );
@@ -87,38 +144,55 @@ export function GraphDialog({
     Object.values(viewport).every(Number.isFinite) &&
     viewport.xMin < viewport.xMax &&
     viewport.yMin < viewport.yMax;
-  const reuseOriginal =
-    original &&
-    source === original.expression.source &&
-    width === original.sampleSize.width &&
-    height === original.sampleSize.height &&
-    boundKeys.every((key) => viewport[key] === original.viewport[key]);
+  const key = JSON.stringify(bound.map((b) => b.source));
+  const ready = empty === -1 && !invalid && dimensionsOK && boundsOK;
   const job = useMemo(
     () =>
-      source.trim() && dimensionsOK && boundsOK && !reuseOriginal
-        ? { kind: "graph" as const, source, viewport, width, height }
+      ready
+        ? { sources: JSON.parse(key) as string[], viewport, width, height }
         : null,
-    [source, dimensionsOK, boundsOK, viewport, width, height, reuseOriginal],
+    [ready, key, viewport, width, height],
   );
-  const completed = useMathJob(worker, job);
-  const result = reuseOriginal
-    ? {
-        status: "supported" as const,
-        value: { expression: original.expression, data: original.data },
-        warnings: original.data.warnings,
-      }
-    : completed;
-  const figure: Graph | undefined =
+  const result = useGraphPlots(worker, job, original);
+  const plots =
     result?.status === "supported"
-      ? {
-          kind: "graph",
-          schemaVersion: 1,
-          ...result.value,
-          viewport,
-          sampleSize: { width, height },
-          style,
-        }
-      : undefined;
+      ? result.value.map((plot, i) => ({
+          ...plot,
+          stroke: rows[i].stroke,
+          ...(Object.keys(bound[i].values).length
+            ? {
+                parameters: {
+                  template: rows[i].template,
+                  values: bound[i].values,
+                },
+              }
+            : {}),
+        }))
+      : [];
+  const parameterSteps = Object.fromEntries(
+    adjustable.filter((k) => steps[k]).map((k) => [k, steps[k]]),
+  );
+  const figure: Graph | undefined = plots.length
+    ? {
+        kind: "graph",
+        schemaVersion: 1,
+        expression: plots[0].expression,
+        data: plots[0].data,
+        ...(plots[0].parameters ? { parameters: plots[0].parameters } : {}),
+        ...(plots.length > 1 ? { additionalCurves: plots.slice(1) } : {}),
+        ...(Object.keys(parameterSteps).length ? { parameterSteps } : {}),
+        viewport,
+        sampleSize: { width, height },
+        style: { ...style, stroke: rows[0].stroke },
+      }
+    : undefined;
+  const reset = () => {
+    setInputs(
+      Object.fromEntries(parameterNames.map((k) => [k, String(defaults[k])])),
+    );
+    setSteps({});
+    setNotice("");
+  };
   const setViewport = (next: PlotViewport) => {
     setFields(fieldValues(next));
     setNotice("");
@@ -137,7 +211,7 @@ export function GraphDialog({
   };
   const point = (event: PointerEvent<HTMLDivElement>, clamp = false): Point => {
     const box = event.currentTarget.getBoundingClientRect(),
-      frame = graphFrame(width, height);
+      frame = graphFrame(width, height, rows.length);
     const x =
       (((event.clientX - box.left) * width) / box.width - frame.x) /
       frame.width;
@@ -192,16 +266,17 @@ export function GraphDialog({
       });
     }
   };
-  const frame = dimensionsOK ? graphFrame(width, height) : null;
+  const frame = dimensionsOK ? graphFrame(width, height, rows.length) : null;
   const fitVisible = () => {
     if (!figure) return;
     let min = Infinity,
       max = -Infinity;
-    for (const segment of figure.data.segments)
-      for (const sample of segment) {
-        min = Math.min(min, sample.y);
-        max = Math.max(max, sample.y);
-      }
+    for (const curve of plots)
+      for (const segment of curve.data.segments)
+        for (const sample of segment) {
+          min = Math.min(min, sample.y);
+          max = Math.max(max, sample.y);
+        }
     if (!Number.isFinite(min)) return;
     const pad = Math.max(
       (max - min) * 0.12,
@@ -211,32 +286,79 @@ export function GraphDialog({
   };
   return (
     <div className="math-panel-body">
-      <label className="math-source" htmlFor={id}>
-        Biểu thức hàm số
-      </label>
-      <input
-        id={id}
-        className="math-input"
-        autoFocus
-        value={source}
-        maxLength={1024}
-        spellCheck={false}
-        onChange={(event) => {
-          setSource(event.target.value);
+      <div className="graph-sources">
+        {rows.map(({ template, stroke }, i) => (
+          <div key={i} className="graph-source">
+            <label htmlFor={id + i}>{"fghpqr"[i]}(x) =</label>
+            <input
+              type="color"
+              aria-label={i ? `Màu nét ${i + 1}` : "Màu nét"}
+              value={stroke}
+              onChange={(e) => update(i, { stroke: e.target.value })}
+            />
+            <input
+              id={id + i}
+              className="math-input"
+              aria-label={i ? `Biểu thức hàm số ${i + 1}` : "Biểu thức hàm số"}
+              autoFocus={i === 0}
+              value={template}
+              maxLength={1024}
+              spellCheck={false}
+              onChange={(e) => update(i, { template: e.target.value })}
+            />
+            {rows.length > 1 && (
+              <button
+                type="button"
+                aria-label={`Xóa hàm số ${i + 1}`}
+                onClick={() => {
+                  setRows(rows.filter((_, index) => index !== i));
+                  setNotice("");
+                }}
+              >
+                ×
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+      <button
+        type="button"
+        disabled={rows.length >= maxGraphCurves}
+        onClick={() => {
+          const stroke = [
+            "#dc5037",
+            "#009479",
+            "#9552c0",
+            "#d78a00",
+            "#007fbc",
+            "#1759b5",
+          ].find(
+            (color) => !rows.some((r) => r.stroke.toLowerCase() === color),
+          )!;
+          setRows([...rows, { template: "", stroke }]);
           setNotice("");
+          requestAnimationFrame(() =>
+            document.getElementById(id + rows.length)?.focus(),
+          );
         }}
-      />
+      >
+        Thêm hàm số
+      </button>
       <p className="math-hint">
-        Dùng <code>x</code> làm biến. Đơn vị góc là radian. Thử{" "}
-        <code>cos(2x)</code>, <code>ln(x)</code> hoặc <code>sqrt(x)</code>.
+        Dùng <code>x</code> làm biến. Thêm <code>a, b, c, m, k</code> để điều
+        chỉnh hệ số. Góc tính bằng radian.
       </p>
       <label className="math-inline">
-        Ví dụ{" "}
+        Ví dụ cho hàm {"fghpqr"[rows.length - 1]}{" "}
         <select
           aria-label="Ví dụ"
           value=""
           onChange={(event) => {
-            if (event.target.value) setSource(event.target.value);
+            if (event.target.value) {
+              update(rows.length - 1, { template: event.target.value });
+              if (rows.length === 1) reset();
+              setNotice("");
+            }
           }}
         >
           <option value="">Chọn ví dụ</option>
@@ -245,6 +367,74 @@ export function GraphDialog({
           ))}
         </select>
       </label>
+      {adjustable.length > 0 && (
+        <div
+          className="graph-parameters"
+          role="group"
+          aria-label="Tham số đồ thị"
+        >
+          {adjustable.map((name) => (
+            <div className="graph-param" key={name}>
+              <b>{name}</b>
+              <input
+                type="range"
+                aria-label={"Hệ số " + name}
+                min={-10}
+                max={10}
+                step={steps[name] ?? 0.1}
+                value={
+                  Number.isFinite(coefficients[name]) ? coefficients[name] : 0
+                }
+                onChange={(e) =>
+                  setInputs({ ...inputs, [name]: e.target.value })
+                }
+              />
+              <input
+                aria-label={"Giá trị " + name}
+                inputMode="decimal"
+                aria-invalid={invalid === name}
+                value={inputs[name]}
+                onChange={(e) => {
+                  const text = e.target.value;
+                  setInputs({ ...inputs, [name]: text });
+                  const n = number(text);
+                  const quotient = n / (steps[name] ?? 0.1);
+                  if (Math.abs(quotient - Math.round(quotient)) > 1e-8)
+                    setSteps({ ...steps, [name]: 0.01 });
+                }}
+              />
+              <select
+                aria-label={"Bước " + name}
+                value={steps[name] ?? 0.1}
+                onChange={(e) => {
+                  const step = Number(e.target.value);
+                  setSteps({ ...steps, [name]: step });
+                  if (Number.isFinite(coefficients[name]))
+                    setInputs({
+                      ...inputs,
+                      [name]: String(
+                        Number(
+                          (
+                            Math.round(coefficients[name] / step) * step
+                          ).toFixed(2),
+                        ),
+                      ),
+                    });
+                }}
+              >
+                {graphSteps.map((step) => (
+                  <option key={step} value={step}>
+                    Bước {step.toLocaleString("vi-VN")}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ))}
+          <button type="button" onClick={reset}>
+            Đặt lại hệ số
+          </button>
+        </div>
+      )}
       <div className="math-graph-layout">
         <div className="math-graph-area">
           {figure ? (
@@ -275,7 +465,11 @@ export function GraphDialog({
               ) : null}
             </div>
           ) : (
-            <div className="math-empty-preview" aria-hidden="true">
+            <div
+              className="math-empty-preview"
+              style={dimensionsOK ? { aspectRatio: width / height } : undefined}
+              aria-hidden="true"
+            >
               Xem trước đồ thị
             </div>
           )}
@@ -338,7 +532,7 @@ export function GraphDialog({
             <button
               type="button"
               onClick={fitVisible}
-              disabled={!figure?.data.segments.length}
+              disabled={!plots.some((c) => c.data.segments.length)}
             >
               Vừa đường cong
             </button>
@@ -378,16 +572,6 @@ export function GraphDialog({
           <fieldset>
             <legend>Hiển thị</legend>
             <div className="math-field-grid">
-              <label>
-                Màu nét
-                <input
-                  type="color"
-                  value={style.stroke}
-                  onChange={(event) =>
-                    setStyle({ ...style, stroke: event.target.value })
-                  }
-                />
-              </label>
               <label>
                 Độ dày
                 <select
@@ -487,14 +671,18 @@ export function GraphDialog({
           </fieldset>
         </div>
       </div>
-      {figure?.expression.domain.length ? (
+      {plots.some((p) => p.expression.domain.length) ? (
         <details className="math-inspection">
           <summary>Điều kiện xác định</summary>
           <ul>
             {[
               ...new Set(
-                figure.expression.domain.map(
-                  (restriction) => restriction.description,
+                plots.flatMap((plot, i) =>
+                  plot.expression.domain.map(
+                    (r) =>
+                      (plots.length === 1 ? "" : `${"fghpqr"[i]}(x) — `) +
+                      mathText(r.description),
+                  ),
                 ),
               ),
             ].map((description) => (
@@ -508,15 +696,17 @@ export function GraphDialog({
           ? "Chọn chiều rộng 240–1.200 px và chiều cao 180–900 px."
           : !boundsOK
             ? "Giá trị nhỏ nhất phải nhỏ hơn giá trị lớn nhất trên từng trục."
-            : !source.trim()
-              ? "Nhập hàm số để xem đồ thị."
-              : !result
-                ? "Đang vẽ đồ thị…"
-                : result.status !== "supported"
-                  ? result.message
-                  : result.warnings.length
-                    ? result.warnings.map(mathText).join(" ")
-                    : "Đồ thị đã sẵn sàng."}
+            : invalid
+              ? `Hệ số ${invalid} phải từ −10 đến 10 và có tối đa hai chữ số thập phân.`
+              : empty !== -1
+                ? "Nhập hàm số để xem đồ thị."
+                : !result
+                  ? "Đang vẽ đồ thị…"
+                  : result.status !== "supported"
+                    ? result.message
+                    : result.warnings.length
+                      ? result.warnings.map(mathText).join(" ")
+                      : "Đồ thị đã sẵn sàng."}
         {notice ? <p>{notice}</p> : null}
       </div>
       <div className="dialog-actions">

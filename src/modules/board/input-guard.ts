@@ -1,3 +1,4 @@
+import { pressureGesture } from "./pressure-gesture.ts";
 import type { Editor } from "tldraw";
 import { InputPolicy } from "./input-policy.ts";
 import type { TouchMode } from "./input-policy.ts";
@@ -11,6 +12,7 @@ export function installInputGuard(
   allow: (event: PointerEvent) => boolean = () => true,
   finish: () => boolean = () => true,
 ) {
+  let pen: ReturnType<typeof pressureGesture>;
   const policy = new InputPolicy("pan");
   let mark: string | undefined,
     temporaryTool: string | undefined,
@@ -23,6 +25,8 @@ export function installInputGuard(
     if (e.cancelable) e.preventDefault();
   };
   const cancel = () => {
+    pen?.stop();
+    pen = undefined;
     const tool = temporaryTool ?? editor.getCurrentToolId();
     if (policy.activeCount > 0 || mark || editor.inputs.getIsPointing())
       editor.cancel();
@@ -87,6 +91,8 @@ export function installInputGuard(
     ) {
       if (editor.getCurrentToolId() !== "hand") begin();
       gestureTool = editor.getCurrentToolId();
+      pen?.stop();
+      pen = gestureTool === "draw" ? pressureGesture(editor, e) : undefined;
       if (!["hand", "lesson_laser", "partial_eraser"].includes(gestureTool))
         mark = editor.markHistoryStoppingPoint("input gesture");
     }
@@ -102,6 +108,7 @@ export function installInputGuard(
     if (e.buttons === 0) return;
     if (policy.move(e.pointerId, { x: e.clientX, y: e.clientY }) === "ignore")
       stop(e);
+    else pen?.sample(e);
   };
   const up = (e: PointerEvent) => {
     if (
@@ -117,7 +124,10 @@ export function installInputGuard(
       stop(e);
       return;
     }
+    const gesture = pen;
+    pen = undefined;
     queueMicrotask(() => {
+      gesture?.stop();
       if (mark) {
         if (!finish()) {
           editor.cancel();
@@ -126,6 +136,7 @@ export function installInputGuard(
           if (["draw", "highlight", "eraser"].includes(gestureTool))
             editor.complete();
           editor.squashToMark(mark);
+          gesture?.convert(e.pointerId);
         }
         mark = undefined;
       }

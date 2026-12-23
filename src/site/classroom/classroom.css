@@ -132,10 +132,6 @@
   color: inherit;
 }
 
-.classroom .skip-link:not(:focus) {
-  clip-path: inset(50%);
-}
-
 .classroom summary {
   display: flex;
   align-items: center;

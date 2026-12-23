@@ -1,5 +1,12 @@
-import { useRef, useState, type PointerEvent } from "react";
 import {
+  solveCircuit,
+  dcNumber,
+  meter,
+} from "../../modules/science/circuit.ts";
+import CircuitResults from "./CircuitResults.tsx";
+import { useMemo, useRef, useState, type PointerEvent } from "react";
+import {
+  circuitExample,
   connect,
   library,
   limits,
@@ -243,7 +250,12 @@ export default function DiagramEditor({
     after = useRef<Diagram[]>([]);
   const parts = value.parts.map((p) => (p.id === draft?.id ? draft : p)),
     active = parts.find((p) => p.id === selection);
-  const unit = active && symbols[active.kind][2];
+  const result = useMemo(
+    () => (apparatus ? undefined : solveCircuit(value)),
+    [apparatus, value],
+  );
+  const unit =
+    active && (apparatus || !meter(active)) && symbols[active.kind][2];
   function save(d: Diagram) {
     if (d === value) return;
     before.current = [...before.current.slice(-59), value];
@@ -305,316 +317,348 @@ export default function DiagramEditor({
     setDraft(undefined);
   }
   return (
-    <div className="s14-diagram">
-      <div className="diagram-bar">
-        <select
-          aria-label={apparatus ? "Chọn dụng cụ" : "Chọn linh kiện"}
-          value={kind}
-          onChange={(e) => setKind(e.target.value as Kind)}
-        >
-          {library(apparatus).map((k) => (
-            <option key={k} value={k}>
-              {symbols[k][0]}
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          className="diagram-add"
-          disabled={parts.length >= 80}
-          onClick={add}
-        >
-          + Thêm
-        </button>
-        <button
-          type="button"
-          disabled={!before.current.length}
-          onClick={() => history(false)}
-        >
-          Hoàn tác
-        </button>
-        <button
-          type="button"
-          disabled={!after.current.length}
-          onClick={() => history(true)}
-        >
-          Làm lại
-        </button>
-        <button
-          type="button"
-          disabled={!parts.length}
-          onClick={() => {
-            choose(0);
-            save({ parts: [], wires: [] });
+    <div className={apparatus ? "s14-diagram" : "s14-diagram dc-workspace"}>
+      <div>
+        <div className="diagram-bar">
+          <select
+            aria-label={apparatus ? "Chọn dụng cụ" : "Chọn linh kiện"}
+            value={kind}
+            onChange={(e) => setKind(e.target.value as Kind)}
+          >
+            {library(apparatus).map((k) => (
+              <option key={k} value={k}>
+                {symbols[k][0]}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="diagram-add"
+            disabled={parts.length >= 80}
+            onClick={add}
+          >
+            + Thêm
+          </button>
+          <button
+            type="button"
+            disabled={!before.current.length}
+            onClick={() => history(false)}
+          >
+            Hoàn tác
+          </button>
+          <button
+            type="button"
+            disabled={!after.current.length}
+            onClick={() => history(true)}
+          >
+            Làm lại
+          </button>
+          <button
+            type="button"
+            disabled={!parts.length}
+            onClick={() => {
+              choose(0);
+              save({ parts: [], wires: [] });
+            }}
+          >
+            Xóa hết
+          </button>
+          {!apparatus &&
+            [false, true].map((parallel) => (
+              <button
+                key={String(parallel)}
+                type="button"
+                onClick={() => {
+                  choose(1);
+                  save(circuitExample(parallel));
+                }}
+              >
+                {parallel ? "Mẫu song song" : "Mẫu nối tiếp"}
+              </button>
+            ))}{" "}
+        </div>
+        <svg
+          data-scene="diagram"
+          viewBox="0 0 800 450"
+          aria-label={apparatus ? "Sơ đồ dụng cụ" : "Sơ đồ mạch điện"}
+          fontFamily="Arial, sans-serif"
+          textAnchor="middle"
+          fill="none"
+          stroke="#193549"
+          strokeWidth={3}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          onPointerMove={(e) => {
+            const d = drag.current;
+            if (!d) return;
+            const original = value.parts.find((p) => p.id === d.id);
+            if (!original) return;
+            const pos = point(e);
+            setDraft(
+              bounded({
+                ...original,
+                x: Math.round((pos.x - d.x) / 5) * 5,
+                y: Math.round((pos.y - d.y) / 5) * 5,
+              }),
+            );
+          }}
+          onPointerUp={finish}
+          onPointerCancel={() => {
+            drag.current = null;
+            setDraft(undefined);
           }}
         >
-          Xóa hết
-        </button>
-      </div>
-      <svg
-        data-scene="diagram"
-        viewBox="0 0 800 450"
-        aria-label={apparatus ? "Sơ đồ dụng cụ" : "Sơ đồ mạch điện"}
-        fontFamily="Arial, sans-serif"
-        textAnchor="middle"
-        fill="none"
-        stroke="#193549"
-        strokeWidth={3}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        onPointerMove={(e) => {
-          const d = drag.current;
-          if (!d) return;
-          const original = value.parts.find((p) => p.id === d.id);
-          if (!original) return;
-          const pos = point(e);
-          setDraft(
-            bounded({
-              ...original,
-              x: Math.round((pos.x - d.x) / 5) * 5,
-              y: Math.round((pos.y - d.y) / 5) * 5,
-            }),
-          );
-        }}
-        onPointerUp={finish}
-        onPointerCancel={() => {
-          drag.current = null;
-          setDraft(undefined);
-        }}
-      >
-        <rect
-          width={800}
-          height={450}
-          stroke="none"
-          fill="white"
-          onClick={() => choose(0)}
-        />
-        {value.wires.map(({ a, b }, i) => {
-          const line = path(
-            parts.find((p) => p.id === a.id)!,
-            a.index,
-            parts.find((p) => p.id === b.id)!,
-            b.index,
-          );
-          return (
-            <g
-              key={i}
-              role="button"
-              aria-label={`Dây ${i + 1}`}
-              aria-pressed={i === wire}
-              tabIndex={0}
-              onClick={() => choose(0, i)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  choose(0, i);
-                }
-              }}
-            >
-              <path d={line} stroke="transparent" strokeWidth={16} />
-              <path d={line} stroke="#156e74" />
-            </g>
-          );
-        })}
-        {parts.map((p) => {
-          const name = symbols[p.kind][0],
-            u = symbols[p.kind][2],
-            caption = [p.label, u && `${p.reading} ${u}`]
-              .filter(Boolean)
-              .join(" · ");
-          return (
-            <g key={p.id} transform={`translate(${p.x} ${p.y})`}>
+          <rect
+            width={800}
+            height={450}
+            stroke="none"
+            fill="white"
+            onClick={() => choose(0)}
+          />
+          {value.wires.map(({ a, b }, i) => {
+            const line = path(
+              parts.find((p) => p.id === a.id)!,
+              a.index,
+              parts.find((p) => p.id === b.id)!,
+              b.index,
+            );
+            return (
               <g
+                key={i}
                 role="button"
+                aria-label={`Dây ${i + 1}`}
+                aria-pressed={i === wire}
                 tabIndex={0}
-                aria-pressed={selection === p.id}
-                aria-label={`${name} ${p.id}`}
-                onPointerDown={(e) => {
-                  if (e.button !== 0) return;
-                  choose(p.id);
-                  const v = point(e);
-                  drag.current = { x: v.x - p.x, y: v.y - p.y, id: p.id };
-                  e.currentTarget.setPointerCapture(e.pointerId);
-                }}
+                onClick={() => choose(0, i)}
                 onKeyDown={(e) => {
-                  const step: Record<string, number[]> = {
-                    ArrowUp: [0, -5],
-                    ArrowDown: [0, 5],
-                    ArrowLeft: [-5, 0],
-                    ArrowRight: [5, 0],
-                  };
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
-                    choose(p.id);
-                  } else if (step[e.key]) {
-                    e.preventDefault();
-                    choose(p.id);
-                    const [x, y] = step[e.key];
-                    update(p, { x: p.x + x, y: p.y + y });
+                    choose(0, i);
                   }
                 }}
               >
-                <g transform={`rotate(${p.angle}) scale(${p.size})`}>
-                  <rect
-                    x={-50}
-                    y={-50}
-                    width={100}
-                    height={100}
-                    fill="transparent"
-                    stroke="none"
-                  />
-                  <SymbolArt p={p} />
-                </g>
-                {caption && (
-                  <text
-                    stroke="none"
-                    fill="#193549"
-                    fontSize={17}
-                    y={
-                      p.size *
-                        (symbols[p.kind][1] === 2 && p.angle % 180 === 0
-                          ? 30
-                          : 51) +
-                      18
-                    }
-                  >
-                    {caption}
-                  </text>
-                )}
+                <path d={line} stroke="transparent" strokeWidth={16} />
+                <path d={line} stroke="#156e74" />
               </g>
-              {Array.from({ length: symbols[p.kind][1] }, (_, index) => {
-                const end = { id: p.id, index },
-                  pos = pin(p, index);
-                return (
-                  <g
-                    key={index}
-                    transform={`translate(${pos.x - p.x} ${pos.y - p.y})`}
-                    role="button"
-                    aria-label={`Chân ${index + 1} của ${name} ${p.id}`}
-                    aria-pressed={!!start && same(start, end)}
-                    tabIndex={0}
-                    onClick={() => terminal(end)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        terminal(end);
-                      }
-                    }}
-                  >
-                    <circle r={13} fill="transparent" stroke="none" />
-                    <circle
-                      r={p.kind === "junction" ? 6 : 4}
-                      stroke="#126967"
-                      fill={p.kind === "junction" ? "#126967" : "white"}
-                    />
-                  </g>
-                );
-              })}
-            </g>
-          );
-        })}
-      </svg>
-      <div className="diagram-bar">
-        {active && (
-          <>
-            <strong>{symbols[active.kind][0]}</strong>
-            <label>
-              Nhãn{" "}
-              <input
-                type="text"
-                maxLength={40}
-                value={active.label}
-                onChange={(e) => update(active, { label: e.target.value })}
-              />
-            </label>
-            {unit && (
-              <label>
-                Giá trị ({unit}){" "}
-                <input
-                  type="number"
-                  step="any"
-                  min={limits(active.kind)[0]}
-                  max={limits(active.kind)[1]}
-                  value={active.reading}
-                  onChange={(e) => {
-                    const v = Number(e.target.value);
-                    if (Number.isFinite(v) && e.target.validity.valid)
-                      update(active, { reading: v });
+            );
+          })}
+          {parts.map((p) => {
+            const name = symbols[p.kind][0],
+              u = symbols[p.kind][2],
+              branch =
+                result && "branches" in result
+                  ? result.branches.find((b) => b.part.id === p.id)
+                  : undefined,
+              reading =
+                !apparatus && meter(p)
+                  ? p.kind === "ammeter"
+                    ? branch?.current
+                    : branch?.voltage
+                  : p.reading,
+              caption = [
+                p.label,
+                u &&
+                  (reading == null
+                    ? "—"
+                    : `${apparatus ? reading : dcNumber(meter(p) ? Math.abs(reading) : reading)} ${u}`),
+              ]
+                .filter(Boolean)
+                .join(" · ");
+            return (
+              <g key={p.id} transform={`translate(${p.x} ${p.y})`}>
+                <g
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={selection === p.id}
+                  aria-label={`${name} ${p.id}`}
+                  onPointerDown={(e) => {
+                    if (e.button !== 0) return;
+                    choose(p.id);
+                    const v = point(e);
+                    drag.current = { x: v.x - p.x, y: v.y - p.y, id: p.id };
+                    e.currentTarget.setPointerCapture(e.pointerId);
                   }}
+                  onKeyDown={(e) => {
+                    const step: Record<string, number[]> = {
+                      ArrowUp: [0, -5],
+                      ArrowDown: [0, 5],
+                      ArrowLeft: [-5, 0],
+                      ArrowRight: [5, 0],
+                    };
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      choose(p.id);
+                    } else if (step[e.key]) {
+                      e.preventDefault();
+                      choose(p.id);
+                      const [x, y] = step[e.key];
+                      update(p, { x: p.x + x, y: p.y + y });
+                    }
+                  }}
+                >
+                  <g transform={`rotate(${p.angle}) scale(${p.size})`}>
+                    <rect
+                      x={-50}
+                      y={-50}
+                      width={100}
+                      height={100}
+                      fill="transparent"
+                      stroke="none"
+                    />
+                    <SymbolArt p={p} />
+                  </g>
+                  {caption && (
+                    <text
+                      stroke="none"
+                      fill="#193549"
+                      fontSize={17}
+                      y={
+                        p.size *
+                          (symbols[p.kind][1] === 2 && p.angle % 180 === 0
+                            ? 30
+                            : 51) +
+                        18
+                      }
+                    >
+                      {caption}
+                    </text>
+                  )}
+                </g>
+                {Array.from({ length: symbols[p.kind][1] }, (_, index) => {
+                  const end = { id: p.id, index },
+                    pos = pin(p, index);
+                  return (
+                    <g
+                      key={index}
+                      transform={`translate(${pos.x - p.x} ${pos.y - p.y})`}
+                      role="button"
+                      aria-label={`Chân ${index + 1} của ${name} ${p.id}`}
+                      aria-pressed={!!start && same(start, end)}
+                      tabIndex={0}
+                      onClick={() => terminal(end)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          terminal(end);
+                        }
+                      }}
+                    >
+                      <circle r={13} fill="transparent" stroke="none" />
+                      <circle
+                        r={p.kind === "junction" ? 6 : 4}
+                        stroke="#126967"
+                        fill={p.kind === "junction" ? "#126967" : "white"}
+                      />
+                    </g>
+                  );
+                })}
+              </g>
+            );
+          })}
+        </svg>
+        <div className="diagram-bar">
+          {active && (
+            <>
+              <strong>{symbols[active.kind][0]}</strong>
+              <label>
+                Nhãn{" "}
+                <input
+                  type="text"
+                  maxLength={40}
+                  value={active.label}
+                  onChange={(e) => update(active, { label: e.target.value })}
                 />
               </label>
-            )}
-            {active.kind === "switch" && (
+              {unit && (
+                <label>
+                  Giá trị ({unit}){" "}
+                  <input
+                    type="number"
+                    step="any"
+                    min={limits(active.kind)[0]}
+                    max={limits(active.kind)[1]}
+                    value={active.reading}
+                    onChange={(e) => {
+                      const v = Number(e.target.value);
+                      if (Number.isFinite(v) && e.target.validity.valid)
+                        update(active, { reading: v });
+                    }}
+                  />
+                </label>
+              )}
+              {active.kind === "switch" && (
+                <button
+                  type="button"
+                  onClick={() => update(active, { closed: !active.closed })}
+                >
+                  {active.closed ? "Mở mạch" : "Đóng mạch"}
+                </button>
+              )}
+              {(unit === "%" || unit === "mL") && (
+                <label>
+                  Màu{" "}
+                  <input
+                    type="color"
+                    value={active.color}
+                    onChange={(e) => update(active, { color: e.target.value })}
+                  />
+                </label>
+              )}
               <button
                 type="button"
-                onClick={() => update(active, { closed: !active.closed })}
+                onClick={() =>
+                  update(active, { angle: (active.angle + 90) % 360 })
+                }
               >
-                {active.closed ? "Mở mạch" : "Đóng mạch"}
+                Xoay 90°
               </button>
-            )}
-            {(unit === "%" || unit === "mL") && (
               <label>
-                Màu{" "}
+                Cỡ{" "}
                 <input
-                  type="color"
-                  value={active.color}
-                  onChange={(e) => update(active, { color: e.target.value })}
+                  type="range"
+                  min={0.5}
+                  max={2}
+                  step={0.05}
+                  value={active.size}
+                  onChange={(e) =>
+                    update(active, { size: Number(e.target.value) })
+                  }
                 />
               </label>
-            )}
-            <button
-              type="button"
-              onClick={() =>
-                update(active, { angle: (active.angle + 90) % 360 })
-              }
-            >
-              Xoay 90°
-            </button>
-            <label>
-              Cỡ{" "}
-              <input
-                type="range"
-                min={0.5}
-                max={2}
-                step={0.05}
-                value={active.size}
-                onChange={(e) =>
-                  update(active, { size: Number(e.target.value) })
-                }
-              />
-            </label>
+              <button
+                type="button"
+                onClick={() => {
+                  save(remove(value, active.id));
+                  choose(0);
+                }}
+              >
+                Xóa
+              </button>
+            </>
+          )}
+          {wire >= 0 && (
             <button
               type="button"
               onClick={() => {
-                save(remove(value, active.id));
+                save({
+                  ...value,
+                  wires: value.wires.filter((_, i) => i !== wire),
+                });
                 choose(0);
               }}
             >
-              Xóa
+              Xóa dây {wire + 1}
             </button>
-          </>
-        )}
-        {wire >= 0 && (
-          <button
-            type="button"
-            onClick={() => {
-              save({
-                ...value,
-                wires: value.wires.filter((_, i) => i !== wire),
-              });
-              choose(0);
-            }}
-          >
-            Xóa dây {wire + 1}
-          </button>
-        )}
+          )}
+        </div>
+        <small role="status">
+          {start
+            ? "Chọn chân tiếp theo để nối dây. Chạm nền để hủy."
+            : "Kéo để di chuyển. Chọn hai chân tròn để nối dây."}{" "}
+          {apparatus && "Sơ đồ minh họa, số liệu do bạn nhập."}
+        </small>
       </div>
-      <small role="status">
-        {start
-          ? "Chọn chân tiếp theo để nối dây. Chạm nền để hủy."
-          : "Kéo để di chuyển. Chọn hai chân tròn để nối dây."}{" "}
-        Sơ đồ minh họa, số liệu do bạn nhập.
-      </small>
+      {result && <CircuitResults result={result} select={choose} />}
     </div>
   );
 }

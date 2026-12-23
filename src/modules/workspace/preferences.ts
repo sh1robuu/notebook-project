@@ -19,6 +19,7 @@ export type WorkspacePreferences = {
   touchMode: "pan" | "write";
   paperColor: "white" | "dark" | "green";
   scratchDock: "right" | "bottom";
+  pressureShapes: boolean;
   reduceMotion: boolean;
 };
 export const defaultPreferences: Readonly<WorkspacePreferences> = Object.freeze(
@@ -31,6 +32,7 @@ export const defaultPreferences: Readonly<WorkspacePreferences> = Object.freeze(
     touchMode: "pan",
     paperColor: "white",
     scratchDock: "right",
+    pressureShapes: true,
     reduceMotion: false,
   },
 );
@@ -39,7 +41,10 @@ export function validatePreferences(value: unknown): WorkspacePreferences {
   if (!object(value) || value.version !== 1)
     throw new Error("Phiên bản tùy chọn trên thiết bị chưa được hỗ trợ.");
   if (
-    Object.keys(value).length !== Object.keys(defaultPreferences).length ||
+    (!Object.hasOwn(value, "pressureShapes")
+      ? Object.keys(value).length !== Object.keys(defaultPreferences).length - 1
+      : typeof value.pressureShapes !== "boolean" ||
+        Object.keys(value).length !== Object.keys(defaultPreferences).length) ||
     Object.keys(value).some((key) => !Object.hasOwn(defaultPreferences, key)) ||
     !preferenceColors.includes(
       value.penColor as WorkspacePreferences["penColor"],
@@ -59,7 +64,7 @@ export function validatePreferences(value: unknown): WorkspacePreferences {
     typeof value.reduceMotion !== "boolean"
   )
     throw new Error("Tùy chọn trên thiết bị có dữ liệu không hợp lệ.");
-  return { ...value } as WorkspacePreferences;
+  return { pressureShapes: true, ...value } as WorkspacePreferences;
 }
 
 type PreferenceStorage = Pick<Storage, "getItem" | "setItem">;

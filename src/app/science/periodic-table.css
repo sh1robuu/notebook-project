@@ -1,0 +1,148 @@
+.nb-periodic {
+  container-type: inline-size;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--nb-ink, #163445);
+  font: 14px/1.45 var(--nb-font, system-ui);
+}
+.nb-periodic * {
+  box-sizing: border-box;
+}
+.nb-periodic .pt-search,
+.nb-periodic .pt-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  justify-content: space-between;
+}
+.nb-periodic .pt-search input {
+  background: var(--nb-paper, white);
+  color: inherit;
+  font: inherit;
+  flex: 1 1 240px;
+  min-width: 0;
+  max-width: 430px;
+  border: 1px solid var(--nb-line, #bbcad4);
+  border-radius: 8px;
+  padding: 9px 12px;
+}
+.nb-periodic .pt-scroll {
+  overflow: auto;
+  min-height: 150px;
+  overscroll-behavior: contain;
+}
+.nb-periodic .pt-grid {
+  display: grid;
+  min-width: 712px;
+  grid-template-columns: 20px repeat(18, minmax(0, 1fr));
+  grid-template-rows: 20px repeat(7, clamp(41px, 5cqi, 54px)) 5px repeat(
+      2,
+      clamp(41px, 5cqi, 54px)
+    );
+  gap: 3px;
+  padding: 3px;
+  font-size: 12px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.nb-periodic .pt-grid > span {
+  align-self: center;
+}
+.nb-periodic [data-block="s"] {
+  --tone: #cce5ff;
+}
+.nb-periodic [data-block="p"] {
+  --tone: #c1f1e4;
+}
+.nb-periodic [data-block="d"] {
+  --tone: #ffe6be;
+}
+.nb-periodic [data-block="series"] {
+  --tone: #e8ddff;
+}
+.nb-periodic .pt-key {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.nb-periodic .pt-key span,
+.nb-periodic .pt-range {
+  border-radius: 5px;
+  padding: 4px 6px;
+  color: #17354a;
+  background: var(--tone, #e8ddff);
+}
+.nb-periodic .pt-range {
+  font-size: 10px;
+  padding: 3px 0;
+}
+.nb-periodic button.pt-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--tone);
+  border: 1px solid transparent;
+  min-width: 0;
+  min-height: 0;
+  padding: 1px 3px;
+  border-radius: 5px;
+  cursor: pointer;
+  font: 700 clamp(15px, 1.9cqi, 21px)/1.1 system-ui;
+  color: #143249;
+  scroll-margin: 4px;
+}
+.nb-periodic .pt-cell small {
+  font: 500 10px/1.15 system-ui;
+  align-self: flex-start;
+}
+.nb-periodic .pt-cell[data-muted="true"] {
+  background: #f2f5f6;
+  color: #566573;
+}
+.nb-periodic .pt-cell:hover {
+  border-color: #16455a;
+}
+.nb-periodic .pt-cell[aria-pressed="true"],
+.nb-periodic button.pt-insert {
+  color: white;
+  background: #12546c;
+}
+.nb-periodic :focus-visible {
+  outline: 2px solid #1671cd;
+  outline-offset: 1px;
+}
+.nb-periodic .pt-info {
+  border-top: 1px solid var(--nb-line, #dee5eb);
+  padding-top: 10px;
+}
+.nb-periodic .pt-info strong {
+  font-size: 17px;
+}
+.nb-periodic .pt-insert {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+}
+.nb-periodic .pt-insert:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.nb-periodic .pt-insert:hover:enabled {
+  background: #0d4358;
+}
+@container (max-width:450px) {
+  .nb-periodic .pt-insert {
+    width: 100%;
+  }
+}

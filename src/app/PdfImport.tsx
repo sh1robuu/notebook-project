@@ -1,3 +1,4 @@
+import { PdfClip } from "./PdfClip.tsx";
 import { Icon } from "./Icon.tsx";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
@@ -164,6 +165,7 @@ export function PdfImport({ engine }: { engine: BoardEngine }) {
         ev.preventDefault();
         ev.stopImmediatePropagation();
         if (session.workspace.readOnly || session.state.presentation) return;
+        if (committing || busy) return;
         if (files.length !== 1) {
           setError("Mỗi lần chỉ thả một tệp PDF.");
           setOpen(true);
@@ -190,7 +192,11 @@ export function PdfImport({ engine }: { engine: BoardEngine }) {
       {createPortal(
         <dialog
           ref={dialog}
-          className="context-panel context-panel-edge document-import-panel"
+          className={
+            candidate
+              ? "context-panel pdf-clip-panel"
+              : "context-panel context-panel-edge document-import-panel"
+          }
           aria-labelledby="pdf-import-title"
           onCancel={(ev) => {
             ev.preventDefault();
@@ -200,12 +206,13 @@ export function PdfImport({ engine }: { engine: BoardEngine }) {
           <header className="context-panel-heading">
             <h2 id="pdf-import-title">Nhập PDF</h2>
           </header>
-          <p>
+          <p hidden={!!candidate}>
             Chọn hoặc thả một tệp PDF trên thiết bị, tối đa 50 MB và 200 trang.
             Tài liệu được lưu trên thiết bị này.
           </p>
-          <label>
-            Tệp PDF
+          <label className="pdf-choose-file">
+            <span>{candidate ? "Đổi tệp PDF" : "Chọn tệp PDF"}</span>
+            <span>{fileLabel || "Chưa chọn tệp"}</span>
             <input
               type="file"
               aria-label="Tệp PDF"
@@ -218,8 +225,7 @@ export function PdfImport({ engine }: { engine: BoardEngine }) {
               }}
             />
           </label>
-          {fileLabel ? <p>{fileLabel}</p> : null}
-          {progress ? <p role="status">{progress}</p> : null}
+          {progress && !candidate ? <p role="status">{progress}</p> : null}
           {passwordPrompt ? (
             <form
               onSubmit={(ev) => {
@@ -246,10 +252,19 @@ export function PdfImport({ engine }: { engine: BoardEngine }) {
           ) : null}
           {candidate ? (
             <>
+              <PdfClip
+                key={candidate.source.id}
+                engine={engine}
+                source={candidate.source}
+                password={candidate.password}
+                busy={committing}
+                lock={setCommitting}
+                done={cancel}
+              />
               <p>
-                <strong>{candidate.source.name}</strong> ·{" "}
-                {candidate.source.size.toLocaleString("vi-VN")} byte ·{" "}
-                {candidate.source.pages.length} trang
+                <strong>
+                  Nhập toàn bộ {candidate.source.pages.length} trang
+                </strong>
               </p>
               <p>
                 Bài hiện tại sẽ được lưu trước. Chỉ nhập PDF sau khi kiểm tra và
@@ -287,7 +302,7 @@ export function PdfImport({ engine }: { engine: BoardEngine }) {
               Thêm các trang PDF vào cuối
             </button>
             <button
-              className="primary"
+              className={candidate ? undefined : "primary"}
               disabled={!candidate || busy || committing}
               onClick={() => void commit("replace")}
             >

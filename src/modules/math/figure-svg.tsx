@@ -1,6 +1,6 @@
 import { mathText } from "./mathText.ts";
 import { useId } from "react";
-import { defaultFigureStyle } from "./descriptor.ts";
+import { graphCurves, defaultFigureStyle } from "./descriptor.ts";
 import type {
   FigureStyle,
   GraphFigure,
@@ -11,10 +11,12 @@ import type { MathValue, VariationAnalysis } from "./variation.ts";
 
 type Frame = { x: number; y: number; width: number; height: number };
 
-export function graphFrame(width: number, height: number): Frame {
+export function graphFrame(width: number, height: number, count = 1): Frame {
   const x = Math.min(54, width * 0.17),
     right = Math.min(24, width * 0.08),
-    y = Math.min(26, height * 0.15),
+    y =
+      Math.min(26, height * 0.15) +
+      (Math.ceil(count / 2) - 1) * Math.min(18, height * 0.09),
     bottom = Math.min(34, height * 0.18);
   return { x, y, width: width - x - right, height: height - y - bottom };
 }
@@ -119,7 +121,8 @@ function GraphContents({
   height: number;
 }) {
   const id = useId();
-  const frame = graphFrame(width, height),
+  const curves = graphCurves(figure);
+  const frame = graphFrame(width, height, curves.length),
     x0 = frame.x,
     y0 = frame.y;
   const x1 = x0 + frame.width,
@@ -130,7 +133,7 @@ function GraphContents({
   const y = (value: number) =>
     y0 + ((yMax - value) / (yMax - yMin)) * frame.height;
   const { strokeWidth, grid, axes, tickDensity, background } = figure.style;
-  const stroke = figureStroke(figure.style);
+  const column = frame.width / Math.min(2, curves.length);
   const theme = colors[background],
     density = tickDensity === "high" ? 1.5 : tickDensity === "low" ? 0.7 : 1;
   const extremeOffset =
@@ -154,16 +157,17 @@ function GraphContents({
   const yAxis = xMin <= 0 && xMax >= 0 ? x(0) : null;
   const xAxis = yMin <= 0 && yMax >= 0 ? y(0) : null;
   const font = Math.min(13, width * 0.026, height * 0.067);
-  const strokePath = figure.data.segments
-    .map((segment) =>
-      segment
-        .map(
-          (point, i) =>
-            `${i ? "L" : "M"}${compact(x(point.x))},${compact(y(point.y))}`,
-        )
-        .join(""),
-    )
-    .join("");
+  const strokePath = (data: GraphFigure["data"]) =>
+    data.segments
+      .map((segment) =>
+        segment
+          .map(
+            (point, i) =>
+              `${i ? "L" : "M"}${compact(x(point.x))},${compact(y(point.y))}`,
+          )
+          .join(""),
+      )
+      .join("");
   return (
     <>
       <defs>
@@ -171,19 +175,49 @@ function GraphContents({
           <rect x={x0} y={y0} width={frame.width} height={frame.height} />
         </clipPath>
       </defs>
-      <text
-        x={x0}
-        y={y0 * 0.7}
-        fill={theme.ink}
-        fontSize={font * 1.13}
-        fontWeight="600"
-      >
-        y ={" "}
-        {displaySource(
-          figure.expression.source,
-          Math.max(9, Math.floor(frame.width / Math.max(1, font * 0.68))),
-        )}
-      </text>
+      {curves.length === 1 ? (
+        <text
+          x={x0}
+          y={y0 * 0.7}
+          fill={theme.ink}
+          fontSize={font * 1.13}
+          fontWeight="600"
+        >
+          y ={" "}
+          {displaySource(
+            figure.expression.source,
+            Math.max(9, Math.floor(frame.width / Math.max(1, font * 0.68))),
+          )}
+        </text>
+      ) : (
+        curves.map((curve, i) => {
+          const left = x0 + (i % 2) * column;
+          const baseline =
+            Math.min(18, height * 0.1) +
+            Math.floor(i / 2) * Math.min(18, height * 0.09);
+          const label = `${"fghpqr"[i]}(x) = ${displaySource(curve.expression.source, Math.max(3, Math.floor(column / (font * 0.66)) - 11))}`;
+          return (
+            <g key={i} data-math-legend="">
+              <line
+                x1={left}
+                x2={left + font * 1.3}
+                y1={baseline - font * 0.32}
+                y2={baseline - font * 0.32}
+                stroke={figureStroke({ ...figure.style, stroke: curve.stroke })}
+                strokeWidth={3}
+              />
+              <text
+                fill={theme.ink}
+                x={left + font * 1.7}
+                y={baseline}
+                fontSize={Math.min(font, column / ((label.length + 4) * 0.64))}
+              >
+                {label}
+              </text>
+            </g>
+          );
+        })
+      )}
       <rect
         x={x0}
         y={y0}
@@ -286,27 +320,34 @@ function GraphContents({
         </g>
       )}
       <g clipPath={`url(#${id})`}>
-        <path
-          data-math-curve=""
-          d={strokePath}
-          fill="none"
-          stroke={stroke}
-          strokeWidth={strokeWidth}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        {figure.data.holes.map((point, i) => (
-          <circle
-            key={i}
-            data-math-hole=""
-            cx={x(point.x)}
-            cy={y(point.y)}
-            r={Math.max(3, strokeWidth * 1.7)}
-            fill={theme.fill === "none" ? "#ffffff" : theme.fill}
-            stroke={stroke}
-            strokeWidth={strokeWidth}
-          />
-        ))}
+        {curves.map(({ data, stroke: color }, index) => {
+          const stroke = figureStroke({ ...figure.style, stroke: color });
+          return (
+            <g key={index}>
+              <path
+                data-math-curve=""
+                d={strokePath(data)}
+                fill="none"
+                stroke={stroke}
+                strokeWidth={strokeWidth}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              {data.holes.map((point, i) => (
+                <circle
+                  key={i}
+                  data-math-hole=""
+                  cx={x(point.x)}
+                  cy={y(point.y)}
+                  r={Math.max(3, strokeWidth * 1.7)}
+                  fill={theme.fill === "none" ? "#ffffff" : theme.fill}
+                  stroke={stroke}
+                  strokeWidth={strokeWidth}
+                />
+              ))}
+            </g>
+          );
+        })}
       </g>
     </>
   );
@@ -581,11 +622,16 @@ export function FigureSvg({
   width: number;
   height: number;
 }) {
-  const source = svgText(figure.expression.source);
+  const entries = figure.kind === "graph" ? graphCurves(figure) : [];
+  const source = svgText(
+    figure.kind === "graph"
+      ? entries.map((c) => c.expression.source).join("; ")
+      : figure.expression.source,
+  );
   const description =
     figure.kind === "variation"
       ? analysisText(figure.data)
-      : `Phạm vi đồ thị x ${figure.viewport.xMin} đến ${figure.viewport.xMax}, y ${figure.viewport.yMin} đến ${figure.viewport.yMax}. ${figure.data.segments.length} đoạn nhìn thấy.`;
+      : `Phạm vi đồ thị x ${figure.viewport.xMin} đến ${figure.viewport.xMax}, y ${figure.viewport.yMin} đến ${figure.viewport.yMax}. ${entries.reduce((total, c) => total + c.data.segments.length, 0)} đoạn nhìn thấy.`;
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"

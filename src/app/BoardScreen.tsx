@@ -17,6 +17,7 @@ import { Toolbar } from "./Toolbar.tsx";
 import { CommandBar } from "./CommandBar.tsx";
 import { closeToolDisclosures } from "./ToolDisclosures.tsx";
 import { Icon } from "./Icon.tsx";
+import { QuickMath } from "./QuickMath.tsx";
 import { EquationDialog } from "./EquationDialog.tsx";
 import { ContextMenu } from "./ContextMenu.tsx";
 import { LessonSession } from "../modules/board/lesson-session.ts";
@@ -251,7 +252,12 @@ function EditorSurface({
         {engine && surface === "main" ? (
           <PdfReadingLayer engine={engine} />
         ) : null}
-        {engine ? <EraserCursor engine={engine} cursor={cursor} /> : null}
+        {engine ? (
+          <>
+            <EraserCursor engine={engine} cursor={cursor} />
+            <QuickMath engine={engine} />
+          </>
+        ) : null}
       </div>
       {engine ? (
         <>

@@ -45,7 +45,8 @@
   background: none;
   padding: 0;
 }
-.site .skip-link {
+.site .skip-link,
+.classroom .skip-link {
   position: fixed;
   top: -100px;
   left: 15px;
@@ -53,7 +54,8 @@
   background: white;
   padding: 12px;
 }
-.skip-link:focus-visible {
+.site .skip-link:focus,
+.classroom .skip-link:focus {
   top: 10px;
 }
 .site-header,
@@ -814,6 +816,8 @@
     box-shadow: var(--nb-shadow);
     padding: 8px;
     width: min(310px, 100%);
+    max-height: calc(100dvh - 84px);
+    overflow-y: auto;
     gap: 0;
   }
   .site-nav.is-open {

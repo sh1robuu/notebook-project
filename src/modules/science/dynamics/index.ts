@@ -21,26 +21,35 @@ const motion: Model = {
   title: "Chuyển động",
   objective: "So sánh quỹ đạo, vận tốc (xanh) và gia tốc (đỏ).",
   assumptions:
-    "Bỏ qua lực cản. Vận tốc tại mặt đất là giá trị ngay trước va chạm. Góc chỉ dùng cho ném xiên, a chỉ dùng cho chuyển động biến đổi đều.",
+    "Bỏ qua lực cản. Khi hãm, kết thúc ở lúc dừng hoặc sau 6 giây. Vận tốc tại mặt đất là giá trị ngay trước va chạm. Góc chỉ dùng cho ném xiên, Hãm yêu cầu a âm. Chế độ biến đổi đều cho phép đổi chiều.",
   formula: "x = x₀ + v₀ₓt + aₓt²/2 · y = h + v₀ᵧt − gt²/2 (khi bay)",
   fields: [
     choice(
       "mode",
       "Kiểu chuyển động",
-      ["Thẳng đều", "Biến đổi đều", "Rơi tự do", "Ném ngang", "Ném xiên"],
+      [
+        "Thẳng đều",
+        "Biến đổi đều",
+        "Rơi tự do",
+        "Ném ngang",
+        "Ném xiên",
+        "Hãm đến khi dừng",
+      ],
       4,
     ),
-    field("speed", "Tốc độ đầu (trừ rơi tự do)", "m/s", 0.1, 50, 0.1, 20),
-    field("angle", "Góc ném", "°", 1, 89, 1, 45),
+    field("speed", "Tốc độ đầu (trừ rơi tự do)", "m/s", 0, 50, 0.1, 20),
+    field("angle", "Góc ném", "°", 0, 90, 1, 45),
     field("height", "Độ cao ban đầu", "m", 0, 50, 0.1, 5),
     field("x0", "Hoành độ đầu", "m", -50, 50, 0.1, 0),
     field("a", "Gia tốc ngang", "m/s²", -10, 10, 0.1, 2),
     g,
   ],
   validate: (p) =>
-    (p.mode === 2 || p.mode === 3) && !p.height
-      ? "Chọn độ cao lớn hơn 0 để vật có thời gian bay."
-      : undefined,
+    p.mode === 5 && (p.a >= 0 || !p.speed)
+      ? "Chọn tốc độ đầu dương và gia tốc âm để hãm."
+      : p.mode >= 2 && p.mode <= 4 && !motionState(p).end
+        ? "Chọn độ cao lớn hơn 0 để vật có thời gian bay."
+        : undefined,
   duration: (p) => motionState(p).end,
   scene: projectile,
   solve(p, t) {
@@ -56,8 +65,18 @@ const motion: Model = {
         r("aₓ", ax, "m/s²"),
         r("aᵧ", ay, "m/s²"),
         ...(airborne
-          ? [r("Thời gian bay", end, "s"), r("Tầm xa", at(end).x - p.x0, "m")]
-          : []),
+          ? [
+              r("Độ cao cực đại", at(at(0).vy / p.g).y, "m"),
+              r("Thời gian bay", end, "s"),
+              r("Tầm xa", at(end).x - p.x0, "m"),
+            ]
+          : [
+              r(
+                p.mode === 1 ? "Độ dịch chuyển" : "Quãng đường",
+                s.x - p.x0,
+                "m",
+              ),
+            ]),
       ],
       graph: graph(airborne ? "y (m)" : "x (m)", end, s.t, (u) =>
         airborne ? at(u).y : at(u).x,
@@ -99,6 +118,7 @@ const incline: Model = {
         r("f", s.friction, "N"),
         r("a", s.a, "m/s²"),
         r("s", s.at(t), "m"),
+        r("v", s.a * t, "m/s"),
       ],
       graph: graph("s (m)", s.end, t, s.at),
     };
@@ -215,7 +235,7 @@ const gas: Model = {
       "Đẳng tích · p(T)",
     ]),
     field("volume", "Thể tích", "L", 5, 50, 0.1, 25),
-    field("temperature", "Nhiệt độ", "K", 100, 900, 1, 300),
+    field("temperature", "Nhiệt độ", "K", 100, 900, 0.01, 300),
     field("pressure", "Áp suất đẳng áp", "kPa", 10, 500, 1, 100),
     field("amount", "Lượng khí", "mol", 0.1, 3, 0.1, 1),
   ],

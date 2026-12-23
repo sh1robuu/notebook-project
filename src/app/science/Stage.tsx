@@ -50,9 +50,12 @@ export default function Stage({
       e.preventDefault();
       fail(true);
     };
+    const restored = () => fail(false);
+    el.addEventListener("webglcontextrestored", restored);
     el.addEventListener("webglcontextlost", lost);
     return () => {
       el.removeEventListener("webglcontextlost", lost);
+      el.removeEventListener("webglcontextrestored", restored);
       gl.dispose();
       renderer.current = null;
     };
@@ -102,7 +105,9 @@ export default function Stage({
       renderer.current?.renderLists.dispose();
     };
   }, [model, p]);
-  useLayoutEffect(() => draw.current(time, view), [model, p, time, view]);
+  useLayoutEffect(() => {
+    if (!failure) draw.current(time, view);
+  }, [model, p, time, view, failure]);
   const change = (d: Partial<View>) => {
     const v = { ...view, ...d };
     setView({

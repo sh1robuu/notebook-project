@@ -27,11 +27,15 @@ export function ContextMenu({ engine }: { engine: BoardEngine }) {
     ref.current
       ?.querySelector<HTMLButtonElement>("button:not(:disabled)")
       ?.focus();
-    const close = (e: PointerEvent) => {
+    const close = (e: PointerEvent | FocusEvent) => {
       if (!ref.current?.contains(e.target as Node)) setPosition(null);
     };
     window.addEventListener("pointerdown", close, true);
-    return () => window.removeEventListener("pointerdown", close, true);
+    window.addEventListener("focusin", close, true);
+    return () => {
+      window.removeEventListener("pointerdown", close, true);
+      window.removeEventListener("focusin", close, true);
+    };
   }, [position]);
   if (!position) return null;
   const selected = engine.editing.state.selected;

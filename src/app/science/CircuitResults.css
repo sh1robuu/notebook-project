@@ -1,0 +1,50 @@
+.dc-results {
+  margin: 12px 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.dc-results [role="status"] {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--nb-tint);
+  color: var(--nb-brand-hover);
+}
+.dc-results p {
+  margin: 4px 0 0;
+  color: var(--nb-ink);
+}
+.dc-results table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  table-layout: fixed;
+}
+.dc-results th:first-child {
+  text-align: left;
+  width: 40%;
+}
+.dc-results :is(th, td) {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--nb-line);
+}
+.dc-results button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.dc-workspace {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+.dc-workspace .dc-results {
+  margin: 0;
+}
+@media (max-width: 940px) {
+  .dc-workspace {
+    display: block;
+  }
+  .dc-workspace .dc-results {
+    margin-top: 12px;
+  }
+}

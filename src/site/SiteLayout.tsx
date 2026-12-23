@@ -108,10 +108,14 @@ export function SiteLayout({
           {[
             ["tinh-nang", "Tính năng"],
             ["lop-hoc", "Phòng học"],
-            ["bat-dau", "Hướng dẫn"],
+            ["bat-dau", "Bắt đầu"],
             ["hoi-dap", "Hỏi đáp"],
           ].map(([id, title]) => (
-            <a key={id} href={`/#${id}`} onClick={() => setMenuOpen(false)}>
+            <a
+              key={id}
+              href={home ? `#${id}` : `/#${id}`}
+              onClick={() => setMenuOpen(false)}
+            >
               {title}
             </a>
           ))}

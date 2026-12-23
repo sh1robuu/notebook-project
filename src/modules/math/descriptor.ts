@@ -1,3 +1,8 @@
+import {
+  bindParameters,
+  parameterNames,
+  type GraphParameters,
+} from "./parameters.ts";
 import type {
   MathAst,
   ParsedExpression,
@@ -34,8 +39,31 @@ type FigureSource = {
   style: FigureStyle;
 };
 
+export const maxGraphCurves = 6;
+export type GraphCurve = {
+  expression: ParsedExpression;
+  data: PlotData;
+  parameters?: GraphParameters;
+  stroke: string;
+};
+export function graphCurves(figure: GraphFigure): GraphCurve[] {
+  const { expression, data, parameters, style } = figure;
+  return [
+    {
+      expression,
+      data,
+      ...(parameters ? { parameters } : {}),
+      stroke: style.stroke,
+    },
+    ...(figure.additionalCurves ?? []),
+  ];
+}
+
 export type GraphFigure = FigureSource & {
   kind: "graph";
+  additionalCurves?: GraphCurve[];
+  parameterSteps?: GraphParameters["values"];
+  parameters?: GraphParameters;
   viewport: PlotViewport;
   sampleSize: { width: number; height: number };
   data: PlotData;
@@ -55,8 +83,13 @@ const sourceSizes = new WeakMap<MathFigure, number>();
 
 export function mathFigureSampleCount(figure: MathFigure) {
   return figure.kind === "graph"
-    ? figure.data.holes.length +
-        figure.data.segments.reduce((sum, segment) => sum + segment.length, 0)
+    ? graphCurves(figure).reduce(
+        (total, { data }) =>
+          total +
+          data.holes.length +
+          data.segments.reduce((sum, segment) => sum + segment.length, 0),
+        0,
+      )
     : 0;
 }
 
@@ -68,6 +101,12 @@ export function mathFigureSourceSize(figure: MathFigure) {
     figure.kind === "graph"
       ? {
           ...figure,
+          additionalCurves: figure.additionalCurves?.map(
+            ({ data, ...curve }) => ({
+              ...curve,
+              data: { evaluations: data.evaluations, warnings: data.warnings },
+            }),
+          ),
           data: {
             evaluations: figure.data.evaluations,
             warnings: figure.data.warnings,
@@ -619,18 +658,24 @@ function validateVariation(
 export function validateMathFigure(value: unknown): MathFigure {
   const kind = (value as { kind?: unknown } | null)?.kind;
   check(isChoice(kind, ["graph", "variation"]), "loại hình");
-  const figure = record(value, [
-    "kind",
-    "schemaVersion",
-    "expression",
-    "style",
-    "data",
-    ...(kind === "graph" ? ["viewport", "sampleSize"] : []),
-  ]);
+  const figure = record(
+    value,
+    [
+      "kind",
+      "schemaVersion",
+      "expression",
+      "style",
+      "data",
+      ...(kind === "graph" ? ["viewport", "sampleSize"] : []),
+    ],
+    kind === "graph"
+      ? ["parameters", "additionalCurves", "parameterSteps"]
+      : [],
+  );
   check(figure.schemaVersion === 1, "phiên bản");
   validateExpression(figure.expression);
   validateStyle(figure.style);
-  if (kind === "graph") validateGraph(figure);
+  if (kind === "graph") validateCurves(figure);
   else validateVariation(figure, figure.expression);
   return value as MathFigure;
 }
@@ -640,4 +685,86 @@ export function validateFigureProps(value: unknown): MathFigureProps {
   check(finite(props.w, 1, 100000) && finite(props.h, 1, 100000), "kích thước");
   validateMathFigure(props.figure);
   return value as MathFigureProps;
+}
+
+function validateCurveParameters(
+  figure: Record<string, unknown>,
+  shared: GraphParameters["values"],
+) {
+  if (Object.hasOwn(figure, "parameters")) {
+    const { template, values } = record(figure.parameters, [
+      "template",
+      "values",
+    ]);
+    check(
+      typeof template === "string" && template.length <= expressionLimit,
+      "công thức có tham số",
+    );
+    const params = record(values, [], parameterNames);
+    const keys = Object.keys(params);
+    check(
+      keys.length > 0 &&
+        Object.values(params).every(
+          (v) => finite(v, -10, 10) && Math.round(v * 100) / 100 === v,
+        ),
+      "giá trị tham số",
+    );
+    for (const name of parameterNames) {
+      const value = params[name];
+      if (typeof value !== "number") continue;
+      check(
+        shared[name] === undefined || shared[name] === value,
+        "hệ số chung",
+      );
+      shared[name] = value;
+    }
+    const bound = bindParameters(template, params);
+    check(
+      Object.keys(bound.values).length === keys.length &&
+        Object.keys(bound.values).every((key) => Object.hasOwn(params, key)) &&
+        bound.source === (figure.expression as ParsedExpression).source,
+      "tham số đồ thị",
+    );
+  }
+}
+
+export const graphSteps = [0.01, 0.1, 0.5, 1];
+function validateCurves(figure: Record<string, unknown>) {
+  const shared: GraphParameters["values"] = {};
+  validateGraph(figure);
+  validateCurveParameters(figure, shared);
+  if (Object.hasOwn(figure, "additionalCurves")) {
+    const curves = figure.additionalCurves;
+    check(
+      Array.isArray(curves) &&
+        curves.length > 0 &&
+        curves.length < maxGraphCurves,
+      "số hàm trên hệ trục",
+    );
+    for (const entry of curves) {
+      const curve = record(
+        entry,
+        ["expression", "data", "stroke"],
+        ["parameters"],
+      );
+      check(
+        typeof curve.stroke === "string" &&
+          /^#[0-9a-f]{6}$/i.test(curve.stroke),
+        "màu hàm số",
+      );
+      validateExpression(curve.expression);
+      validateGraph({ ...figure, data: curve.data });
+      validateCurveParameters(curve, shared);
+    }
+  }
+  if (Object.hasOwn(figure, "parameterSteps")) {
+    const steps = record(figure.parameterSteps, [], parameterNames);
+    for (const [key, step] of Object.entries(steps))
+      check(
+        Object.hasOwn(shared, key) &&
+          typeof step === "number" &&
+          graphSteps.includes(step),
+        "bước hệ số",
+      );
+  }
 }

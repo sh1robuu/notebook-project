@@ -1,3 +1,4 @@
+import { sampleLimit, type Sample } from "./measurements.ts";
 import type { Diagram } from "./diagram.ts";
 import { isDiagram } from "./diagram.ts";
 import type { View, Values } from "./types.ts";
@@ -11,6 +12,7 @@ export type Checkpoint = {
   view: View;
   graph: boolean;
   diagram?: Diagram;
+  samples?: Sample[];
   notes: { question: string; explanation: string; yes: number; no: number };
 };
 const obj = (v: unknown): v is Record<string, unknown> =>
@@ -43,6 +45,7 @@ export function checkpoint(v: unknown): v is Checkpoint {
       "view",
       "graph",
       "diagram",
+      "samples",
       "notes",
     ]) ||
     typeof v.id !== "string" ||
@@ -61,6 +64,39 @@ export function checkpoint(v: unknown): v is Checkpoint {
     typeof v.graph !== "boolean"
   )
     return false;
+  if (v.id === "cell-atlas") {
+    const { plant, index, mask } = v.p;
+    if (
+      !keys(v.p, ["plant", "index", "mask"]) ||
+      !(plant === 0 || plant === 1) ||
+      !Number.isInteger(index) ||
+      !range(index, 0, plant ? 7 : 4) ||
+      !Number.isInteger(mask) ||
+      !range(mask, 0, plant ? 255 : 31) ||
+      v.samples !== undefined
+    )
+      return false;
+  }
+  if (v.samples !== undefined) {
+    const p = v.p;
+    if (
+      ["constants", "circuit", "apparatus"].includes(v.id) ||
+      !Array.isArray(v.samples) ||
+      v.samples.length > sampleLimit ||
+      !Array.from(v.samples).every(
+        (s) =>
+          obj(s) &&
+          keys(s, ["p", "time"]) &&
+          range(s.time, 0, 1e6) &&
+          obj(s.p) &&
+          Object.keys(s.p).length === Object.keys(p).length &&
+          Object.entries(s.p).every(
+            ([k, n]) => Object.hasOwn(p, k) && range(n, -1e12, 1e12),
+          ),
+      )
+    )
+      return false;
+  }
   const c = v.view,
     n = v.notes;
   return (

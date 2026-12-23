@@ -25,6 +25,26 @@ const helpSections = [
     ],
   },
   {
+    id: "toan-khoa-hoc",
+    title: "Khảo sát đồ thị và ghi số đo",
+    text: "Mở Công cụ toán, chọn Đồ thị hàm số rồi nhập x^3 - 3x + m. Kéo thanh m để xem đồ thị thay đổi. Chọn Chèn đồ thị để đưa hình vào bài.",
+    items: [
+      "Dùng x làm biến và a, b, c, m hoặc k làm tham số. Chọn hình rồi bấm Sửa hình toán học để điều chỉnh lại.",
+      "Trong Phòng khoa học, mở một mô hình và chọn Ghi số đo. Bấm vào số thứ tự để xem lại điều kiện của lần đo đó.",
+      "Mỗi mô hình lưu tối đa 32 lần đo. Chọn Tải CSV để mở bảng số liệu trong phần mềm bảng tính. Muốn giữ các lần đo trong bài, chọn Chèn vào trang hoặc Cập nhật hình.",
+    ],
+  },
+  {
+    id: "cong-cu-mon-hoc",
+    title: "So sánh hàm số, tính mạch điện và tra cứu Hóa – Sinh",
+    text: "Trong Đồ thị hàm số, chọn Thêm hàm số để vẽ các đường trên cùng một hệ trục. Các công cụ dưới đây nằm trong Phòng khoa học.",
+    items: [
+      "Sơ đồ mạch điện cho phép tính mạch có một nguồn một chiều. Thử hai mẫu nối tiếp và song song, thay điện trở và xem số đo từng nhánh.",
+      "Trong Bảng tuần hoàn, tìm theo tên, kí hiệu hoặc số hiệu nguyên tử. Chọn Chèn vào bảng để tạo ghi chú có thể sửa.",
+      "Trong Cấu tạo tế bào, chọn Thực vật hoặc Động vật. Ẩn tất cả tên, chọn số rồi bấm Hiện đáp án để lần lượt kiểm tra từng bộ phận.",
+    ],
+  },
+  {
     id: "trang",
     title: "Chia bài giảng thành trang",
     text: "Dùng Thêm trang để tạo trang và Hiện danh sách trang để xem các bản thu nhỏ. Cài đặt trang cho phép nhân bản, sắp xếp hoặc xóa trang khi đang chỉnh sửa.",
@@ -45,10 +65,21 @@ const helpSections = [
     ],
   },
   {
+    id: "viet-va-tinh",
+    title: "Vẽ hình và tính nhanh",
+    text: "Dùng bút có cảm biến lực, ấn mạnh và vẽ hình liền một nét. Khi nhấc bút, bảng sẽ nắn đường thẳng, hình vuông, chữ nhật, hình tròn hoặc tam giác cân nếu nhận ra hình. Viết nhẹ để giữ nét tay. Hoàn tác một lần để lấy lại nét gốc.",
+    items: [
+      "Viết 2 × 3 trên cùng một dòng, tách rõ từng chữ số và dấu phép tính. Bạn cũng có thể gõ 2x3 trong ô văn bản hoặc Công thức. Bảng sẽ hiện kết quả để bạn kiểm tra trước khi chèn.",
+      "Để ẩn gợi ý, mở Công cụ toán và tắt Tự tính trên bảng. Để tắt nắn hình, vào Bài giảng & cài đặt, chọn Cài đặt rồi bỏ chọn Tự nắn hình khi ấn mạnh bút.",
+    ],
+  },
+  {
     id: "tai-lieu",
     title: "Nhập tài liệu",
     text: "Mở Tài liệu, sau đó chọn Nhập PDF, Nhập DOCX hoặc Nhập PowerPoint. Xem trước tài liệu và đọc thông báo trước khi thêm vào bài. Tài liệu được xử lý trên thiết bị và lưu cùng tệp bài giảng.",
     items: [
+      "Muốn chèn một phần đề bài, chọn trang PDF rồi kéo quanh vùng cần lấy. Bật Chừa khoảng viết nếu cần chỗ làm bài giữa hai câu hoặc dưới ảnh. Chọn Chèn vào bảng hiện tại để bắt đầu viết.",
+      "Để thêm chỗ viết trên trang bảng, mở Cài đặt trang, chọn Chèn khoảng trống rồi kéo xuống giữa hai dòng. Nội dung phía dưới sẽ dịch xuống cùng nhau.",
       "PDF dùng làm nền cho chú thích. Bản quét chưa có OCR. PDF mã hóa cần mở khóa trong phiên làm việc.",
       "Với DOCX, dùng Soạn bài từ Word để sửa văn bản, bảng và công thức Word (OMML), rồi chia thành từng phần để trình bày. Một số bố cục Word và công thức MathType cũ có thể hiển thị khác bản gốc hoặc không chỉnh sửa được.",
       "Với PPTX, bạn có thể chuyển trang chiếu và hiện nội dung từng bước. Một số hiệu ứng được chuyển thành thao tác hiện nội dung đơn giản. Biểu đồ, SmartArt, âm thanh, video và một số phông chữ hoặc hiệu ứng chưa được hỗ trợ đầy đủ.",

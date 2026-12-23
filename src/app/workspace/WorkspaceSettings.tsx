@@ -197,6 +197,19 @@ export function WorkspaceSettings({
           Giảm chuyển động giao diện
         </label>
       </div>
+      <label className="workspace-check">
+        <input
+          type="checkbox"
+          checked={draft.pressureShapes}
+          onChange={(e) => update("pressureShapes", e.currentTarget.checked)}
+        />
+        Tự nắn hình khi ấn mạnh bút
+      </label>
+      <p>
+        Dùng bút cảm ứng có nhận lực, vẽ liền một nét để tạo đường thẳng, hình
+        vuông, chữ nhật, tròn hoặc tam giác. Viết nhẹ để giữ nét tay. Hoàn tác
+        một lần để lấy lại nét gốc.
+      </p>
       {current.error ? (
         <p className="dialog-error" role="alert">
           {current.error}

@@ -7,7 +7,11 @@ import {
   useState,
 } from "react";
 import type { FormEvent } from "react";
-import { participationEnabled, quizEnabled, s12Enabled } from "../../config/classroom.ts";
+import {
+  participationEnabled,
+  quizEnabled,
+  s12Enabled,
+} from "../../config/classroom.ts";
 import {
   ClassroomError,
   classroomApi,
@@ -40,9 +44,12 @@ type State =
   | { kind: "error"; message: string };
 
 export function StudentJoin() {
-  const [code] = useState(() => invitationFromLocation(location.hash));
+  const [hasInvitation] = useState(() =>
+    new URLSearchParams(location.hash.slice(1)).has("code"),
+  );
+  const [code, setCode] = useState(() => invitationFromLocation(location.hash));
   const [state, setState] = useState<State>(
-    code ? { kind: "form" } : { kind: "checking" },
+    hasInvitation ? { kind: "form" } : { kind: "checking" },
   );
   const request = useRef<AbortController | null>(null);
   const check = useCallback(() => {
@@ -66,9 +73,26 @@ export function StudentJoin() {
     );
   }, []);
   useEffect(() => {
-    if (location.hash.startsWith("#code="))
-      history.replaceState(null, "", "/join");
-    if (!code) check();
+    const readInvitation = () => {
+      if (!new URLSearchParams(location.hash.slice(1)).has("code")) return;
+      request.current?.abort();
+      const invitation = invitationFromLocation(location.hash);
+      history.replaceState(
+        history.state,
+        "",
+        location.pathname + location.search,
+      );
+      setCode(invitation);
+      setState({
+        kind: "form",
+        note: invitation
+          ? undefined
+          : "Mã mời trong liên kết không hợp lệ. Hãy xin giáo viên mã mới.",
+      });
+    };
+    if (hasInvitation) readInvitation();
+    else check();
+    window.addEventListener("hashchange", readInvitation);
     let channel: BroadcastChannel | undefined;
     try {
       channel = new BroadcastChannel("lessonboard-classroom-session");
@@ -78,16 +102,21 @@ export function StudentJoin() {
     } catch {
       // Visibility checks still verify the server session before showing an old view.
     }
+    return () => {
+      request.current?.abort();
+      channel?.close();
+      window.removeEventListener("hashchange", readInvitation);
+    };
+  }, [check, hasInvitation]);
+  useEffect(() => {
+    // Switching apps to copy a code must not unmount a partially filled form.
+    if (state.kind === "form") return;
     const visible = () => {
       if (document.visibilityState === "visible") check();
     };
     document.addEventListener("visibilitychange", visible);
-    return () => {
-      request.current?.abort();
-      channel?.close();
-      document.removeEventListener("visibilitychange", visible);
-    };
-  }, [check, code]);
+    return () => document.removeEventListener("visibilitychange", visible);
+  }, [check, state.kind]);
   const expired = useCallback(() => {
     setState({
       kind: "form",
@@ -119,6 +148,7 @@ export function StudentJoin() {
         )}
         {state.kind === "form" && (
           <JoinForm
+            key={code}
             initialCode={code}
             note={state.note}
             onJoined={(room) => setState({ kind: "joined", room })}
@@ -129,7 +159,10 @@ export function StudentJoin() {
             key={state.room.self.id}
             initial={state.room}
             expired={expired}
-            changeRoom={() => setState({ kind: "form" })}
+            changeRoom={() => {
+              setCode("");
+              setState({ kind: "form" });
+            }}
           />
         )}
       </div>
@@ -154,7 +187,14 @@ function JoinForm({
     const code = invitationCode(String(form.get("code") ?? ""));
     const displayName = String(form.get("name") ?? "").trim();
     if (!code || !displayName) {
-      setError("Nhập tên hiển thị và mã mời giáo viên đã gửi.");
+      setError(
+        !code
+          ? "Mã mời cần từ 12 đến 128 ký tự, chỉ gồm chữ cái không dấu, chữ số, dấu gạch ngang hoặc gạch dưới."
+          : "Vui lòng nhập tên hiển thị.",
+      );
+      event.currentTarget
+        .querySelector<HTMLInputElement>(!code ? "[name=code]" : "[name=name]")
+        ?.focus();
       return;
     }
     setError("");
@@ -170,7 +210,9 @@ function JoinForm({
   return (
     <section className="classroom-panel classroom-join-panel">
       <h2>Mã mời của giáo viên</h2>
-      <p>Nhập mã mời và tên của bạn để giáo viên nhận ra bạn trong danh sách lớp.</p>
+      <p>
+        Nhập mã mời và tên của bạn để giáo viên nhận ra bạn trong danh sách lớp.
+      </p>
       {note && <p role="alert">{note}</p>}
       <form className="classroom-form" onSubmit={submit}>
         <label>
@@ -275,10 +317,20 @@ function StudentRoom({
           />
         </Suspense>
       )}
-      {s12Enabled && <Suspense fallback={null}>
-        <StudentTutor key={`s12:tutor:${room.id}:${room.self.id}`} room={room} onDenied={expired} />
-        <StudentAssessment key={`s12:assessment:${room.id}:${room.self.id}`} room={room} onDenied={expired} />
-      </Suspense>}
+      {s12Enabled && (
+        <Suspense fallback={null}>
+          <StudentTutor
+            key={`s12:tutor:${room.id}:${room.self.id}`}
+            room={room}
+            onDenied={expired}
+          />
+          <StudentAssessment
+            key={`s12:assessment:${room.id}:${room.self.id}`}
+            room={room}
+            onDenied={expired}
+          />
+        </Suspense>
+      )}
       {live.error && (
         <div className="classroom-notice">
           <p role="alert">{live.error} Đang hiện dữ liệu gần nhất.</p>

@@ -63,6 +63,11 @@ test("Máy tính khoa học — nhập, sửa, đổi dạng, nhớ và chèn", 
   await tap("clear", "7", "add", "clear", "@ALPHA", "add", "equals");
   await expect(o).toHaveText("7");
   await tap("@RAD");
+  await f.fill("∫(cos(128*pi*x)^2;0;1)");
+  await f.press("Enter");
+  await expect
+    .poll(async () => Number(await o.innerText()))
+    .toBeCloseTo(0.5, 9);
   await f.fill("1/0");
   await f.press("Enter");
   await expect(dlg.getByRole("alert")).toBeVisible();

@@ -1,7 +1,7 @@
 import { parseExpression } from "./expression.ts";
 import { samplePlot } from "./plot.ts";
 import { analyzeVariation } from "./variation.ts";
-import { validateMathFigure } from "./descriptor.ts";
+import { graphCurves, validateMathFigure } from "./descriptor.ts";
 import type { MathFigure } from "./descriptor.ts";
 
 function identical(
@@ -81,33 +81,42 @@ export function verifyMathFigures(figures: MathFigure[]) {
       throw new Error(
         "Đã vượt giới hạn kiểm tra. Hãy chia bài thành nhiều tệp.",
       );
-    const expression = parseExpression(figure.expression.source, {
-      angleMode: figure.expression.angleMode,
-    });
-    if (
-      expression.status !== "supported" ||
-      !identical(expression.value, figure.expression)
-    )
-      throw new Error(
-        "Biểu thức không khớp bản lưu. Hãy tạo lại hình từ nguồn.",
-      );
-    if (figure.kind === "variation") {
-      const analysis = analyzeVariation(figure.expression.source);
+    const entries = figure.kind === "graph" ? graphCurves(figure) : [figure];
+    for (const entry of entries) {
+      const expression = parseExpression(entry.expression.source, {
+        angleMode: entry.expression.angleMode,
+      });
       if (
-        analysis.status !== "supported" ||
-        !identical(analysis.value, figure.data, roundoff)
+        expression.status !== "supported" ||
+        !identical(expression.value, entry.expression)
       )
         throw new Error(
-          "Kết quả không khớp bản lưu. Hãy lập lại bảng từ nguồn.",
+          "Biểu thức không khớp bản lưu. Hãy tạo lại hình từ nguồn.",
         );
-    } else {
-      const plot = samplePlot(
-        expression.value,
-        figure.viewport,
-        figure.sampleSize,
-      );
-      if (plot.status !== "supported" || !samePlot(plot.value, figure))
-        throw new Error("Đồ thị không khớp bản lưu. Hãy vẽ lại từ nguồn.");
+      if (figure.kind === "variation") {
+        const analysis = analyzeVariation(entry.expression.source);
+        if (
+          analysis.status !== "supported" ||
+          !identical(analysis.value, figure.data, roundoff)
+        )
+          throw new Error(
+            "Kết quả không khớp bản lưu. Hãy lập lại bảng từ nguồn.",
+          );
+      } else {
+        const plot = samplePlot(
+          expression.value,
+          figure.viewport,
+          figure.sampleSize,
+        );
+        if (
+          plot.status !== "supported" ||
+          !samePlot(plot.value, {
+            ...figure,
+            data: entry.data as typeof figure.data,
+          })
+        )
+          throw new Error("Đồ thị không khớp bản lưu. Hãy vẽ lại từ nguồn.");
+      }
     }
     verified.add(fingerprint);
   }

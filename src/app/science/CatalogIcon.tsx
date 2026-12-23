@@ -1,4 +1,8 @@
 const shapes: Record<string, string> = {
+  periodic:
+    "M3 3h6v7H3zM23 3h6v7h-6zM3 10h26v15H3zM9 10v15m7-15v15m7-15v15M3 17h26M9 29h20",
+  "cell-atlas":
+    "M3 13Q5 2 18 3T29 17Q28 29 15 29T3 13M9 15a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M20 8l4 3M12 24l5 1M24 18l-2 4",
   motion: "M3 26h26M4 21Q14 -10 28 24M22 22l6 2 1-6",
   incline: "M3 26h26V9zM12 15l-4-6 8-5 4 6z",
   spring: "M8 3h16M16 3v3l-6 2 12 3-12 3 12 3-6 2v3M12 22h8v7h-8z",

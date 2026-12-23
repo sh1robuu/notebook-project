@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { dynamics } from '../../src/modules/science/dynamics/index.ts';
+import { optics } from '../../src/modules/science/optics/index.ts';
+import { motionState,gasState } from '../../src/modules/science/dynamics/state.ts';
+import { defaults,home,invalid } from '../../src/modules/science/types.ts';
+import { checkpoint } from '../../src/modules/science/checkpoint.ts';
+import { measurementTable,measurementsCsv } from '../../src/modules/science/measurements.ts';
+for(const m of [...dynamics,...optics])test('Record and restore '+m.id,()=>{
+const p=defaults(m),time=m.duration(p)/2;
+assert.equal(invalid(m,p),undefined);
+const state={p,time,id:m.id,version:1,speed:1,view:home,graph:true,notes:{question:'',explanation:'',yes:0,no:0}};
+assert.ok(checkpoint(state));
+assert.ok(checkpoint({...state,samples:[{p,time}]}));
+for (const samples of [Array(33).fill({p,time}),[{p,time:NaN}],[{p:{...p,bad:1},time}],[{p:{},time}],[{p,time,extra:true}]])assert.equal(checkpoint({...state,samples}),false);
+const data=measurementTable(m,[{p,time}]);assert.ok(data.headers.length>m.fields.length);assert.match(measurementsCsv(data),/^\uFEFF"Lần đo"/);
+});
+test('Preserve reverse motion and brake independently',()=>{const p={...defaults(dynamics[0]),mode:5,speed:2,a:-1};const b=motionState(p);assert.equal(b.end,2);assert.equal(b.at(5).x,2);assert.equal(b.at(5).vx,0);assert.equal(motionState({...p,mode:1}).at(5).vx,-3);assert.equal(motionState({...p,mode:4,angle:90}).at(1).x,0)});
+test('Charles and Boyle',()=>{const p={...defaults(dynamics.find(m=>m.id==='gas')),temperature:293.15,volume:40};assert.equal(gasState({...p,volume:10}).P/gasState(p).P,4);p.process=1;assert.ok(Math.abs(gasState({...p,temperature:353.15}).V/gasState(p).V-353.15/293.15)<1e-12)});
+test('Mixed optical readings stay aligned',()=>{const m=optics.find(m=>m.id==='refraction');const p={...defaults(m),n1:1.5,n2:1};const t=measurementTable(m,[{p,time:0},{p:{...p,angle:0},time:0}]);const i=t.headers.indexOf('Góc khúc xạ (°)');assert.equal(t.rows[0][i],'');assert.equal(t.rows[1][i],0);assert.match(measurementsCsv(t),/Phản xạ toàn phần/)});

@@ -239,7 +239,11 @@ export function ExportDialog({ engine }: { engine: BoardEngine }) {
                     }
                     <input
                       type="number"
-                      value={options.region[key]}
+                      value={
+                        Number.isFinite(options.region[key])
+                          ? options.region[key]
+                          : ""
+                      }
                       disabled={busy}
                       onChange={(ev) =>
                         update({

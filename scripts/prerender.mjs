@@ -24,7 +24,10 @@ const server = await createServer({
   plugins: [react()],
   mode: "production",
   define: { "import.meta.env.DEV": "false" },
-  server: { middlewareMode: true },
+  // SSR only. Avoid sharing a client dependency scan with an active dev server.
+  cacheDir: "node_modules/.vite-prerender",
+  optimizeDeps: { noDiscovery: true, include: [] },
+  server: { middlewareMode: true, hmr: false, watch: null },
   appType: "custom",
 });
 const escape = (value) =>

@@ -21,6 +21,7 @@ import { validatePaper } from "../modules/workspace/lesson-view.ts";
 import type { Paper } from "../modules/workspace/lesson-view.ts";
 import { Icon } from "./Icon.tsx";
 import "./page-manager.css";
+import { PageGap } from "./PageGap.tsx";
 
 const dockedQuery = "(min-width: 1025px)";
 const rowHeight = 110;
@@ -354,7 +355,12 @@ function Navigation({ ui }: { ui: PageUI }) {
         onClick={() => engine.pages.step(-1)}
       />
       <span data-testid="page-position" aria-live="polite">
-        Trang {index + 1} trên {pages.length}
+        <span className="page-position-full">
+          Trang {index + 1} trên {pages.length}
+        </span>
+        <span className="page-position-short" aria-hidden="true">
+          {index + 1}/{pages.length}
+        </span>
       </span>
       <PageButton
         name="Trang sau"
@@ -449,8 +455,12 @@ function PageSettings({ ui }: { ui: PageUI }) {
     if (details.current) details.current.open = true;
     summary.current?.focus();
   }, [settingsRequest]);
+  const [gapPage, setGapPage] = useState<TLPageId>();
+  const standard = ["794,1123", "960,1280"].includes(
+    [paper.width, paper.height].sort((a, b) => a - b).join(","),
+  );
   const paperDisabled = readonly || paper.kind !== "blank";
-  return (
+  const settings = (
     <details className="page-options" ref={details} data-tool-disclosure>
       <summary
         className="page-icon-control"
@@ -510,6 +520,19 @@ function PageSettings({ ui }: { ui: PageUI }) {
           >
             <Icon name="moveDown" />
             Chuyển xuống
+          </button>
+          <button
+            type="button"
+            style={{ gridColumn: "1/-1" }}
+            disabled={paperDisabled || !engine.pages.writable}
+            onClick={() => {
+              engine.cancel();
+              if (details.current) details.current.open = false;
+              setGapPage(current.id);
+            }}
+          >
+            <Icon name="moveDown" />
+            Chèn khoảng trống
           </button>
         </div>
         <div className="page-paper-fields">
@@ -585,9 +608,11 @@ function PageSettings({ ui }: { ui: PageUI }) {
               value={
                 paper.kind !== "blank"
                   ? paper.kind
-                  : Math.min(paper.width, paper.height) === 794
-                    ? "a4"
-                    : "board"
+                  : !standard
+                    ? "custom"
+                    : Math.min(paper.width, paper.height) === 794
+                      ? "a4"
+                      : "board"
               }
               onChange={(event) => {
                 const [longEdge, shortEdge] =
@@ -605,6 +630,11 @@ function PageSettings({ ui }: { ui: PageUI }) {
                   {Math.round(paper.width)} × {Math.round(paper.height)}
                 </option>
               ) : null}
+              {!standard && paper.kind === "blank" && (
+                <option value="custom" disabled>
+                  {paper.width} × {paper.height}
+                </option>
+              )}
               <option value="board">Bảng · 1280 × 960</option>
               <option value="a4">A4 · 1123 × 794</option>
             </select>
@@ -675,6 +705,20 @@ function PageSettings({ ui }: { ui: PageUI }) {
         </button>
       </div>
     </details>
+  );
+  return (
+    <>
+      {settings}
+      {gapPage === current.id && !paperDisabled && (
+        <PageGap
+          pages={engine.pages}
+          close={() => {
+            setGapPage(undefined);
+            summary.current?.focus();
+          }}
+        />
+      )}
+    </>
   );
 }
 

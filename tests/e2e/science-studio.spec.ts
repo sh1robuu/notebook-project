@@ -16,6 +16,11 @@ test("catalog, playback, projection, data and archive", async ({ page: p }) => {
   await p.locator("[data-tool=motion]").click();
   await b(p, "Đặt lại thời gian").click();
   await b(p, "Tiến 0,1 giây").click();
+  await b(p, "Ghi số đo").click();
+  await expect(p.getByText("1/32 lần đo")).toBeVisible();
+  const download = p.waitForEvent("download");
+  await b(p, "Tải CSV").click();
+  expect((await download).suggestedFilename()).toBe("noteboard-motion.csv");
   await b(p, "Dự đoán · Quan sát · Giải thích").click();
   await p.getByLabel("Câu hỏi dự đoán").fill("Tầm xa thay đổi thế nào?");
   await b(p, "Có · 0").click();
@@ -43,6 +48,7 @@ test("catalog, playback, projection, data and archive", async ({ page: p }) => {
   const box = (await p.getByTestId("board").boundingBox())!;
   await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await b(p, "Sửa thí nghiệm").click();
+  await expect(p.getByText("1/32 lần đo")).toBeVisible();
   await b(p, "Tiến 0,1 giây").click();
   await b(p, "Cập nhật hình").click();
   await saved(p);
@@ -63,7 +69,9 @@ test("desktop gallery and mobile touch sizing", async ({ page: p }) => {
   const ids = await p
     .locator("[data-tool]")
     .evaluateAll((els) =>
-      els.map((x) => x.getAttribute("data-tool")).filter((x) => x !== "math"),
+      els
+        .map((x) => x.getAttribute("data-tool"))
+        .filter((x) => x !== "math" && x !== "periodic"),
     );
   for (const id of ids) {
     await p.locator("[data-tool=" + id + "]").click();
@@ -155,7 +163,7 @@ test("catalog labels stay within their cards at every width", async ({
   await enter(p);
   const room = p.getByRole("dialog", { name: "Phòng khoa học" });
   const cards = room.locator("[data-tool]");
-  await expect(cards).toHaveCount(16);
+  await expect(cards).toHaveCount(18);
   await p.evaluate(() => document.fonts.ready);
   for (const width of [1263, 1024, 850, 768, 680, 390, 320]) {
     await p.setViewportSize({ width, height: width < 680 ? 740 : 939 });
@@ -178,7 +186,7 @@ test("catalog labels stay within their cards at every width", async ({
     );
     expect(clipped, "width " + width).toEqual([]);
   }
-  await expect(cards.locator("svg[aria-hidden=true]")).toHaveCount(16);
+  await expect(cards.locator("svg[aria-hidden=true]")).toHaveCount(18);
   await room.getByRole("searchbox").fill("duong suc");
   await expect(cards).toHaveCount(2);
   await b(p, "Yêu thích Đường sức từ").click();

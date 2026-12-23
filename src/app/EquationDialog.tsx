@@ -6,12 +6,16 @@ import {
   useId,
 } from "react";
 import type { BoardEngine } from "../modules/board/engine.ts";
+import { quickMath } from "../modules/math/quickMath.ts";
+import { useQuickMath } from "./math/useQuickMath.ts";
 export function EquationDialog({ engine }: { engine: BoardEngine }) {
+  const enabled = useQuickMath();
   const id = useId();
   const c = engine.editing,
     state = useSyncExternalStore(c.subscribe, c.getSnapshot),
     dialog = useRef<HTMLDialogElement>(null),
     [source, setSource] = useState("");
+  const answer = enabled ? quickMath(source) : null;
   useEffect(() => {
     if (state.equation) {
       setSource(state.equation.source);
@@ -42,6 +46,19 @@ export function EquationDialog({ engine }: { engine: BoardEngine }) {
         spellCheck={false}
         autoFocus
       />
+      {answer && (
+        <div className="equation-answer">
+          <output>
+            Kết quả <strong>{answer.display}</strong>
+          </output>
+          <button
+            type="button"
+            onClick={() => setSource(source.trimEnd() + answer.suffix)}
+          >
+            Thêm kết quả
+          </button>
+        </div>
+      )}
       <p>
         Bạn có thể sửa mã sau khi lưu. Nếu KaTeX không hỗ trợ một lệnh, bảng sẽ
         giữ lại mã và báo lỗi hiển thị.

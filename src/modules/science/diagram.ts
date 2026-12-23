@@ -208,3 +208,35 @@ export function isDiagram(value: unknown): value is Diagram {
   }
   return true;
 }
+
+export function circuitExample(parallel: boolean): Diagram {
+  const parts = [
+    part(1, "source", 400, 350, "E"),
+    { ...part(2, "resistor", parallel ? 400 : 275, 90, "R₁"), reading: 100 },
+    {
+      ...part(3, "resistor", parallel ? 400 : 525, parallel ? 215 : 90, "R₂"),
+      reading: 200,
+    },
+    { ...part(4, "junction", 145, 215), angle: 90 },
+    { ...part(5, "junction", 655, 215), angle: 90 },
+  ];
+  const links = [
+    [1, 0, 4, 0],
+    [1, 1, 5, 0],
+    [2, 0, 4, 0],
+    [3, 1, 5, 0],
+    ...(parallel
+      ? [
+          [2, 1, 5, 0],
+          [3, 0, 4, 0],
+        ]
+      : [[2, 1, 3, 0]]),
+  ];
+  return {
+    parts,
+    wires: links.map(([i, j, k, l]) => ({
+      a: { id: i, index: j },
+      b: { id: k, index: l },
+    })),
+  };
+}

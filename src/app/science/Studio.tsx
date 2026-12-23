@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { TLShapeId } from "tldraw";
+import { CellAtlas } from "./CellAtlas.tsx";
+import { PeriodicTable } from "./PeriodicTable.tsx";
+import { circuitSummary, solveCircuit } from "../../modules/science/circuit.ts";
 import { CatalogIcon } from "./CatalogIcon.tsx";
 import type { BoardEngine } from "../../modules/board/engine.ts";
 import { checkpoint } from "../../modules/science/checkpoint.ts";
@@ -19,6 +22,7 @@ import {
 import type { Values } from "../../modules/science/types.ts";
 import { References, constantValues } from "./References.tsx";
 import Stage from "./Stage.tsx";
+import Measurements from "./Measurements.tsx";
 import Graph from "./Graph.tsx";
 import DiagramEditor from "./DiagramEditor.tsx";
 import { capture } from "./capture.ts";
@@ -34,6 +38,20 @@ const subjects = [
   "Gần đây",
 ];
 const tools = [
+  {
+    id: "periodic",
+    title: "Bảng tuần hoàn",
+    group: "Hóa học",
+    detail: "Tra 118 nguyên tố theo tên, kí hiệu hoặc số hiệu nguyên tử.",
+    subjects: [3],
+  },
+  {
+    id: "cell-atlas",
+    title: "Cấu tạo tế bào",
+    group: "Sinh học",
+    detail: "So sánh tế bào động vật và thực vật. Ẩn tên để tự kiểm tra.",
+    subjects: [4],
+  },
   ...models.map((m) => ({
     id: m.id,
     title: m.title,
@@ -46,7 +64,8 @@ const tools = [
     title: "Sơ đồ mạch điện",
     group: "Điện học",
     subjects: [1],
-    detail: "Nối dây, đặt tên và thay đổi linh kiện. Chỉ vẽ sơ đồ.",
+    detail:
+      "Nối mạch điện một chiều, tính điện trở, dòng điện và hiệu điện thế.",
   },
   {
     id: "apparatus",
@@ -92,7 +111,12 @@ function prefs(): { subject: number; favorites: string[]; recent: string[] } {
 function valid(v: unknown): v is Checkpoint {
   if (!checkpoint(v) || !known(v.id) || v.id === "math") return false;
   const m = models.find((m) => m.id === v.id);
-  if (m) return !invalid(m, v.p) && v.time <= m.duration(v.p);
+  if (m)
+    return [v, ...(v.samples ?? [])].every(
+      ({ p, time }) => !invalid(m, p) && time <= m.duration(p),
+    );
+  if (v.id === "cell-atlas") return true;
+  if (v.id === "periodic") return false;
   if (v.id === "constants")
     return (
       Object.keys(v.p).length === 6 &&
@@ -106,7 +130,14 @@ function initial(id: string): Checkpoint {
   return {
     version: 1,
     id,
-    p: model ? defaults(model) : id === "constants" ? constantValues : {},
+    p:
+      id === "cell-atlas"
+        ? { plant: 1, index: 1, mask: 0 }
+        : model
+          ? defaults(model)
+          : id === "constants"
+            ? constantValues
+            : {},
     time: 0,
     speed: 1,
     view: home,
@@ -217,6 +248,8 @@ export default function Studio({
   };
   const setParameters = (p: Values) => {
     play(false);
+    if (model?.id === "motion" && p.mode === 5 && draft.mode !== 5 && p.a >= 0)
+      p = { ...p, a: -1 };
     change(p);
     if (model && invalid(model, p)) return;
     patch({ p, time: 0 });
@@ -235,7 +268,12 @@ export default function Studio({
       const file = await capture(
         body.current,
         tool.title + (duration ? "    t = " + fmt(time) + " s" : ""),
-        measurements || tool.detail,
+        state.id === "circuit" && state.diagram
+          ? circuitSummary(solveCircuit(state.diagram))
+          : state.id === "cell-atlas"
+            ? (state.p.plant ? "Tế bào lá cây" : "Tế bào động vật") +
+              " · Sơ đồ minh họa, không theo tỉ lệ thực."
+            : measurements || tool.detail,
         state.view.contrast,
       );
       await insertScience(
@@ -435,7 +473,20 @@ export default function Studio({
             className={"sc-body" + (model ? " sc-model" : "")}
             key={state.id}
           >
-            {model && frame ? (
+            {state.id === "periodic" ? (
+              <PeriodicTable
+                onInsert={(text) => {
+                  if (engine.editing.insertReference(text, request.scope))
+                    close();
+                  else
+                    report(
+                      "Không chèn được nguyên tố. Hãy kiểm tra trang đang mở.",
+                    );
+                }}
+              />
+            ) : state.id === "cell-atlas" ? (
+              <CellAtlas p={state.p} set={setParameters} />
+            ) : model && frame ? (
               <>
                 <main>
                   <Stage
@@ -505,6 +556,30 @@ export default function Studio({
                       </div>
                     ))}
                   </div>
+                  <Measurements
+                    model={model}
+                    samples={state.samples ?? []}
+                    blocked={busy || !!problem}
+                    record={() => {
+                      play(false);
+                      patch({
+                        samples: [
+                          ...(state.samples ?? []),
+                          { p: state.p, time },
+                        ],
+                      });
+                    }}
+                    restore={({ p, time }) => {
+                      play(false);
+                      change(p);
+                      patch({ p, time });
+                    }}
+                    remove={(index) =>
+                      patch({
+                        samples: state.samples?.filter((_, i) => i !== index),
+                      })
+                    }
+                  />
                   {frame.graph && state.graph && <Graph data={frame.graph} />}
                 </main>
                 <aside>
@@ -673,19 +748,23 @@ export default function Studio({
               <References p={state.p} set={setParameters} />
             )}
           </div>
-          <footer>
-            {error && <span role="alert">{error}</span>}
-            <button disabled={busy || !!problem} onClick={() => save(true)}>
-              Chèn ảnh tĩnh
-            </button>
-            <button
-              className="sc-primary"
-              disabled={busy || !!problem}
-              onClick={() => save(false)}
-            >
-              {request.id ? "Cập nhật hình" : "Chèn vào trang"}
-            </button>
-          </footer>
+          {state.id !== "periodic" ? (
+            <footer>
+              {error && <span role="alert">{error}</span>}
+              <button disabled={busy || !!problem} onClick={() => save(true)}>
+                Chèn ảnh tĩnh
+              </button>
+              <button
+                className="sc-primary"
+                disabled={busy || !!problem}
+                onClick={() => save(false)}
+              >
+                {request.id ? "Cập nhật hình" : "Chèn vào trang"}
+              </button>
+            </footer>
+          ) : error ? (
+            <p role="alert">{error}</p>
+          ) : null}
         </>
       )}
     </dialog>

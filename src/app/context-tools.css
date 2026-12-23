@@ -145,7 +145,7 @@ dialog.export-panel {
   right: 0;
 }
 
-@media (max-width: 755px) and (max-height: 560px) {
+@media (max-width: 1180px) and (max-height: 560px) {
   /* A submenu below the expanded drawing controls can fall off a short screen. */
   .workspace
     .drawing-bar

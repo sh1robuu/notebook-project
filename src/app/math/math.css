@@ -213,3 +213,104 @@ dialog.math-dialog .dialog-actions {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.graph-parameters {
+  display: flex;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--frame);
+}
+.graph-parameters b {
+  font:
+    italic 600 17px Georgia,
+    serif;
+}
+.graph-parameters input[type="range"] {
+  accent-color: var(--nb-brand);
+  cursor: pointer;
+  width: 100%;
+  min-width: 50px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.graph-parameters button {
+  font-size: 13px;
+  margin-inline-start: auto;
+}
+.graph-sources {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.graph-source,
+.graph-param {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.graph-source label {
+  white-space: nowrap;
+  font:
+    italic 16px Georgia,
+    serif;
+}
+.graph-source input[type="color"] {
+  width: 32px;
+  height: 32px;
+  padding: 2px;
+  flex: none;
+}
+.graph-source button {
+  font-size: 18px;
+}
+.graph-param {
+  width: 100%;
+}
+.graph-param b {
+  width: 1em;
+}
+.graph-param input[inputmode] {
+  width: 60px;
+  height: 32px;
+  flex: none;
+  font: inherit;
+  padding: 3px;
+}
+.graph-param select {
+  flex: none;
+  font-size: 13px;
+}
+.graph-param input[aria-invalid="true"] {
+  border: 1px solid #de5634;
+}
+dialog.math-dialog:has(.graph-sources) {
+  width: min(810px, calc(100vw - 24px));
+}
+
+.graph-source input.math-input {
+  min-width: 0;
+  flex: 1;
+}
+.graph-param {
+  flex: 1 1 305px;
+}
+.graph-param input[type="range"] {
+  flex: 1;
+  min-width: 30px;
+}
+@media (max-width: 420px) {
+  .graph-param {
+    flex-wrap: wrap;
+  }
+  .graph-param select {
+    max-width: 100px;
+  }
+}

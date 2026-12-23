@@ -1,7 +1,7 @@
 import { HTMLContainer, Rectangle2d, ShapeUtil, resizeBox } from "tldraw";
 import type { TLBaseShape, TLResizeInfo } from "tldraw";
 import { mathFigureProps } from "../workspace/schema.ts";
-import { defaultFigureStyle } from "./descriptor.ts";
+import { graphCurves, defaultFigureStyle } from "./descriptor.ts";
 import type { MathFigureProps } from "./descriptor.ts";
 import { FigureSvg } from "./figure-svg.tsx";
 
@@ -56,7 +56,11 @@ export class MathFigureShapeUtil extends ShapeUtil<MathFigureShape> {
   }
 
   override getText({ props }: MathFigureShape) {
-    return props.figure.expression.source;
+    return props.figure.kind === "graph"
+      ? graphCurves(props.figure)
+          .map((c) => c.expression.source)
+          .join("\n")
+      : props.figure.expression.source;
   }
 
   override onResize(

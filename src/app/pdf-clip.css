@@ -1,0 +1,135 @@
+dialog.context-panel.pdf-clip-panel {
+  width: min(940px, 96vw);
+  overflow-wrap: anywhere;
+}
+.pdf-clip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 252px;
+  gap: 14px;
+  border: 0;
+  padding: 0;
+  margin: 10px 0 0;
+  min-width: 0;
+}
+.pdf-clip-stage {
+  display: grid;
+  place-items: center;
+  background: var(--frame);
+  height: clamp(340px, 58dvh, 740px);
+  container-type: size;
+  overflow: hidden;
+  padding: 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+}
+.pdf-clip-page {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+  overflow: hidden;
+  box-shadow: 0 2px 6px #25202222;
+}
+.pdf-clip-page canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pdf-clip-box {
+  position: absolute;
+  box-shadow: 0 0 0 10000px #24222866;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  pointer-events: none;
+}
+.pdf-clip-box i {
+  position: absolute;
+  width: 100%;
+  border-top: 3px dashed #d74a16;
+  transform: translateY(-100%);
+}
+.pdf-clip-options {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  align-items: stretch;
+}
+.pdf-clip-options p {
+  margin: 0;
+  line-height: 1.45;
+}
+.pdf-clip-options label {
+  display: block;
+}
+.pdf-clip-options input[type="range"] {
+  display: block;
+  width: 100%;
+  accent-color: var(--accent);
+}
+.pdf-clip-nav {
+  display: flex;
+  gap: 6px;
+}
+.pdf-clip-nav select {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.pdf-clip-nav button {
+  min-width: 40px;
+  font-size: 20px;
+}
+@media (max-width: 680px) {
+  .pdf-clip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pdf-clip-stage {
+    height: 44dvh;
+    min-height: 180px;
+  }
+  .pdf-clip-options {
+    gap: 7px;
+  }
+}
+
+.workspace dialog label.pdf-choose-file {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: 10px;
+  font-size: 14px;
+  min-width: 0;
+  cursor: pointer;
+  margin: 8px 0;
+}
+.pdf-choose-file span:first-child {
+  flex: none;
+  border: 1px solid var(--edge);
+  padding: 9px 12px;
+  border-radius: 9px;
+  color: var(--ink);
+  background: var(--selected);
+  font-weight: 600;
+}
+.pdf-choose-file span + span {
+  color: var(--muted);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.workspace dialog label.pdf-choose-file input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.pdf-choose-file:focus-within span:first-child {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.pdf-choose-file:hover span:first-child {
+  border-color: var(--accent);
+}

@@ -45,9 +45,13 @@ export function definiteIntegral(
     value,
     warnings: [],
   });
-  // Compare successive composite Simpson rules, with bounded work in the math worker.
+  // Confirm convergence on two additional grids. Doubling alone can repeatedly sample
+  // the same phase of a periodic function, even for a constant-looking trace.
+  let candidate: number | undefined;
+  let confirming = false;
   let last: number | undefined;
-  for (let count = 32; count <= 8192; count *= 2) {
+  for (let n = 32; n <= 8192;) {
+    const count = candidate === undefined ? n : confirming ? n + 6 : n + 2;
     const step = (b - a) / count;
     let sum = 0;
     for (let i = 0; i <= count; i++) {
@@ -61,12 +65,22 @@ export function definiteIntegral(
     }
     const area = (sum * step) / 3;
     if (!Number.isFinite(area)) break;
-    if (
-      last !== undefined &&
-      Math.abs(area - last) <= 1e-10 * Math.max(1, Math.abs(area))
-    )
-      return ok(area);
-    last = area;
+    const close = (v: number) =>
+      Math.abs(area - v) <= 1e-10 * Math.max(1, Math.abs(area));
+    if (candidate !== undefined) {
+      if (close(candidate)) {
+        if (confirming) return ok(area);
+        confirming = true;
+        continue;
+      }
+      confirming = false;
+      candidate = undefined;
+    } else {
+      if (last !== undefined && close(last)) candidate = area;
+      last = area;
+      if (candidate !== undefined) continue;
+    }
+    n *= 2;
   }
   return {
     status: "inconclusive",

@@ -42,19 +42,30 @@ export function graph(
   return { x, y, points, cursor: [t, fn(t)] };
 }
 export function motionState({ mode, height, speed, angle, g, a, x0 }: Values) {
-  const airborne = mode >= 2,
+  const airborne = mode >= 2 && mode <= 4,
     vy = mode === 4 ? speed * Math.sin(angle * rad) : 0,
-    vx = mode === 2 ? 0 : mode === 4 ? speed * Math.cos(angle * rad) : speed;
-  const ax = mode === 1 ? a : 0,
+    vx =
+      mode === 2
+        ? 0
+        : mode === 4
+          ? angle === 90
+            ? 0
+            : speed * Math.cos(angle * rad)
+          : speed;
+  const ax = mode === 1 || mode === 5 ? a : 0,
     ay = airborne ? -g : 0,
     h = airborne ? height : 0;
-  const end = airborne ? (vy + Math.sqrt(vy * vy + 2 * g * h)) / g : 6;
+  const end = airborne
+    ? (vy + Math.sqrt(vy * vy + 2 * g * h)) / g
+    : mode === 5
+      ? Math.min(6, -vx / ax)
+      : 6;
   function at(time: number) {
     const t = Math.max(0, Math.min(end, time));
     return {
       x: x0 + (vx + 0.5 * ax * t) * t,
       y: airborne && t >= end ? 0 : h + (vy + 0.5 * ay * t) * t,
-      vx: vx + ax * t,
+      vx: mode === 5 ? Math.max(0, vx + ax * t) : vx + ax * t,
       vy: vy + ay * t,
       t,
     };

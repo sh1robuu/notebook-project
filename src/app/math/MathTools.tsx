@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import type { BoardEngine } from "../../modules/board/engine.ts";
 import type { MathPanelRequest } from "../../modules/board/editing.ts";
 import { Icon } from "../Icon.tsx";
+import { useQuickMath, toggleQuickMath } from "./useQuickMath.ts";
 const MathPanel = lazy(() => import("./MathPanel.tsx"));
 const tools = [
   ["graph", "Đồ thị hàm số"],
@@ -21,6 +22,7 @@ export function MathTools({
 }) {
   const disclosure = useRef<HTMLDetailsElement>(null);
   const summary = useRef<HTMLElement>(null);
+  const enabled = useQuickMath();
   const editing = engine.editing;
   return (
     <>
@@ -51,6 +53,15 @@ export function MathTools({
               {label}
             </button>
           ))}
+          <button
+            type="button"
+            role="switch"
+            aria-label="Tự tính trên bảng"
+            aria-checked={enabled}
+            onClick={toggleQuickMath}
+          >
+            Tự tính trên bảng<span>{enabled ? "Bật" : "Tắt"}</span>
+          </button>
         </div>
       </details>
       {request
