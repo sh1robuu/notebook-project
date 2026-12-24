@@ -38,6 +38,7 @@ export function ScratchpadControls({
         }}
       >
         <Icon name={layout.open ? "scratchClose" : "scratch"} />
+        <span className="action-label">Bảng nháp</span>
       </button>
     );
   if (!layout.open) return null;

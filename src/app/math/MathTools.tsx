@@ -35,7 +35,7 @@ export function MathTools({
           title="Công cụ toán"
         >
           <Icon name="graph" />
-          <span>Công cụ toán</span>
+          <span className="action-label">Toán</span>
         </summary>
         <div className="math-tool-list">
           {tools.map(([kind, label]) => (

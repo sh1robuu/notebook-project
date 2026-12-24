@@ -68,3 +68,60 @@ test("initial text focus preserves the caret between Vietnamese lines", async ({
   await page.clock.resume();
   await expect(edit.locator("p")).toHaveText(["Đường tròn", "Bài tập"]);
 });
+
+test("Bút, giấy và danh sách trang tách riêng khi viết và ẩn khi trình chiếu", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openBoard(page);
+  const dock = page.locator(".pen-group");
+  const board = page.getByTestId("board");
+  const rail = page.locator(".page-rail");
+  expect(
+    (await dock.boundingBox())!.x + (await dock.boundingBox())!.width,
+  ).toBeLessThanOrEqual((await board.boundingBox())!.x);
+  expect((await rail.boundingBox())!.x).toBeGreaterThanOrEqual(
+    (await board.boundingBox())!.x + (await board.boundingBox())!.width - 1,
+  );
+  await page.locator(".shapes-disclosure summary").click();
+  await page
+    .getByRole("button", { name: "Hình tam giác", exact: true })
+    .click();
+  await expect(page.locator(".shapes-disclosure summary")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page
+    .locator(".presentation-commands button:has(.action-label)")
+    .click();
+  await expect(dock).toBeHidden();
+  await expect(rail).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(dock).toBeVisible();
+});
+test("Thanh bút trên điện thoại và bảng chọn khi xoay ngang", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await openBoard(page);
+  const dock = page.locator(".pen-group");
+  const board = page.getByTestId("board");
+  expect((await dock.boundingBox())!.y).toBeGreaterThan(
+    (await board.boundingBox())!.y + (await board.boundingBox())!.height - 1,
+  );
+  await page.locator(".drawing-extra .adaptive-trigger").click();
+  await expect(
+    page.locator(".subject-tools .action-label").first(),
+  ).toBeVisible();
+  await page.setViewportSize({ width: 680, height: 320 });
+  await page.locator(".drawing-settings summary").click();
+  await expect(page.locator(".drawing-settings .tool-flyout")).toBeInViewport({
+    ratio: 0.99,
+  });
+  await page.keyboard.press("Escape");
+  await page.locator(".shapes-disclosure summary").click();
+  await page
+    .getByRole("button", { name: "Hình tam giác", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Bút viết", exact: true }).click();
+});

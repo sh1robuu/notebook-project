@@ -19,6 +19,14 @@ const drawingTools = [
   ["partial_eraser", "partial", "Tẩy một phần", "Shift+E"],
   ["hand", "hand", "Di chuyển bảng", "H"],
 ] as const;
+const shortLabel = {
+  select: "Chọn",
+  draw: "Bút viết",
+  highlight: "Đánh dấu",
+  eraser: "Tẩy nét",
+  partial_eraser: "Tẩy vùng",
+  hand: "Di chuyển",
+};
 const primaryColors = [
   ["black", "Mực đen", "#182127"],
   ["blue", "Mực xanh dương", "#2463b5"],
@@ -73,7 +81,11 @@ export function Toolbar({ engine }: { engine: BoardEngine }) {
   const file = useRef<HTMLInputElement>(null);
   return (
     <aside className="drawing-bar" aria-label="Thanh công cụ vẽ">
-      <div className="draw-group" role="group" aria-label="Công cụ vẽ">
+      <div
+        className="draw-group pen-group"
+        role="group"
+        aria-label="Công cụ vẽ"
+      >
         {drawingTools.map(([id, icon, label, key]) => (
           <button
             key={id}
@@ -86,6 +98,7 @@ export function Toolbar({ engine }: { engine: BoardEngine }) {
             onClick={() => engine.setTool(id)}
           >
             <Icon name={icon} />
+            <span className="dock-caption">{shortLabel[id]}</span>
           </button>
         ))}
       </div>
@@ -95,7 +108,7 @@ export function Toolbar({ engine }: { engine: BoardEngine }) {
         leading={<InkControls engine={engine} readOnly={readOnly} />}
       >
         <div
-          className="draw-group teaching-tools"
+          className="draw-group teaching-tools insert-tools"
           role="group"
           aria-label="Công cụ chèn và giảng dạy"
         >
@@ -122,7 +135,7 @@ export function Toolbar({ engine }: { engine: BoardEngine }) {
           />
         </div>
         <div
-          className="draw-group teaching-tools"
+          className="draw-group teaching-tools subject-tools"
           role="group"
           aria-label="Toán học và mô phỏng"
         >
@@ -187,9 +200,17 @@ function ToolButton({
       onClick={action}
     >
       <Icon name={icon} />
+      <span className="dock-caption">{label}</span>
     </button>
   );
 }
+const shapeIcon = {
+  rectangle: "M3 5h18v14H3Z",
+  ellipse: "M3 12a9 7 0 1 0 18 0 9 7 0 1 0-18 0",
+  triangle: "M12 3 22 20H2Z",
+  pentagon: "M12 2 22 10 18 21H6L2 10Z",
+  hexagon: "M7 3H17L22 12 17 21H7L2 12Z",
+};
 function Shapes({
   engine,
   tool,
@@ -229,6 +250,7 @@ function Shapes({
         }}
       >
         <Icon name="shapes" />
+        <span className="dock-caption">Hình vẽ</span>
         <Icon name="chevron" />
       </summary>
       <div
@@ -246,6 +268,18 @@ function Shapes({
               finishChoice();
             }}
           >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinejoin="round"
+            >
+              <path d={shapeIcon[shape]} />
+            </svg>
             {objectLabel(shape)}
           </button>
         ))}
@@ -259,6 +293,19 @@ function Shapes({
               finishChoice();
             }}
           >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+            >
+              <path
+                d={kind === "arrow" ? "M4 20 20 4M8 4h12v12" : "M4 20 20 4"}
+              />
+            </svg>
             {objectLabel(kind)}
           </button>
         ))}
@@ -307,6 +354,9 @@ function InkControls({
   );
   return (
     <div className="draw-group ink-controls">
+      <span className="ink-label" aria-hidden="true">
+        Màu mực
+      </span>
       <fieldset className="ink-palette" disabled={readOnly}>
         <legend className="sr-only">Màu mực</legend>
         {primaryColors.map((color) => colorButton(color))}
@@ -329,6 +379,9 @@ function InkControls({
           </div>
         </details>
       </fieldset>
+      <span className="ink-label" aria-hidden="true">
+        Cỡ nét
+      </span>
       <fieldset className="ink-sizes" disabled={readOnly}>
         <legend className="sr-only">Độ dày nét</legend>
         {widths.map(([size, label, diameter]) => (
@@ -342,7 +395,7 @@ function InkControls({
           >
             <span
               aria-hidden="true"
-              style={{ inlineSize: diameter, blockSize: diameter }}
+              style={{ blockSize: Math.ceil(diameter / 2) }}
             />
           </button>
         ))}
@@ -368,7 +421,7 @@ function DrawingSettings({ engine }: { engine: BoardEngine }) {
         title="Cài đặt vẽ"
       >
         <Icon name="settings" />
-        <span className="sr-only">Cài đặt vẽ</span>
+        <span className="settings-label">Cài đặt vẽ</span>
       </summary>
       <div className="tool-flyout">
         <label className="snap-control">

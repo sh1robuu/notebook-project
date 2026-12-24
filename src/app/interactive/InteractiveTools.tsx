@@ -71,7 +71,7 @@ export function InteractiveTools({
           }}
         >
           <Icon name="simulation" />
-          <span>Chèn mô phỏng</span>
+          <span className="action-label">Mô phỏng</span>
         </button>
       ) : null}
       {request && request.scope === scope

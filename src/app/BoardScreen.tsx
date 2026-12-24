@@ -45,6 +45,7 @@ import { SlideControls } from "./pptx/SlideControls.tsx";
 import { lessonAddress } from "./workspace/WorkspaceTools.tsx";
 import { devicePreferences } from "../modules/workspace/preferences.ts";
 import "./notebook.css";
+import "./desk.css";
 const canvasComponents = { Background: PaperBackground };
 const customTools = [PartialEraserTool, LaserTool];
 export function BoardScreen({ workspace }: { workspace: LocalWorkspace }) {
@@ -117,56 +118,58 @@ export function BoardScreen({ workspace }: { workspace: LocalWorkspace }) {
             <p role="status">Đang mở bảng…</p>
           </header>
         )}
-        {active && !(ui.reading && ui.active === "main") ? (
-          <Toolbar engine={active} />
-        ) : (
-          <div className="drawing-bar drawing-status" role="status">
-            {ui.reading && active
-              ? "Đang đọc PDF. Chọn Ghi chú trên PDF để tiếp tục chỉnh sửa."
-              : "Đang mở vùng viết…"}
-            {ui.reading && active ? (
-              <div className="draw-group scratch-command">
-                <ScratchpadControls session={session} section="toggle" />
-              </div>
-            ) : null}
-          </div>
-        )}
-        {main ? (
-          <div className="document-context">
-            <PdfControls engine={main} />
-            <TeachingControls engine={main} />
-            <SlideControls engine={main} />
-          </div>
-        ) : null}
-        {main ? (
-          <ScratchpadControls session={session} section="layout" />
-        ) : null}
-        {ui.extension || ui.message ? (
-          <div className="notebook-notice" role="status">
-            {ui.message || "Vuốt lên trên bảng chính để thêm trang"}
-          </div>
-        ) : null}
-        <div className="work-area">
-          <PageThumbnailRail />
-          <WorkspaceLayout session={session}>
-            <EditorSurface
-              key={"main:" + ui.editorEpoch}
-              session={session}
-              surface="main"
-              ready={ready}
-            />
-            {scratchMounted ? (
+        <div className="editing-desk">
+          {active && !(ui.reading && ui.active === "main") ? (
+            <Toolbar engine={active} />
+          ) : (
+            <div className="drawing-bar drawing-status" role="status">
+              {ui.reading && active
+                ? "Đang đọc PDF. Chọn Ghi chú trên PDF để tiếp tục chỉnh sửa."
+                : "Đang mở vùng viết…"}
+              {ui.reading && active ? (
+                <div className="draw-group scratch-command">
+                  <ScratchpadControls session={session} section="toggle" />
+                </div>
+              ) : null}
+            </div>
+          )}
+          {main ? (
+            <div className="document-context">
+              <PdfControls engine={main} />
+              <TeachingControls engine={main} />
+              <SlideControls engine={main} />
+            </div>
+          ) : null}
+          {main ? (
+            <ScratchpadControls session={session} section="layout" />
+          ) : null}
+          {ui.extension || ui.message ? (
+            <div className="notebook-notice" role="status">
+              {ui.message || "Vuốt lên trên bảng chính để thêm trang"}
+            </div>
+          ) : null}
+          <div className="work-area">
+            <PageThumbnailRail />
+            <WorkspaceLayout session={session}>
               <EditorSurface
-                key={"scratch:" + ui.editorEpoch}
+                key={"main:" + ui.editorEpoch}
                 session={session}
-                surface="scratchpad"
+                surface="main"
                 ready={ready}
               />
+              {scratchMounted ? (
+                <EditorSurface
+                  key={"scratch:" + ui.editorEpoch}
+                  session={session}
+                  surface="scratchpad"
+                  ready={ready}
+                />
+              ) : null}
+            </WorkspaceLayout>
+            {ui.presentation || ui.laser !== null ? (
+              <PresentationExit session={session} />
             ) : null}
-          </WorkspaceLayout>
-          {ui.presentation || ui.laser !== null ? (
-            <PresentationExit session={session} />
-          ) : null}
+          </div>
         </div>
       </PageManager>
     </div>

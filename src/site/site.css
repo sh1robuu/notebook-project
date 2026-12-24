@@ -402,6 +402,88 @@
 .showcase-panel figure[data-image="overview"] {
   background: #faebc6;
 }
+.site .expand-sample {
+  display: block;
+  width: 100%;
+  position: relative;
+  cursor: zoom-in;
+  border-radius: 8px;
+}
+.expand-sample > span {
+  position: absolute;
+  bottom: 12%;
+  right: 3%;
+  background: #252631;
+  color: #fff;
+  box-shadow: 0 2px 8px #1416282b;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+.expand-sample:is(:hover, :focus-visible) > span {
+  background: var(--nb-brand);
+}
+html:has(.sample-dialog[open]) {
+  overflow: hidden;
+}
+.sample-dialog {
+  border: 0;
+  border-radius: 16px;
+  padding: 0;
+  width: min(96vw, 1440px);
+  max-width: none;
+  max-height: none;
+  color: var(--nb-ink);
+  background: white;
+  margin: auto;
+  overflow: hidden;
+}
+.sample-dialog::backdrop {
+  background: #181926cc;
+}
+.sample-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 6px 16px;
+}
+.sample-controls strong {
+  margin-right: auto;
+  font-size: 15px;
+}
+.site .sample-controls button {
+  background: #f3f3f6;
+  color: inherit;
+  border-radius: 10px;
+  padding: 0 10px;
+  min-height: 44px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.site .sample-controls button:hover {
+  color: var(--nb-brand);
+}
+.sample-scroll {
+  max-height: calc(96dvh - 56px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #eeeef1;
+}
+.sample-scroll img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(96dvh - 56px);
+  object-fit: contain;
+  margin: auto;
+}
+.sample-scroll[data-zoom="true"] img {
+  width: max(1440px, 160%);
+  max-width: none;
+  max-height: none;
+}
 .showcase-panel img {
   width: 100%;
   height: auto;

@@ -17,6 +17,7 @@ export function CallerTools({ engine }: { engine: BoardEngine }) {
         onClick={() => setOpen(true)}
       >
         <Icon name="caller" />
+        <span className="action-label">Gọi tên</span>
       </button>
       {open
         ? createPortal(

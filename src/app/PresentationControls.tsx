@@ -42,6 +42,7 @@ export function PresentationControls({ session }: { session: LessonSession }) {
         onClick={() => session.setPresentation(!state.presentation)}
       >
         <Icon name="slides" />
+        <span className="action-label">Trình chiếu</span>
       </button>
       <FullscreenControl />
       <details data-tool-disclosure className="tool-disclosure view-disclosure">

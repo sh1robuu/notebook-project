@@ -73,6 +73,7 @@ export function ScienceTools({
           <path d="M9 3h6m-5 0v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M8 13q2-1 4 0t4 0" />
           <circle cx="13" cy="17" r=".7" />
         </svg>
+        <span className="action-label">Khoa học</span>
       </button>
       {req &&
         req.scope === engine.scope() &&

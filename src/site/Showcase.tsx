@@ -17,7 +17,7 @@ const views = [
     image: "scratchpad",
     title: "Thử một hướng giải khác",
     text: "Mở bảng nháp cạnh bảng chính để tính toán hoặc giải thích thêm. Đổi trang bài giảng vẫn giữ nguyên phần nháp.",
-    alt: "Bảng chính và khung nháp độc lập mở cạnh nhau trong ứng dụng.",
+    alt: "Hình vuông minh họa bình phương của một tổng và các bước khai triển trên bảng nháp.",
   },
   {
     id: "pdf",
@@ -25,7 +25,7 @@ const views = [
     image: "pdf",
     title: "Ghi chú ngay trên tài liệu",
     text: "Dùng trang PDF làm nền để khoanh ý chính, gạch chân dữ kiện hoặc viết lời giải bên cạnh đề bài.",
-    alt: "PDF được nhập vào ứng dụng với nét đánh dấu màu đỏ trên trang.",
+    alt: "Trang PDF về đường tròn và dây cung, có lời giải màu đỏ trên bảng.",
   },
   {
     id: "word",
@@ -55,6 +55,8 @@ const views = [
 
 export function Showcase() {
   const [selected, setSelected] = useState(0);
+  const preview = useRef<HTMLDialogElement>(null);
+  const [fullSize, setFullSize] = useState(false);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   useEffect(() => {
     const sync = () => {
@@ -122,7 +124,29 @@ export function Showcase() {
         className="showcase-panel"
       >
         <figure key={view.id} data-ui data-image={view.image}>
-          <ProductImage name={view.image} alt={view.alt} />
+          <button
+            type="button"
+            className="expand-sample"
+            aria-label={`Xem ảnh lớn – ${view.label}`}
+            aria-haspopup="dialog"
+            onClick={() => preview.current?.showModal()}
+          >
+            <ProductImage name={view.image} alt={view.alt} />
+            <span aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                width="17"
+                height="17"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
+              </svg>
+            </span>
+          </button>
         </figure>
         <div className="showcase-caption" aria-live="polite">
           <h3>{view.title}</h3>
@@ -139,6 +163,39 @@ export function Showcase() {
           </a>
         </div>
       </div>
+      <dialog
+        ref={preview}
+        className="sample-dialog"
+        aria-label={view.title}
+        onClose={() => setFullSize(false)}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) e.currentTarget.close();
+        }}
+      >
+        <div className="sample-controls">
+          <strong>{view.label}</strong>
+          <button type="button" onClick={() => setFullSize(!fullSize)}>
+            {fullSize ? "Vừa màn hình" : "Phóng to"}
+          </button>
+          <button type="button" onClick={() => preview.current?.close()}>
+            Đóng
+          </button>
+        </div>
+        <div
+          className="sample-scroll"
+          data-zoom={fullSize}
+          key={String(fullSize)}
+          tabIndex={0}
+        >
+          <img
+            src={`/product/${view.image}.webp`}
+            width="1440"
+            height="900"
+            alt={view.alt}
+            loading="lazy"
+          />
+        </div>
+      </dialog>
     </div>
   );
 }

@@ -53,6 +53,7 @@ export function CommandBar({
             title={product.name}
           >
             <img src="/mark.svg" width="23" height="23" alt="" />
+            <span>{product.name}</span>
           </a>
           <WorkspaceTools engine={engine} />
           <PageRailToggle />
@@ -76,6 +77,7 @@ export function CommandBar({
                 title="Tài liệu"
               >
                 <Icon name="documents" />
+                <span className="action-label">Tài liệu</span>
                 <Icon name="chevron" />
               </summary>
               <div className="tool-flyout document-actions">
@@ -99,6 +101,7 @@ export function CommandBar({
             title="Phòng học và tài khoản (mở trong thẻ mới)"
           >
             <Icon name="people" />
+            <span className="action-label">Phòng học</span>
           </a>
         ) : null}
       </header>
