@@ -75,7 +75,9 @@ export function SiteLayout({
           href="/"
           aria-label={product.name + " — Trang chủ"}
         >
-          <img src="/mark.svg" alt="" width="32" height="32" />
+          <span className="brand-mark">
+            <img src="/mark.svg" alt="" width="32" height="32" />
+          </span>
           <span translate="no">{product.name}</span>
         </a>
         <button

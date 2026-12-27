@@ -2,6 +2,7 @@ import { classroomEnabled, participationEnabled } from "../config/classroom.ts";
 import { Showcase } from "./Showcase.tsx";
 import { SiteLayout, EditorAction, Arrow } from "./SiteLayout.tsx";
 import { LessonPreview } from "./LessonPreview.tsx";
+import { HeroLight } from "./HeroLight.tsx";
 import { useEffect } from "react";
 
 const questions = [
@@ -64,43 +65,67 @@ export function LandingPage({ editorAvailable }: { editorAvailable: boolean }) {
   return (
     <SiteLayout available={editorAvailable} home>
       <main id="noi-dung">
-        <section
-          className="hero site-frame"
-          id="san-pham"
-          aria-labelledby="hero-title"
-        >
-          <div className="hero-intro">
-            <h1 id="hero-title">
-              Bảng giảng cho
-              <br />
-              <em>
-                mỗi tiết học
+        <div className="hero-stage">
+          <HeroLight />
+          <section
+            className="hero site-frame"
+            id="san-pham"
+            aria-labelledby="hero-title"
+          >
+            <div className="hero-intro">
+              <h1 id="hero-title">
+                Bảng tương tác
+                <br />
+                <em>
+                  cho lớp học
+                  <svg
+                    viewBox="0 0 368 26"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 21Q145 -6 361 12Q212 7 68 22" />
+                  </svg>
+                </em>
+              </h1>
+              <p>
+                Viết tay, vẽ đồ thị và giải bài cùng học sinh. Mở PDF, Word hoặc
+                PowerPoint để ghi chú trực tiếp lên từng trang.
+              </p>
+              <div className="hero-actions">
+                <EditorAction
+                  available={editorAvailable}
+                  label="Mở bảng ngay"
+                />
+                <a className="text-link" href="#tinh-nang">
+                  Xem tính năng <Arrow />
+                </a>
+              </div>
+              <small>
                 <svg
-                  viewBox="0 0 368 26"
-                  preserveAspectRatio="none"
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                   aria-hidden="true"
                 >
-                  <path d="M4 20 Q124 -3 362 10 Q170 7 58 23" />
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="m8 12 3 3 5-6" />
                 </svg>
-              </em>
-            </h1>
-            <p>
-              Viết tay, vẽ đồ thị và ghi chú lên tài liệu ngay trong trình
-              duyệt. Mở thêm bảng nháp khi cả lớp muốn thử một cách giải khác.
-            </p>
-            <div className="hero-actions">
-              <EditorAction available={editorAvailable} />
-              <a className="text-link" href="#tinh-nang">
-                Xem tính năng <Arrow />
-              </a>
+                Không cần cài đặt hay đăng nhập.
+              </small>
             </div>
-            <small>Không cần cài đặt hay đăng nhập để viết bảng.</small>
-          </div>
-          <LessonPreview />
-        </section>
+            <LessonPreview />
+          </section>
+        </div>
         <section className="showcase-section" id="tinh-nang">
           <div className="site-frame" data-arrive>
-            <h2>Trên bảng có gì?</h2>
+            <h2>
+              Khám phá <span translate="no">Noteboard</span>
+            </h2>
             <Showcase />
           </div>
         </section>
@@ -110,7 +135,11 @@ export function LandingPage({ editorAvailable }: { editorAvailable: boolean }) {
           data-arrive
         >
           <div className="workflow-copy">
-            <h2>Cả lớp cùng giải bài</h2>
+            <h2>
+              {classroomEnabled
+                ? "Cả lớp cùng giải bài"
+                : "Soạn bài trên bảng cá nhân"}
+            </h2>
             <p>
               {classroomEnabled
                 ? participationEnabled
@@ -122,7 +151,7 @@ export function LandingPage({ editorAvailable }: { editorAvailable: boolean }) {
               {classroomEnabled ? "Cách vào lớp" : "Cách mở bảng"} <Arrow />
             </a>
           </div>
-          <ol className="workflow-list">
+          <ol className="lesson-path" role="list">
             {(classroomEnabled
               ? [
                   "Giáo viên đăng nhập bằng Google và tạo phòng.",
@@ -150,9 +179,21 @@ export function LandingPage({ editorAvailable }: { editorAvailable: boolean }) {
         <section id="bat-dau" className="start-section">
           <div className="site-frame" data-arrive>
             <h2>Bạn muốn bắt đầu từ đâu?</h2>
-            <div className="start-links">
+            <div className="lesson-choices">
               <a href={editorAvailable ? "/app" : "/help"}>
-                Bảng cá nhân <Arrow />
+                <span className="lesson-badge" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 32 32"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M5 6h12v5M5 6v20h17v-6M3 11h4m-4 5h4m-4 5h4m6 0 1-5L25 5l3 3-11 11zM22 8l3 3" />
+                  </svg>
+                </span>
+                <strong>Bảng cá nhân</strong> <Arrow />
                 <span>
                   Viết ngay trên trình duyệt. Bài giảng tự lưu trên máy này.
                 </span>
@@ -160,13 +201,37 @@ export function LandingPage({ editorAvailable }: { editorAvailable: boolean }) {
               {classroomEnabled && (
                 <>
                   <a href="/classroom">
-                    Giáo viên <Arrow />
+                    <span className="lesson-badge" aria-hidden="true">
+                      <svg
+                        viewBox="0 0 32 32"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M4 18V5h24v17H16M18 22v5m-3 0h7M15 16l7-6M11 14a3 3 0 1 1-6 0 3 3 0 1 1 6 0zM3 27v-4q0-4 5-4t5 4v4" />
+                      </svg>
+                    </span>
+                    <strong>Giáo viên</strong> <Arrow />
                     <span>
                       Đăng nhập bằng Google để tạo phòng và lấy mã mời.
                     </span>
                   </a>
                   <a href="/join">
-                    Học sinh <Arrow />
+                    <span className="lesson-badge" aria-hidden="true">
+                      <svg
+                        viewBox="0 0 32 32"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M2 12l14-7 14 7-14 7zM8 15v7q8 6 16 0v-7m4-2v9" />
+                      </svg>
+                    </span>
+                    <strong>Học sinh</strong> <Arrow />
                     <span>Nhập mã mời của thầy cô và điền tên để vào lớp.</span>
                   </a>
                 </>
@@ -181,7 +246,7 @@ export function LandingPage({ editorAvailable }: { editorAvailable: boolean }) {
               Đọc hướng dẫn <Arrow />
             </a>
           </div>
-          <div className="faq-list">
+          <div className="lesson-questions">
             {questions.map(([q, a]) => (
               <details key={q}>
                 <summary>
@@ -202,9 +267,11 @@ export function LandingPage({ editorAvailable }: { editorAvailable: boolean }) {
             </details>
           </div>
         </section>
-        <section className="closing-section">
-          <div className="site-frame closing-inner" data-arrive>
-            <h2>Thử viết vài dòng lên bảng</h2>
+        <section className="lesson-closing">
+          <div className="site-frame lesson-invite" data-arrive>
+            <h2>
+              Thử viết vài dòng lên <em>bảng</em>
+            </h2>
             <EditorAction available={editorAvailable} />
           </div>
         </section>

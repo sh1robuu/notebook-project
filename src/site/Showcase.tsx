@@ -53,6 +53,15 @@ const views = [
   },
 ] as const;
 
+const symbols = {
+  "viet-tay": "m4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4M13 20h8",
+  nhap: "M9 4h11v13h-3M4 8h12v13H4zM7 12h6m-6 4h4",
+  pdf: "M5 8V3h10l4 4v1m-5-5v5h5M3 19v-8h2a2 2 0 0 1 0 4H3m7-4v8h1a4 4 0 0 0 0-8zM18 19v-8h4m-4 4h3",
+  word: "M6 7V3h14v18H6v-3M4 9l2 7 3-7 3 7 2-7m2-2h1m-1 5h1m-1 5h1",
+  slides: "M2 4h20M4 4v12h16V4M9 21l3-5 3 5M8 12V9m4 3V7m4 5v-2",
+  toan: "M4 4v16h17M8 15c5 0 5-10 12-10M8 6q2 10 12 10",
+};
+
 export function Showcase() {
   const [selected, setSelected] = useState(0);
   const preview = useRef<HTMLDialogElement>(null);
@@ -112,6 +121,19 @@ export function Showcase() {
             onClick={() => select(index)}
             onKeyDown={(event) => move(event, index)}
           >
+            <svg
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              strokeWidth="1.8"
+              aria-hidden="true"
+            >
+              <path d={symbols[view.id]} />
+            </svg>
             {view.label}
           </button>
         ))}
@@ -153,7 +175,7 @@ export function Showcase() {
           <p>{view.text}</p>
           <p className="compatibility">
             {view.id === "toan"
-              ? "Bạn cũng có thể thử các thí nghiệm vật lý trong Phòng khoa học."
+              ? "Mở Desmos trong mục Toán để khám phá đồ thị trực tuyến."
               : ["word", "slides"].includes(view.id)
                 ? "Hãy xem trước khi dạy. Bố cục, công thức và hiệu ứng có thể khác bản gốc."
                 : null}

@@ -1,0 +1,234 @@
+.site :is(.workflow-section, .faq-section) {
+  display: grid;
+  grid-template-columns: 4fr 6fr;
+  gap: 7%;
+  padding-block: clamp(60px, 7vw, 105px);
+}
+.site .workflow-section {
+  align-items: center;
+}
+.site .workflow-copy p {
+  margin-block: 18px 10px;
+  font-size: 17px;
+  max-width: 44ch;
+}
+.site :is(.workflow-copy, .faq-section) .text-link {
+  color: #b12132;
+  margin-top: 10px;
+}
+.lesson-path {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 22px;
+}
+.lesson-path li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  line-height: 1.5;
+  font-weight: 550;
+}
+.lesson-path li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 21px;
+  top: 50%;
+  height: calc(100% + 22px);
+  border-left: 2px dashed #e9b4bc;
+}
+.lesson-path span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fff3f1;
+  border: 2px solid white;
+  box-shadow:
+    0 2px 9px #7f33451c,
+    0 0 0 1px #f5d8d5;
+  color: #b12132;
+  font:
+    bold 23px "Patrick Hand",
+    cursive;
+}
+.lesson-path li:last-child span {
+  background: #c52738;
+  color: white;
+}
+.site .start-section {
+  padding-block: clamp(44px, 5vw, 78px);
+  background: linear-gradient(115deg, #fff0e7, #fff7f7 46%, #f1edff);
+}
+.lesson-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 20px;
+  margin-top: 32px;
+}
+.lesson-choices a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: clamp(20px, 2.3vw, 34px);
+  background: #ffffffc9;
+  border: 1px solid white;
+  border-radius: 23px;
+  box-shadow:
+    0 8px 24px #5120370b,
+    0 1px 3px #51203708;
+  transition: box-shadow 0.22s;
+}
+.lesson-choices a:hover {
+  box-shadow: 0 12px 30px #51203719;
+}
+.lesson-choices strong {
+  font-size: 22px;
+  letter-spacing: -0.035em;
+}
+.lesson-choices a > svg {
+  color: #c52738;
+}
+.lesson-choices a > span:last-child {
+  grid-column: 1/-1;
+  color: var(--nb-muted);
+  line-height: 1.55;
+}
+.lesson-badge {
+  grid-column: 1/-1;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  width: 54px;
+  height: 54px;
+  color: #b12132;
+  background: #ffe8eb;
+  transform: rotate(-5deg);
+  margin-bottom: 10px;
+}
+.lesson-choices a:nth-child(2) .lesson-badge {
+  background: #ffead7;
+  color: #9c470e;
+  transform: rotate(5deg);
+}
+.lesson-choices a:nth-child(3) .lesson-badge {
+  background: #eee7ff;
+  color: #674aa2;
+}
+.site .lesson-choices .lesson-badge svg {
+  width: 32px;
+  height: 32px;
+  transform: none;
+}
+.lesson-questions details {
+  border-bottom: 1px solid #eae4e7;
+  scroll-margin-top: 95px;
+}
+.lesson-questions summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 600;
+  padding-block: 16px;
+  line-height: 1.5;
+}
+.lesson-questions summary::-webkit-details-marker {
+  display: none;
+}
+.lesson-questions summary span {
+  color: #b12132;
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1;
+  transition: transform 0.2s;
+}
+.lesson-questions details[open] span {
+  transform: rotate(45deg);
+}
+.lesson-questions summary:hover,
+.lesson-questions details[open] summary {
+  color: #b12132;
+}
+.lesson-questions p {
+  padding: 0 24px 20px 0;
+}
+.lesson-invite {
+  display: flex;
+  justify-content: space-between;
+  gap: 28px;
+  align-items: center;
+  padding: clamp(32px, 5vw, 72px);
+  border-radius: 28px;
+  background:
+    repeating-linear-gradient(transparent 0 31px, #b298b320 31px 32px),
+    linear-gradient(120deg, #fff2ec, #fff8f7 55%, #efe9ff);
+  margin-bottom: 56px;
+}
+.lesson-invite em {
+  color: #c52738;
+  font-style: normal;
+  text-decoration: underline wavy 2px;
+  text-underline-offset: 7px;
+}
+.lesson-invite a {
+  flex: none;
+}
+@media (max-width: 900px) {
+  .site :is(.workflow-section, .faq-section) {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+  .lesson-invite {
+    flex-direction: column;
+    text-align: center;
+  }
+  .lesson-choices {
+    grid-template-columns: 1fr;
+  }
+  .lesson-choices a {
+    grid-template-columns: auto 1fr auto;
+    column-gap: 20px;
+  }
+  .lesson-choices .lesson-badge {
+    grid-column: 1;
+    grid-row: 1/3;
+    margin: 0;
+  }
+  .lesson-choices a > span:last-child {
+    grid-column: 2/-1;
+  }
+}
+@media (max-width: 520px) {
+  .lesson-choices a {
+    column-gap: 12px;
+  }
+  .lesson-choices .lesson-badge {
+    grid-row: 1;
+    width: 42px;
+    height: 42px;
+  }
+  .lesson-choices a > span:last-child {
+    grid-column: 1/-1;
+  }
+  .lesson-choices strong {
+    font-size: 19px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site
+    :is(.lesson-choices, .lesson-questions, .lesson-invite)
+    :is(a, span, svg) {
+    transition: none;
+  }
+  .site .lesson-choices a:hover svg {
+    transform: none;
+  }
+}

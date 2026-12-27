@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { PointerEvent } from "react";
+import { TrialInk } from "./TrialInk.tsx";
 
 // One square is half a centimetre. The base spans 16 squares.
 const unit = 22;
@@ -24,17 +25,7 @@ export function LessonPreview() {
   const number = String(height).replace(".", ",");
   return (
     <div className="lesson-preview" data-testid="product-hero">
-      <div className="sheet-tabs" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </div>
       <div className="example-sheet">
-        <div className="binding" aria-hidden="true">
-          {Array.from({ length: 10 }, (_, i) => (
-            <i key={i} />
-          ))}
-        </div>
         <svg
           viewBox="0 0 616 462"
           className="lesson-drawing"
@@ -59,10 +50,10 @@ export function LessonPreview() {
           </defs>
           <g aria-hidden="true">
             <rect width="616" height="462" fill="url(#squares)" />
-            <path d="M62 0v462" stroke="#faafb0" strokeWidth="1.5" />
+            <path d="M60 0v462" stroke="#faafb0" strokeWidth="1.5" />
             <path
               d="m98 62 q135 -6 252 -1"
-              stroke="#ffe270"
+              stroke="#ffdf69"
               opacity=".8"
               strokeWidth="19"
               className="paper-highlight"
@@ -73,9 +64,9 @@ export function LessonPreview() {
             <g fill="#313344" fontSize="26">
               <path
                 d={`M132 323 L286 ${y} L484 323Z`}
-                fill="#a4d9c6"
-                fillOpacity=".55"
-                stroke="#157765"
+                fill="#9ddfcf"
+                fillOpacity=".64"
+                stroke="#107665"
                 strokeWidth="3.8"
                 strokeLinejoin="round"
                 className="triangle-line"
@@ -145,7 +136,7 @@ export function LessonPreview() {
                 transform="rotate(-5)"
                 fill="#7651a2"
               >
-                Kéo thử!
+                Kéo điểm A
               </text>
             </g>
           </g>
@@ -186,7 +177,7 @@ export function LessonPreview() {
               if (e.currentTarget.hasPointerCapture(e.pointerId)) update(e);
             }}
           >
-            <circle r="31" fill="transparent" />
+            <circle r="37" fill="transparent" />
             <circle
               r="17"
               className={used ? "" : "pulse"}
@@ -196,8 +187,19 @@ export function LessonPreview() {
             <circle r="10" stroke="#fff" strokeWidth="3" fill="#c52738" />
           </g>
         </svg>
+        <TrialInk />
       </div>
-      <span className="paper-tape" aria-hidden="true" />
+      <svg
+        viewBox="0 0 90 72"
+        aria-hidden="true"
+        className="sketch-rays"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="6"
+        strokeLinecap="round"
+      >
+        <path d="M12 42 22 10M34 50 64 18M45 64 82 54" />
+      </svg>
       <svg viewBox="0 0 54 340" className="pencil" aria-hidden="true">
         <defs>
           <linearGradient id="barrel">

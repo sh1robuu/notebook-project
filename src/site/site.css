@@ -62,8 +62,7 @@
 .footer-top,
 .footer-top nav,
 .site-nav,
-.hero-actions,
-.closing-inner {
+.hero-actions {
   display: flex;
   align-items: center;
 }
@@ -164,200 +163,11 @@
 .site a:hover svg {
   transform: translateX(4px);
 }
-.hero {
-  position: relative;
-  display: grid;
-  grid-template-columns: 45fr 55fr;
-  align-items: center;
-  padding-block: clamp(74px, 7.5vw, 120px) clamp(88px, 9vw, 142px);
-  gap: 3%;
-}
-.hero h1 {
-  font-size: clamp(46px, 4.65vw, 67px);
-  line-height: 1.17;
-  letter-spacing: -0.06em;
-}
-.hero em {
-  font-style: normal;
-  color: var(--nb-brand);
-  position: relative;
-  white-space: nowrap;
-}
-.hero em svg {
-  position: absolute;
-  width: 104%;
-  height: 0.32em;
-  left: -1%;
-  top: 95%;
-  stroke: currentColor;
-  stroke-width: 4;
-  stroke-linecap: round;
-  fill: none;
-}
-.hero-intro p {
-  font-size: clamp(17px, 1.32vw, 19px);
-  max-width: 44ch;
-  line-height: 1.73;
-  margin: 38px 0 30px;
-}
-.hero-actions {
-  gap: clamp(22px, 2.4vw, 38px);
-}
-.hero-actions .text-link svg {
-  rotate: 90deg;
-}
-.hero small {
-  font-size: 14px;
-  display: block;
-  margin-top: 20px;
-  color: var(--nb-muted);
-}
-.lesson-preview {
-  width: 95%;
-  justify-self: center;
-  isolation: isolate;
-  position: relative;
-  rotate: 2.8deg;
-  font:
-    400 16px "Patrick Hand",
-    cursive;
-  color: #2c3041;
-  container-type: inline-size;
-}
-.lesson-preview:before,
-.lesson-preview:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background: #f2d6ab;
-  border-radius: 3%;
-  rotate: -6deg;
-  box-shadow: 0 4px 10px #46281619;
-}
-.lesson-preview:after {
-  inset: 1% 0 -1% 0;
-  background: #fff8ed;
-  rotate: -1.5deg;
-  z-index: -1;
-  border: 1px solid #ebdfcd;
-}
-.example-sheet {
-  position: relative;
-  background: #fffefa;
-  border: 1px solid #eadfcf;
-  border-radius: 2.7%;
-  box-shadow:
-    0 16px 32px #39261612,
-    0 3px 6px #291a0a14;
-}
-.lesson-drawing {
-  display: block;
-  width: 100%;
-  border-radius: inherit;
-  fill: currentColor;
-}
-.height-control {
-  cursor: ns-resize;
-  touch-action: none;
-  outline: none;
-}
-.height-control:focus-visible circle:first-child {
-  stroke: #804688;
-  stroke-width: 3;
-  stroke-dasharray: 5 5;
-}
 .lesson-drawing text {
   user-select: none;
 }
-.sheet-tabs {
-  position: absolute;
-  display: grid;
-  gap: 2cqw;
-  inset: 8% -4% auto auto;
-}
-.sheet-tabs i {
-  background: #f79589;
-  width: 8cqw;
-  height: 10cqw;
-  border-radius: 10%;
-  box-shadow: 0 3px 5px #533b2324;
-}
-.sheet-tabs i:nth-child(2) {
-  background: #f8ce53;
-}
-.sheet-tabs i:nth-child(3) {
-  background: #82c6b3;
-}
-.binding {
-  position: absolute;
-  left: -3.3%;
-  inset-block: 4%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-}
-.binding i {
-  display: block;
-  width: 8cqw;
-  height: 1.38cqw;
-  border-radius: 10px;
-  background: linear-gradient(#48413c, #99948f 32%, #58534e 50%, #2c2725);
-  box-shadow: 0 2px 2px #352a2545;
-  position: relative;
-  isolation: isolate;
-}
-.binding i:after {
-  content: "";
-  position: absolute;
-  right: -0.8cqw;
-  top: -0.45cqw;
-  background: #413a34;
-  width: 2.3cqw;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  z-index: -1;
-}
-.paper-tape {
-  position: absolute;
-  top: -3%;
-  right: 6%;
-  width: 23%;
-  height: 8%;
-  rotate: 10deg;
-  background: repeating-linear-gradient(
-    -55deg,
-    #f7c454bf 0 7px,
-    #ffdb7bcf 7px 14px
-  );
-  clip-path: polygon(
-    0 0,
-    100% 1%,
-    98% 20%,
-    100% 40%,
-    98% 60%,
-    100% 80%,
-    98% 100%,
-    0 98%,
-    2% 76%,
-    0 54%,
-    2% 27%
-  );
-}
-.pencil {
-  position: absolute;
-  bottom: -10%;
-  right: 3%;
-  width: 9%;
-  rotate: 19deg;
-  filter: drop-shadow(4px 5px 3px #47232344);
-}
-.showcase-section,
-.start-section,
-.closing-section {
-  padding-block: clamp(60px, 6.8vw, 98px);
-}
 .showcase-section {
+  padding-block: clamp(60px, 6vw, 94px);
   background: #fff;
 }
 .showcase-section h2 {
@@ -369,19 +179,6 @@
   gap: 6px;
   justify-content: center;
   margin: 26px auto 40px;
-}
-.showcase-tabs button {
-  padding: 10px 20px;
-  border-radius: var(--nb-radius);
-  color: var(--nb-muted);
-  font-weight: 700;
-}
-.showcase-tabs button:hover {
-  background: var(--nb-canvas);
-}
-.showcase-tabs button[aria-selected="true"] {
-  background: var(--nb-tint);
-  color: var(--nb-brand-hover);
 }
 .showcase-panel {
   display: grid;
@@ -506,144 +303,9 @@ html:has(.sample-dialog[open]) {
   color: var(--nb-brand);
   margin-top: 18px;
 }
-.workflow-section,
-.faq-section {
-  padding-block: clamp(72px, 8vw, 116px);
-  display: grid;
-  align-items: start;
-  grid-template-columns: 2fr 3fr;
-  gap: 9%;
-}
-.workflow-section {
-  align-items: center;
-}
-.workflow-list {
-  list-style: none;
-  padding: 24px 36px;
-  background: #ddf0e8;
-  border-radius: 20px;
-}
-.workflow-list li {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  min-height: 72px;
-  padding-block: 12px;
-  font-size: 17px;
-}
-.workflow-list span {
-  font:
-    32px "Patrick Hand",
-    cursive;
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 46px;
-  height: 46px;
-  border: 2px solid #177260;
-  border-radius: 50% 43% 49% 46%;
-  color: #176251;
-}
-.start-section {
-  background: #302b33;
-  color: white;
-}
-.start-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
-  margin-top: 42px;
-}
-.start-links a {
-  flex: 1 1 235px;
-  position: relative;
-  background: #ffe9b0;
-  color: var(--nb-ink);
-  padding: 32px;
-  font-weight: 700;
-  font-size: 23px;
-  letter-spacing: -0.03em;
-  border-radius: 6px 6px 27px 6px;
-}
-.start-links a:nth-child(2) {
-  background: #ecddff;
-}
-.start-links a:nth-child(3) {
-  background: #ffe0df;
-}
-.start-links a:hover {
-  transform: translateY(-6px) rotate(-1deg);
-}
-.start-links a span {
-  display: block;
-  font-size: 16px;
-  letter-spacing: 0;
-  margin-top: 14px;
-  font-weight: 400;
-}
-.start-links svg {
-  position: absolute;
-  right: 26px;
-  top: 40px;
-  width: 24px;
-  height: 24px;
-  rotate: -35deg;
-}
-.faq-list {
-  display: grid;
-  gap: 10px;
-}
-.faq-list details {
-  padding-inline: 22px;
-  border-radius: 12px;
-  background: #f5f0e9;
-}
-.faq-list details[open] {
-  background: var(--nb-tint);
-}
-.faq-list summary {
-  list-style: none;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  cursor: pointer;
-  padding-block: 16px;
-  font-weight: 700;
-}
-.faq-list summary::-webkit-details-marker {
-  display: none;
-}
-.faq-list summary span {
-  color: var(--nb-brand);
-  font-size: 24px;
-  font-weight: 400;
-  transition: transform 0.2s;
-  line-height: 1;
-}
-.faq-list details[open] span {
-  transform: rotate(45deg);
-}
-.faq-list p {
-  padding-bottom: 22px;
-  max-width: 64ch;
-}
-.closing-section {
-  background: var(--nb-brand);
-  color: white;
-}
-.closing-inner,
 .footer-top {
   justify-content: space-between;
   gap: 28px;
-}
-.closing-section a.site-button {
-  color: var(--nb-brand);
-  background: #fff;
-  flex: none;
-}
-.closing-section a.site-button:hover {
-  background: #fff4ef;
 }
 .site-footer {
   padding-block: 58px;
@@ -839,26 +501,8 @@ html:has(.sample-dialog[open]) {
   .site {
     --gutter: 4vw;
   }
-  .hero h1 {
-    font-size: 4.8vw;
-  }
-  .hero-actions {
-    gap: 18px;
-    font-size: 15px;
-  }
-  .hero .site-button {
-    padding: 14px 20px;
-  }
-  .hero-intro p {
-    max-width: 38ch;
-  }
-  .workflow-section,
-  .faq-section,
   .showcase-panel {
     gap: 5%;
-  }
-  .showcase-tabs button {
-    padding: 10px 15px;
   }
   .site-nav {
     gap: 22px;
@@ -918,52 +562,21 @@ html:has(.sample-dialog[open]) {
   .header-action {
     margin-left: auto;
   }
-  .hero,
   .showcase-panel,
-  .workflow-section,
-  .faq-section,
   .help-layout,
   .update-entry {
     grid-template-columns: 1fr;
     gap: 32px;
   }
-  .hero {
-    text-align: center;
-    padding-block: 48px 76px;
-    gap: 62px;
-  }
-  .hero-intro p {
-    margin: 28px auto 26px;
-    max-width: 48ch;
-  }
-  .hero-actions {
-    justify-content: center;
-    gap: 26px;
-  }
-  .hero h1 {
-    font-size: clamp(40px, 7.6vw, 61px);
-  }
-  .lesson-preview {
-    max-width: 610px;
-    width: 91%;
-  }
   .showcase-panel {
     max-width: 670px;
     margin: auto;
-  }
-  .showcase-tabs button {
-    font-size: 15px;
-    padding: 10px 14px;
   }
   .showcase-caption p,
   .workflow-section p {
     font-size: 16px;
   }
-  .showcase-tabs {
-    margin: 24px auto 32px;
-  }
-  .footer-top,
-  .closing-inner {
+  .footer-top {
     align-items: start;
     flex-direction: column;
   }
@@ -1003,74 +616,12 @@ html:has(.sample-dialog[open]) {
     font-size: 14px;
     gap: 6px;
   }
-  .hero {
-    padding-block: 38px 60px;
-    gap: 48px;
-  }
-  .hero h1 {
-    font-size: 10.35vw;
-  }
-  .hero-intro p {
-    margin: 24px auto 22px;
-    line-height: 1.62;
-    font-size: 16px;
-  }
-  .hero small {
-    font-size: 12px;
-    margin-top: 15px;
-  }
-  .hero-actions {
-    gap: 16px;
-    font-size: 14px;
-  }
-  .hero-actions a {
-    gap: 7px;
-  }
-  .hero .site-button {
-    padding: 12px 14px;
-  }
-  .faq-list details {
-    padding-inline: 16px;
-  }
-  .workflow-list {
-    padding: 12px 20px;
-  }
-  .workflow-list li {
-    font-size: 16px;
-    gap: 16px;
-    padding-block: 12px;
-  }
-  .workflow-list span {
-    font-size: 26px;
-    width: 36px;
-    height: 36px;
-  }
-  .start-links {
-    gap: 16px;
-    margin-top: 32px;
-  }
-  .start-links a {
-    padding: 24px;
-  }
-  .start-links svg {
-    top: 31px;
-  }
   .site-footer {
     padding-block: 38px;
   }
   .footer-top nav {
     flex-wrap: wrap;
     gap: 14px 24px;
-  }
-  .showcase-tabs {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 4px;
-  }
-  .showcase-tabs button {
-    font-size: 14px;
-    padding: 8px 0;
-    min-height: 44px;
   }
   .info-heading h1 {
     font-size: 36px;
@@ -1083,12 +634,8 @@ html:has(.sample-dialog[open]) {
   }
 }
 @media (max-width: 365px) {
-  .site a.small-button svg,
-  .hero-actions .text-link svg {
+  .site a.small-button svg {
     display: none;
-  }
-  .hero-actions {
-    gap: 12px;
   }
   .site-header {
     gap: 0;
@@ -1099,9 +646,6 @@ html:has(.sample-dialog[open]) {
   .site .wordmark {
     font-size: 18px;
   }
-  .showcase-tabs button {
-    font-size: 13px;
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   html:has(.site) {
@@ -1110,18 +654,15 @@ html:has(.sample-dialog[open]) {
   .hero-intro,
   .landing .arrived,
   .site-nav.is-open,
-  .faq-list details[open] p,
+  .lesson-questions details[open] p,
   .showcase-panel figure,
   .answer {
     animation: nb-appear 0.48s var(--nb-ease) both;
   }
   .site-nav.is-open,
-  .faq-list details[open] p,
+  .lesson-questions details[open] p,
   .answer {
     animation-duration: 0.24s;
-  }
-  .lesson-preview {
-    animation: nb-sheet 0.85s var(--nb-ease) both;
   }
   .hero em path,
   .triangle-line,
@@ -1134,12 +675,7 @@ html:has(.sample-dialog[open]) {
     transform-origin: center;
     transform-box: fill-box;
   }
-  .pencil {
-    transition: transform 0.48s var(--nb-ease);
-  }
-  .lesson-preview:hover .pencil {
-    transform: rotate(7deg) translateX(12%);
-  }
+
   @keyframes nb-pulse {
     50% {
       transform: scale(1.5);
