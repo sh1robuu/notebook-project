@@ -1,9 +1,11 @@
-import { lazy, Suspense, useRef } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { BoardEngine } from "../../modules/board/engine.ts";
 import type { MathPanelRequest } from "../../modules/board/editing.ts";
 import { Icon } from "../Icon.tsx";
 import { useQuickMath, toggleQuickMath } from "./useQuickMath.ts";
+import DesmosDialog from "./DesmosDialog.tsx";
+
 const MathPanel = lazy(() => import("./MathPanel.tsx"));
 const tools = [
   ["graph", "Đồ thị hàm số"],
@@ -22,6 +24,7 @@ export function MathTools({
 }) {
   const disclosure = useRef<HTMLDetailsElement>(null);
   const summary = useRef<HTMLElement>(null);
+  const [desmos, setDesmos] = useState<"open" | "closed" | null>(null);
   const enabled = useQuickMath();
   const editing = engine.editing;
   return (
@@ -55,6 +58,18 @@ export function MathTools({
           ))}
           <button
             type="button"
+            aria-haspopup="dialog"
+            onClick={() => {
+              if (disclosure.current) disclosure.current.open = false;
+              summary.current?.focus();
+              setDesmos("open");
+            }}
+          >
+            <Icon name="desmos" />
+            Desmos
+          </button>
+          <button
+            type="button"
             role="switch"
             aria-label="Tự tính trên bảng"
             aria-checked={enabled}
@@ -64,6 +79,15 @@ export function MathTools({
           </button>
         </div>
       </details>
+      {desmos &&
+        createPortal(
+          <DesmosDialog
+            open={desmos === "open"}
+            onClose={() => setDesmos("closed")}
+          />,
+          engine.pages.editor.getContainer().closest(".workspace") ??
+            document.body,
+        )}
       {request
         ? createPortal(
             <Suspense fallback={<p role="status">Đang mở công cụ toán…</p>}>

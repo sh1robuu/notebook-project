@@ -125,3 +125,68 @@ test("Thanh bút trên điện thoại và bảng chọn khi xoay ngang", async 
     .click();
   await page.getByRole("button", { name: "Bút viết", exact: true }).click();
 });
+
+test("Desmos opens on demand and keeps expressions within the board session", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  let requests = 0;
+  await page.route("https://www.desmos.com/**", async (route) => {
+    requests++;
+    await route.fulfill({
+      contentType: "text/html",
+      body: '<input aria-label="Expression">',
+    });
+  });
+  await openBoard(page);
+  const pen = page.getByRole("button", { name: "Bút viết", exact: true });
+  await pen.click();
+  const math = page.getByRole("button", { name: "Công cụ toán" });
+  const desmos = page.getByRole("button", { name: /Desmos/i });
+  await math.click();
+  await expect(desmos).toBeVisible();
+  expect(requests).toBe(0);
+  await desmos.click();
+
+  const dialog = page.locator("dialog[open]");
+  const frame = dialog.locator("iframe[title]");
+  await expect(frame).toBeVisible();
+  await expect(frame).toHaveAttribute("title", /Desmos/i);
+  await expect(frame).toHaveAttribute(
+    "src",
+    "https://www.desmos.com/calculator?lang=vi",
+  );
+  const input = frame.contentFrame().getByRole("textbox");
+  await input.pressSequentially("t=x^2");
+  await expect(input).toHaveValue("t=x^2");
+  await dialog.getByRole("button", { name: /Đóng/ }).click();
+  await expect(dialog).toBeHidden();
+  await expect(pen).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("board")).not.toContainText("t=x^2");
+
+  await math.click();
+  await desmos.click();
+  await expect(input).toHaveValue("t=x^2");
+  expect(requests).toBe(1);
+});
+
+test("Desmos can be opened offline and retried after reconnecting on mobile", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("https://www.desmos.com/**", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<input>" }),
+  );
+  await openBoard(page);
+  await context.setOffline(true);
+  await page.getByRole("button", { name: "Bút và công cụ giảng dạy" }).click();
+  await page.getByRole("button", { name: "Công cụ toán" }).click();
+  await page.getByRole("button", { name: "Desmos", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Desmos" });
+  await expect(dialog.getByRole("status")).toContainText("kết nối Internet");
+  await expect(dialog.locator("iframe")).toHaveCount(0);
+  await context.setOffline(false);
+  await dialog.getByRole("button", { name: "Thử lại" }).click();
+  await expect(dialog.frameLocator("iframe").getByRole("textbox")).toBeVisible();
+  await dialog.getByRole("button", { name: "Đóng Desmos" }).press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("button", { name: "Công cụ toán" })).toBeFocused();
+});

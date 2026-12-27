@@ -54,6 +54,8 @@ const paths = {
   simulation: "M4 5h16v14H4V5Zm2 3h12m-8 3 5 3-5 3v-6Z",
   variation: 'M3 4h18v16H3zM3 9h18M8 4v16m3-4 6-4m-3 0h3v3',
   calculator: 'M6 2h12q2 0 2 2v16q0 2-2 2H6q-2 0-2-2V4q0-2 2-2ZM8 6h8v3H8zM8 13h.2m3.8 0h.2m3.8 0h.2M8 17h.2m3.8 0h.2m3.8 0h.2',
+  desmos: "M3 12h18M12 3v18M2 17c4 0 5-13 10-5s6 4 10-6",
+  external: "M14 4h6v6m0-6L10 14M10 5H4v15h15v-6",
   graph: "M4 3v17h17M7 14l4-7 4 9 5-12",
   documents: "M8 5V3h9l4 4v12h-3m-2-16v5h5M4 7h8l5 5v9H4Zm8 0v6h5M7 17h6",
   slides: "M3 4h18M5 4v11h14V4M12 15v5m-4 1 4-3 4 3m-7-9 4-3-4-3Z",
