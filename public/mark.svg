@@ -1,1 +1,83 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect x="3" y="2" width="34" height="36" rx="9" fill="#c52738"/><path d="M10 12H2m8 8H2m8 8H2" stroke="#fff" stroke-width="4"/><path d="M3 12h6m-6 8h6m-6 8h6" stroke="#c52738" stroke-width="2.3" stroke-linecap="round"/><path d="m14 28 3-15c.2-1 1-1.2 1.4-.3L25 26c.4.9 1.1.6 1.3-.3L29 11" fill="none" stroke="white" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="back" x1="20%" y1="3%" x2="30%" y2="94%">
+      <stop offset="0%" stop-color="#FF7BA0"/>
+      <stop offset="16%" stop-color="#EF0B49"/>
+      <stop offset="40%" stop-color="#C2023B"/>
+      <stop offset="66%" stop-color="#99002B"/>
+      <stop offset="82%" stop-color="#E70045"/>
+      <stop offset="96%" stop-color="#FF4D71"/>
+      <stop offset="100%" stop-color="#D90138"/>
+    </linearGradient>
+    <radialGradient id="left" cx="7%" cy="62%" r="90%">
+      <stop offset="0%" stop-color="#FF7FA2"/>
+      <stop offset="21%" stop-color="#FA134E"/>
+      <stop offset="47%" stop-color="#C40032"/>
+      <stop offset="69%" stop-color="#A80030"/>
+      <stop offset="86%" stop-color="#E70049"/>
+      <stop offset="100%" stop-color="#FF4779"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="4%" y1="7%" x2="78%" y2="87%">
+      <stop offset="0%" stop-color="#FFF9F0"/>
+      <stop offset="16%" stop-color="#FF9BB9"/>
+      <stop offset="55%" stop-color="#FF376F" stop-opacity=".14"/>
+      <stop offset="80%" stop-color="#FF98BD" stop-opacity=".62"/>
+      <stop offset="100%" stop-color="#FFF"/>
+    </linearGradient>
+    <linearGradient id="head" x1="67%" y1="0%" x2="35%" y2="100%">
+      <stop offset="0%" stop-color="#C2003C"/>
+      <stop offset="22%" stop-color="#EE003D"/>
+      <stop offset="53%" stop-color="#BA0037"/>
+      <stop offset="78%" stop-color="#FF3155"/>
+      <stop offset="92%" stop-color="#FF8094"/>
+      <stop offset="100%" stop-color="#FFB2A1"/>
+    </linearGradient>
+    <linearGradient id="flight" x1="41%" y1="0%" x2="64%" y2="90%">
+      <stop offset="0%" stop-color="#FF4878"/>
+      <stop offset="30%" stop-color="#E00046"/>
+      <stop offset="53%" stop-color="#FC1355"/>
+      <stop offset="68%" stop-color="#FF91AD"/>
+      <stop offset="79%" stop-color="#FF2D5F"/>
+      <stop offset="100%" stop-color="#D00049"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0%" y1="95%" x2="99%" y2="1%">
+      <stop offset="0%" stop-color="#FFCCDE"/>
+      <stop offset="17%" stop-color="#FFF"/>
+      <stop offset="34%" stop-color="#FF6092"/>
+      <stop offset="69%" stop-color="#FF2A70" stop-opacity=".25"/>
+      <stop offset="88%" stop-color="#FFF"/>
+      <stop offset="100%" stop-color="#FF9A9F" stop-opacity=".25"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="10%" y1="51%" x2="91%" y2="81%">
+      <stop offset="0%" stop-color="#D50A24"/>
+      <stop offset="28%" stop-color="#FF420B"/>
+      <stop offset="57%" stop-color="#FF9425"/>
+      <stop offset="78%" stop-color="#FFCA4A"/>
+      <stop offset="100%" stop-color="#FF441A"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="4%" y1="49%" x2="69%" y2="49%">
+      <stop offset="0%" stop-color="#FFF" stop-opacity=".86"/>
+      <stop offset="22%" stop-color="#FF75A1" stop-opacity=".2"/>
+      <stop offset="63%" stop-color="#FF5986" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#FF5986" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g id="icon">
+    <path fill="url(#gold)" d="M252 420C290 330 377 287 451 318Q458 321 451 325C379 365 398 376 328 384C295 388 274 401 252 420Z"/>
+    <path fill="#FFAB3E" d="M252 420C290 330 377 287 451 318C378 298 301 336 252 420Z"/>
+    <path fill="url(#back)" d="M15 161Q12 154 21 153C122 136 220 178 253 248L239 421C194 363 123 346 49 364Q42 365 43 356C46 285 41 212 15 161Z"/>
+    <path fill="url(#left)" d="M16 155C99 135 218 161 257 250Q235 301 239 419C229 316 155 289 84 289Q75 289 74 280C70 222 47 179 16 155Z"/>
+    <path fill="url(#shine)" d="M16 155C99 135 218 161 257 250Q235 301 239 419C229 316 155 289 84 289Q75 289 74 280C70 222 47 179 16 155Z"/>
+    <path fill="url(#rim)" d="M16 155C72 144 151 148 203 188C151 155 86 154 31 160C61 195 68 225 74 280C63 207 46 183 16 155Z"/>
+    <path fill="url(#rim)" d="M74 279Q74 287 84 287C182 286 228 342 236 396C218 321 154 288 82 290Q74 290 74 279Z"/>
+    <path fill="#FF7992" d="M47 361Q155 330 222 401Q154 334 47 361Z"/>
+    <path fill="url(#shine)" d="M19 155C99 139 187 164 226 215C166 157 93 163 32 165Z"/>
+    <path fill="url(#head)" d="M239 421C220 291 246 248 310 180C360 128 375 78 426 95L495 120Q504 124 495 127Q449 141 426 165C405 330 320 248 239 421Z"/>
+    <path fill="url(#flight)" d="M237 351C231 274 248 246 310 180C360 128 375 78 426 95L495 120Q500 122 499 125Q471 116 441 113Q434 112 433 120L426 165C388 216 247 209 237 351Z"/>
+    <path fill="url(#shine)" d="M237 351C231 274 248 246 310 180C360 128 375 78 426 95L495 120Q500 122 499 125Q471 116 441 113Q434 112 433 120L426 165C388 216 247 209 237 351Z"/>
+    <path fill="url(#glow)" d="M237 356C239 214 378 222 426 165C389 217 242 217 237 356Z"/>
+    <path fill="url(#glow)" d="M310 180C360 128 375 78 426 95C385 90 370 135 310 180Z"/>
+    <path fill="url(#glow)" d="M239 421C320 248 405 330 426 165C397 317 317 238 239 421Z"/>
+    <path fill="#FF5477" d="M425 165Q429 152 433 120Q433 110 441 113L494 122Q441 109 436 111Q431 112 430 119Z" opacity=".56"/>
+  </g>
+</svg>
