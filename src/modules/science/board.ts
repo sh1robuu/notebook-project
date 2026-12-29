@@ -34,6 +34,8 @@ export async function insertScience(
   checkAssetBudget(ed, [asset]);
   if (!target && !canCreateShapes(ed, [id]))
     throw Error("Trang đã hết chỗ cho đối tượng mới.");
+  // A rotation or dock change can precede the next editor resize notification.
+  if (!target) ed.updateViewportScreenBounds(ed.getContainer());
   const box = ed.getViewportPageBounds(),
     w = Math.min(640, box.w * 0.78, box.h * 1.2),
     h = (w * asset.props.h) / asset.props.w;

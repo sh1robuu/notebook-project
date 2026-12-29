@@ -188,6 +188,7 @@ export function WorkspaceSettings({
         </label>
         <label className="workspace-check">
           <input
+            className="editor-switch"
             type="checkbox"
             checked={draft.reduceMotion}
             onChange={(event) =>
@@ -199,6 +200,7 @@ export function WorkspaceSettings({
       </div>
       <label className="workspace-check">
         <input
+          className="editor-switch"
           type="checkbox"
           checked={draft.pressureShapes}
           onChange={(e) => update("pressureShapes", e.currentTarget.checked)}

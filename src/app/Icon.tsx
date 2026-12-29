@@ -52,8 +52,9 @@ const paths = {
   notebook:
     "M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 0v18m4-13h5m-5 4h5",
   simulation: "M4 5h16v14H4V5Zm2 3h12m-8 3 5 3-5 3v-6Z",
-  variation: 'M3 4h18v16H3zM3 9h18M8 4v16m3-4 6-4m-3 0h3v3',
-  calculator: 'M6 2h12q2 0 2 2v16q0 2-2 2H6q-2 0-2-2V4q0-2 2-2ZM8 6h8v3H8zM8 13h.2m3.8 0h.2m3.8 0h.2M8 17h.2m3.8 0h.2m3.8 0h.2',
+  variation: "M3 4h18v16H3zM3 9h18M8 4v16m3-4 6-4m-3 0h3v3",
+  calculator:
+    "M6 2h12q2 0 2 2v16q0 2-2 2H6q-2 0-2-2V4q0-2 2-2ZM8 6h8v3H8zM8 13h.2m3.8 0h.2m3.8 0h.2M8 17h.2m3.8 0h.2m3.8 0h.2",
   desmos: "M3 12h18M12 3v18M2 17c4 0 5-13 10-5s6 4 10-6",
   external: "M14 4h6v6m0-6L10 14M10 5H4v15h15v-6",
   graph: "M4 3v17h17M7 14l4-7 4 9 5-12",
@@ -69,7 +70,8 @@ const paths = {
   caller:
     "M5 18v-1a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v1M13 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm5 1 1 2 2 .5-1.5 1.5.3 2-1.8-.9-1.8.9.3-2L15 10.5l2-.5Z",
   settings: "M4 6h7m4 0h5M4 12h3m4 0h9M4 18h10m4 0h2M11 4v4m-4 2v4m7 2v4",
-  more: "M5 12h.01m7 0h.01m7 0h.01",
+  view: "M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+  more: "M6 12a1 1 0 1 1-2 0 1 1 0 1 1 2 0M13 12a1 1 0 1 1-2 0 1 1 0 1 1 2 0M20 12a1 1 0 1 1-2 0 1 1 0 1 1 2 0",
   chevron: "m7 10 5 5 5-5",
 } as const;
 export function Icon({ name }: { name: keyof typeof paths }) {

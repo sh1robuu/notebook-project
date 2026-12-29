@@ -628,7 +628,7 @@
 
 .classroom-code code {
   overflow-wrap: anywhere;
-  font-family: ui-monospace, monospace;
+  font-family: var(--nb-font);
   font-size: 14px;
   font-weight: 550;
 }

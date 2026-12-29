@@ -215,6 +215,14 @@ export class CommandRegistry {
           )
         )
           return;
+        // Virtualized thumbnails manage focus across rows that are not mounted yet.
+        if (
+          target?.closest(".page-preview-button") &&
+          ["Home", "End", "ArrowUp", "ArrowDown"].includes(e.key) &&
+          !e.ctrlKey &&
+          !e.metaKey
+        )
+          return;
         if (target?.closest("[data-board-controls]")) {
           // Keep page-control keys out of both our commands and SDK shortcuts.
           // Native button/select behavior still runs because default is retained.

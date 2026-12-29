@@ -1,6 +1,6 @@
 .s14-diagram {
   color: var(--nb-ink);
-  font: 14px/1.4 system-ui;
+  font: 14px/1.4 var(--nb-font);
   min-width: 0;
   width: 100%;
 }

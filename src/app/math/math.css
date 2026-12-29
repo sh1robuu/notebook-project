@@ -40,7 +40,7 @@ dialog.math-dialog .dialog-actions {
 }
 .math-input {
   width: 100%;
-  font-family: ui-monospace, Consolas, monospace;
+  font-family: var(--nb-font);
   font-size: 17px;
 }
 .math-dialog .math-hint {

@@ -78,7 +78,7 @@ function Poster({
           preserveAspectRatio="xMidYMid meet"
         />
       ) : (
-        <g fill="#244741" fontFamily="sans-serif" textAnchor="middle">
+        <g fill="#244741" fontFamily="Google Sans, sans-serif" textAnchor="middle">
           <text x={240} y={115} fontSize={15}>
             {material.kind === "geogebra" ? "GeoGebra" : "Mô phỏng HTML"}
           </text>

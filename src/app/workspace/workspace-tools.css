@@ -42,28 +42,31 @@ dialog.workspace-tools {
 .workspace-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 3px;
-  margin: 8px 0 12px;
-  border-bottom: 1px solid var(--edge);
+  gap: 4px;
+  margin: 14px 0;
+  padding: 5px;
+  background: #f4f1f5;
+  border-radius: 14px;
 }
-
 .workspace-tools .workspace-tabs button {
+  flex: 1 0 auto;
   border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
+  border-radius: 10px;
+  min-height: 36px;
+  padding: 6px 9px;
   background: transparent;
+  color: var(--nb-muted);
+  font-size: 13px;
+  font-weight: 550;
 }
-
 .workspace-tools .workspace-tabs button:hover {
-  background: var(--frame);
+  background: #ffffffb8;
 }
-
 .workspace-tools .workspace-tabs button[aria-pressed="true"] {
-  border-color: var(--accent);
-  color: var(--accent);
-  font-weight: 650;
+  background: white;
+  color: var(--nb-brand-hover);
+  box-shadow: 0 1px 5px #3525351c;
 }
-
 .workspace-tools h3 {
   margin: 14px 0 8px;
   font-size: 16px;
@@ -87,13 +90,13 @@ dialog.workspace-tools {
   width: 100%;
   padding: 6px 9px;
   border: 1px solid var(--edge);
-  border-radius: 5px;
+  border-radius: 10px;
   background: var(--paper);
   color: var(--ink);
   font: inherit;
 }
 
-.workspace-fields .workspace-check {
+.workspace-tools .workspace-check {
   display: flex;
   align-items: center;
   gap: 8px;

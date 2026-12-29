@@ -1,4 +1,4 @@
-@import url("/fonts/be-vietnam-pro.css");
+@import url("/fonts/google-sans.css");
 :root {
   --nb-brand: #c52738;
   --nb-brand-hover: #a71d30;
@@ -10,7 +10,7 @@
   --nb-canvas: #faf9f7;
   --nb-radius: 10px;
   --nb-shadow: 0 12px 36px #33212317, 0 2px 6px #3321230a;
-  --nb-font: "Be Vietnam Pro", system-ui, sans-serif;
+  --nb-font: "Google Sans", system-ui, sans-serif;
   --nb-ease: cubic-bezier(0.22, 0.74, 0.22, 1);
   font-family: var(--nb-font);
   color-scheme: light;

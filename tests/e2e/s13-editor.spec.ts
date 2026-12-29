@@ -170,7 +170,10 @@ test("Desmos opens on demand and keeps expressions within the board session", as
   expect(requests).toBe(1);
 });
 
-test("Desmos can be opened offline and retried after reconnecting on mobile", async ({ page, context }) => {
+test("Desmos can be opened offline and retried after reconnecting on mobile", async ({
+  page,
+  context,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route("https://www.desmos.com/**", (route) =>
     route.fulfill({ contentType: "text/html", body: "<input>" }),
@@ -185,8 +188,81 @@ test("Desmos can be opened offline and retried after reconnecting on mobile", as
   await expect(dialog.locator("iframe")).toHaveCount(0);
   await context.setOffline(false);
   await dialog.getByRole("button", { name: "Thử lại" }).click();
-  await expect(dialog.frameLocator("iframe").getByRole("textbox")).toBeVisible();
+  await expect(
+    dialog.frameLocator("iframe").getByRole("textbox"),
+  ).toBeVisible();
   await dialog.getByRole("button", { name: "Đóng Desmos" }).press("Escape");
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole("button", { name: "Công cụ toán" })).toBeFocused();
+  await expect(
+    page.getByRole("button", { name: "Công cụ toán" }),
+  ).toBeFocused();
+});
+
+test("Di chuyển tiêu điểm qua các trang ngoài vùng xem và mở trang bằng Enter", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1140, height: 680 });
+  await openBoard(page);
+  const rail = page.locator(".page-rail");
+  for (let n = 1; n < 10; n++)
+    await rail.getByRole("button", { name: "Thêm trang" }).click();
+  const item = (n: number) => rail.locator(`[aria-posinset="${n}"] button`);
+  await item(10).focus();
+  for (const [key, n] of [
+    ["Home", 1],
+    ["ArrowDown", 2],
+    ["End", 10],
+    ["ArrowUp", 9],
+  ] as const) {
+    await page.keyboard.press(key);
+    await expect(item(n)).toBeFocused();
+    await expect(item(n)).toBeInViewport();
+  }
+  await expect(page.locator(".page-position-full")).toContainText("10 trên 10");
+  await page.keyboard.press("Enter");
+  await expect(item(9)).toHaveAttribute("aria-current", "page");
+});
+test("Bảng nháp và tùy chọn giấy không che nút điều khiển của nhau", async ({
+  page,
+}) => {
+  await openBoard(page);
+  await page.locator(".scratch-command button").click();
+  await page.getByRole("button", { name: "Bảng chính", exact: true }).click();
+  for (const [width, height] of [
+    [1050, 740],
+    [901, 630],
+    [756, 770],
+    [390, 844],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const menu = page.locator(".page-settings");
+    await page.locator(".page-options summary").click();
+    await expect(menu).toBeVisible();
+    await expect
+      .poll(() =>
+        menu.evaluate((el) => {
+          const b = el.getBoundingClientRect();
+          return [0.1, 0.95].every((x) =>
+            [0.1, 0.55, 0.93].every((y) =>
+              el.contains(
+                document.elementFromPoint(
+                  b.x + b.width * x,
+                  b.y + b.height * y,
+                ),
+              ),
+            ),
+          );
+        }),
+      )
+      .toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    for (const row of await page
+      .locator(".board-footer:visible,.surface-controls:visible,.drawing-bar")
+      .all())
+      await expect
+        .poll(() => row.evaluate((el) => el.scrollWidth - el.clientWidth))
+        .toBeLessThanOrEqual(1);
+  }
 });

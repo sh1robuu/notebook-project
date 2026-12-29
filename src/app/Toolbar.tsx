@@ -329,9 +329,7 @@ function InkControls({
     () => engine.getSnapshot().size,
   );
   const extra = useRef<HTMLDetailsElement>(null);
-  const selection = [...primaryColors, ...extraColors].find(
-    ([color]) => color === activeColor,
-  );
+  const selection = extraColors.find(([color]) => color === activeColor);
   const colorButton = ([color, label, hex]: InkColor, more = false) => (
     <button
       key={color}
@@ -371,7 +369,10 @@ function InkControls({
             aria-label="Thêm màu mực"
             style={{ "--swatch": selection?.[2] } as CSSProperties}
           >
-            <span className="current-swatch" aria-hidden="true" />
+            <span
+              className={selection ? "current-swatch" : "color-wheel"}
+              aria-hidden="true"
+            />
             <Icon name="chevron" />
           </summary>
           <div className="tool-flyout extra-swatches">

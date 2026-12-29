@@ -1,4 +1,4 @@
-@import url("/fonts/patrick-hand.css");
+
 .site,
 .route-notice {
   --gutter: clamp(21px, 5.8vw, 100px);
@@ -424,7 +424,7 @@ html:has(.sample-dialog[open]) {
   text-underline-offset: 4px;
 }
 .route-notice {
-  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-family: var(--nb-font);
   max-width: 760px;
   min-height: 66vh;
   display: flex;

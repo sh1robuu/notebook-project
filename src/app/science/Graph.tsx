@@ -42,7 +42,7 @@ export default function Graph({
       aria-label={g.y + " theo " + g.x}
       viewBox="0 0 800 235"
       xmlns="http://www.w3.org/2000/svg"
-      fontFamily="Arial"
+      fontFamily="Google Sans, sans-serif"
       fontSize="15"
       fill="#29485c"
     >

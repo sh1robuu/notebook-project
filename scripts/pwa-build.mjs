@@ -47,7 +47,7 @@ await writeFile(editorFile, html.replace("</head>", `<meta name="lessonboard-bui
 const groups = await assets();
 if (total(groups.core) > 25_000_000 || total(groups.pdf) > 12_000_000)
   throw new Error("Offline runtime assets exceed the reviewed cache budget.");
-for (const url of ["/app", "/manifest.webmanifest", "/icons/app-192.png", "/icons/app-512.png", "/icons/app-maskable-512.png"]) {
+for (const url of ["/app", "/mark.svg", "/fonts/google-sans-normal-latin.woff2", "/fonts/google-sans-normal-vietnamese.woff2", "/manifest.webmanifest", "/icons/app-192.png", "/icons/app-512.png", "/icons/app-maskable-512.png"]) {
   if (!groups.core.some((asset) => asset.url === url)) throw new Error(`Missing offline asset ${url}.`);
 }
 const workerUrls = groups.core.map((asset) => asset.url).filter((url) => url.startsWith("/app/runtime/"));

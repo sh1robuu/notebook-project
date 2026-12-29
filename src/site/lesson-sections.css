@@ -53,8 +53,7 @@
     0 0 0 1px #f5d8d5;
   color: #b12132;
   font:
-    bold 23px "Patrick Hand",
-    cursive;
+    bold 23px var(--nb-font);
 }
 .lesson-path li:last-child span {
   background: #c52738;

@@ -381,7 +381,7 @@ export default function DiagramEditor({
           data-scene="diagram"
           viewBox="0 0 800 450"
           aria-label={apparatus ? "Sơ đồ dụng cụ" : "Sơ đồ mạch điện"}
-          fontFamily="Arial, sans-serif"
+          fontFamily="Google Sans, sans-serif"
           textAnchor="middle"
           fill="none"
           stroke="#193549"

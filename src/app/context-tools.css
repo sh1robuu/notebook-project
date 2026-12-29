@@ -354,9 +354,9 @@ dialog.context-panel.word-dialog {
 }
 
 .workspace .math-tool-list button {
-  justify-content:flex-start;
-  gap:10px;
-  min-height:36px;
+  justify-content: flex-start;
+  gap: 10px;
+  min-height: 36px;
   border-color: transparent;
   background: transparent;
   text-align: start;
@@ -406,4 +406,85 @@ dialog.context-panel.word-dialog {
   .workspace button.interactive-launch {
     min-width: 44px;
   }
+}
+
+.workspace dialog:where(:not(.tl-container *)) {
+  border: 1px solid var(--nb-line);
+  border-radius: 18px;
+  box-shadow: var(--nb-shadow);
+  color: var(--nb-ink);
+}
+.workspace dialog::backdrop {
+  background: rgb(35 26 44 / 0.27);
+}
+.workspace :is(.workspace-dialog-header, .context-panel-heading) h2 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 17px;
+}
+.workspace :is(.workspace-dialog-header, .context-panel-heading) h2::before {
+  content: "";
+  flex: none;
+  height: 1em;
+  width: 4px;
+  border-radius: 3px;
+  background: var(--nb-brand);
+}
+.workspace
+  :is(
+    .workspace-dialog-header > button,
+    .context-panel-heading .context-panel-close
+  ) {
+  min-width: 34px;
+  width: 34px;
+  min-height: 34px;
+  padding: 0;
+  background: var(--nb-canvas);
+  border: 0;
+  border-radius: 10px;
+}
+.workspace
+  :is(
+    .workspace-dialog-header > button,
+    .context-panel-heading .context-panel-close
+  ):hover {
+  background: var(--nb-tint);
+  color: var(--nb-brand-hover);
+}
+.workspace
+  :is(
+    .document-context,
+    .dialog-actions,
+    .workspace-row,
+    .workspace-lesson-list,
+    .workspace-list-title,
+    .workspace-actions,
+    .export-fields,
+    .selection-inspector
+  )
+  :where(button, input:not([type="checkbox"]), select) {
+  border-radius: var(--desk-radius);
+  max-width: 100%;
+  white-space: normal;
+}
+.workspace :is(.dialog-actions, .workspace-actions, .workspace-row) .primary {
+  color: white;
+  border-color: transparent;
+  background: var(--nb-brand);
+}
+.workspace
+  :is(.dialog-actions, .workspace-actions, .workspace-row)
+  .primary:hover:enabled {
+  background: var(--nb-brand-hover);
+}
+.workspace .dialog-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.workspace
+  :is(.document-context, .surface-controls, dialog, .selection-inspector)
+  :is(input, select, button, textarea):focus-visible {
+  outline: 2px solid var(--nb-brand);
+  outline-offset: 1px;
 }

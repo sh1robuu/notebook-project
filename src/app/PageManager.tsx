@@ -6,6 +6,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -204,6 +205,7 @@ function ThumbnailRail({ ui }: { ui: PageUI }) {
   const { engine, docked, confirmDelete, requestSettings, setOpen } = ui;
   const { pages, current, index, readonly } = usePages(engine);
   const scroller = useRef<HTMLDivElement>(null);
+  const pendingFocus = useRef<number | null>(null);
   const [view, setView] = useState({ top: 0, height: 0 });
   useEffect(() => {
     const node = scroller.current!;
@@ -225,6 +227,17 @@ function ThumbnailRail({ ui }: { ui: PageUI }) {
     pages.length,
     first + Math.max(2, Math.ceil(view.height / rowHeight) + 1),
   );
+  useLayoutEffect(() => {
+    const target = pendingFocus.current;
+    if (target === null) return;
+    const item = scroller.current?.querySelector<HTMLButtonElement>(
+      '[aria-posinset="' + target + '"] button',
+    );
+    if (item) {
+      pendingFocus.current = null;
+      item.focus({ preventScroll: true });
+    }
+  }, [view]);
   return (
     <aside
       className="page-rail"
@@ -278,6 +291,26 @@ function ThumbnailRail({ ui }: { ui: PageUI }) {
                   title={pageLabel(page.name)}
                   aria-label={`Trang ${number} · ${pageLabel(page.name)}`}
                   aria-current={page.id === current.id ? "page" : undefined}
+                  onKeyDown={(event) => {
+                    if (event.altKey || event.ctrlKey || event.metaKey) return;
+                    const target = new Map([
+                      ["ArrowUp", Math.max(1, number - 1)],
+                      ["ArrowDown", Math.min(pages.length, number + 1)],
+                      ["Home", 1],
+                      ["End", pages.length],
+                    ]).get(event.key);
+                    const list = scroller.current;
+                    if (!target || !list) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    pendingFocus.current = target;
+                    const bottom = target * rowHeight;
+                    list.scrollTop = Math.min(
+                      bottom - rowHeight,
+                      Math.max(list.scrollTop, bottom - list.clientHeight),
+                    );
+                    setView({ top: list.scrollTop, height: list.clientHeight });
+                  }}
                   onClick={(event) => {
                     engine.pages.navigate(page.id);
                     if (!docked) {
@@ -297,7 +330,7 @@ function ThumbnailRail({ ui }: { ui: PageUI }) {
                   }}
                 >
                   <Preview engine={engine} id={page.id} number={number} />
-                  <span>{number}</span>
+                  <span className="page-number">{number}</span>
                 </button>
               </div>
             );
@@ -471,7 +504,7 @@ function PageSettings({ ui }: { ui: PageUI }) {
       >
         <Icon name="more" />
       </summary>
-      <div className="page-settings">
+      <div className="page-settings" role="group" aria-label="Tùy chọn trang">
         <div className="page-settings-heading">
           <Icon name="notebook" />
           <strong>Trang {index + 1}</strong>
@@ -523,7 +556,7 @@ function PageSettings({ ui }: { ui: PageUI }) {
           </button>
           <button
             type="button"
-            style={{ gridColumn: "1/-1" }}
+            className="page-gap-action"
             disabled={paperDisabled || !engine.pages.writable}
             onClick={() => {
               engine.cancel();
@@ -531,7 +564,19 @@ function PageSettings({ ui }: { ui: PageUI }) {
               setGapPage(current.id);
             }}
           >
-            <Icon name="moveDown" />
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M4 3h16M4 21h16M12 6v12M9 9l3-3 3 3M9 15l3 3 3-3" />
+            </svg>
             Chèn khoảng trống
           </button>
         </div>

@@ -7,7 +7,7 @@
   flex-direction: column;
   gap: 10px;
   color: var(--nb-ink, #163445);
-  font: 14px/1.45 var(--nb-font, system-ui);
+  font: 14px/1.45 var(--nb-font);
 }
 .nb-periodic * {
   box-sizing: border-box;
@@ -95,12 +95,12 @@
   padding: 1px 3px;
   border-radius: 5px;
   cursor: pointer;
-  font: 700 clamp(15px, 1.9cqi, 21px)/1.1 system-ui;
+  font: 700 clamp(15px, 1.9cqi, 21px)/1.1 var(--nb-font);
   color: #143249;
   scroll-margin: 4px;
 }
 .nb-periodic .pt-cell small {
-  font: 500 10px/1.15 system-ui;
+  font: 500 10px/1.15 var(--nb-font);
   align-self: flex-start;
 }
 .nb-periodic .pt-cell[data-muted="true"] {

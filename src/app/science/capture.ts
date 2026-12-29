@@ -33,7 +33,7 @@ export async function capture(
   c.fillStyle = "#fff";
   c.fillRect(0, 0, page.width, page.height);
   c.fillStyle = "#102f40";
-  c.font = "bold 32px Arial";
+  c.font = "bold 32px Google Sans, sans-serif";
   c.fillText(title, 36, 48, 1360);
   c.save();
   if (contrast) c.filter = "contrast(1.55) saturate(1.2)";
@@ -41,7 +41,7 @@ export async function capture(
   c.restore();
   if (plot) c.drawImage(await raster(plot), 0, 880, 1440, 423);
   c.fillStyle = "#125f57";
-  c.font = "26px Arial";
+  c.font = "26px Google Sans, sans-serif";
   c.fillText(caption, 36, page.height - 31, 1360);
   const blob = await new Promise<Blob | null>((resolve) =>
     page.toBlob(resolve),

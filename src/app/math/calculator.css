@@ -22,7 +22,7 @@ dialog.math-dialog.calculator-dialog {
     inset 0 2px 2px #767983,
     inset 0 -4px 2px #101116,
     0 2px 4px #12121844;
-  font-family: Arial, sans-serif;
+  font-family: var(--nb-font);
 }
 .calc-face {
   margin-inline: -12px;
@@ -66,7 +66,7 @@ dialog.math-dialog.calculator-dialog {
   border-radius: 4px;
   padding: 3px 9px;
   color: #18231a;
-  font-family: Consolas, monospace;
+  font-family: var(--nb-font);
 }
 .calc-status {
   font-size: 12px;
@@ -83,7 +83,7 @@ dialog.math-dialog.calculator-dialog {
   border-radius: 4px;
   color: inherit;
   background: none;
-  font: 700 12px Arial;
+  font: 700 12px var(--nb-font);
 }
 .calculator-dialog .calc-status button[aria-pressed="true"] {
   color: #dfecd7;
@@ -98,8 +98,7 @@ dialog.math-dialog.calculator-dialog {
   height: 29px;
   min-height: 0;
   font:
-    22px Consolas,
-    monospace;
+    22px var(--nb-font);
   outline: none;
 }
 .calc-display input::placeholder {
@@ -119,7 +118,7 @@ dialog.math-dialog.calculator-dialog {
   margin: 0;
   min-height: 30px;
   color: #481c14;
-  font: 600 13px/1.3 Arial;
+  font: 600 13px/1.3 var(--nb-font);
   overflow-wrap: anywhere;
 }
 .calc-scientific,
@@ -159,7 +158,7 @@ dialog.math-dialog.calculator-dialog {
   gap: 3px;
   padding-bottom: 2px;
   height: clamp(13px, 1.9dvh, 16px);
-  font: 600 10px/1 Arial;
+  font: 600 10px/1 var(--nb-font);
   color: var(--gold);
 }
 .calc-legends b {
@@ -178,7 +177,7 @@ dialog.math-dialog.calculator-dialog {
     inset 0 -2px 1px #111218,
     0 2px 2px #08090c,
     0 0 0 1px #131419;
-  font: 500 16px/1 Arial;
+  font: 500 16px/1 var(--nb-font);
 }
 .calc-key[data-action="options"] .calc-cap,
 .calc-key[data-action="calculate"] .calc-cap,
@@ -189,7 +188,7 @@ dialog.math-dialog.calculator-dialog {
   font-weight: bold;
 }
 .calc-numbers .calc-cap {
-  font: 600 22px/1 Arial;
+  font: 600 22px/1 var(--nb-font);
   background: linear-gradient(#666973, #484952);
   border-radius: 7px 7px 10px 10px;
   height: calc(var(--key) + 4px);
@@ -204,7 +203,7 @@ dialog.math-dialog.calculator-dialog {
 .calculator-dialog button.calc-top {
   height: calc(var(--key) - 5px);
   border-radius: 50%;
-  font: bold 10px Arial;
+  font: bold 10px var(--nb-font);
   color: #fff;
   background: linear-gradient(#797b84, #42444c);
 }
@@ -306,7 +305,7 @@ dialog.math-dialog.calculator-dialog {
   flex-direction: column;
   gap: 10px;
   overflow: auto;
-  font: 14px/1.45 var(--font-sans, Arial, sans-serif);
+  font: 14px/1.45 var(--nb-font);
   z-index: 1;
 }
 .calc-sheet > * {

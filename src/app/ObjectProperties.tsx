@@ -74,8 +74,9 @@ export function ObjectProperties({ engine }: { engine: BoardEngine }) {
         </div>
       ) : null}
       {selected.some((s) => s.type === "image") ? (
-        <label>
+        <label className="image-aspect-ratio">
           <input
+            className="editor-switch"
             type="checkbox"
             checked={lock}
             onChange={(e) => setLock(e.target.checked)}

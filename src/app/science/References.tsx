@@ -22,7 +22,7 @@ export function References({
       <svg
         viewBox="0 0 800 450"
         data-scene=""
-        fontFamily="Arial"
+        fontFamily="Google Sans, sans-serif"
         fontSize="17"
         fill="#183d49"
         role="img"

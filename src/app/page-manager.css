@@ -8,7 +8,7 @@
   min-block-size: var(--app-control-height, 32px);
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: 9px;
   background: transparent;
   color: var(--app-ink, #2b2c2f);
   cursor: pointer;
@@ -43,7 +43,7 @@
   inline-size: var(--app-rail-width, 128px);
   min-block-size: 0;
   overflow: hidden;
-  background: var(--app-rail, #f4f3f3);
+  background: linear-gradient(#fff, #f8f6f8 26%);
   border-inline-end: 1px solid var(--app-edge, #e6e7ea);
 }
 
@@ -53,14 +53,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  padding: 2px 7px 2px 11px;
+  padding: 5px 6px 5px 10px;
   border-bottom: 1px solid var(--app-edge, #e6e7ea);
   font-size: 12px;
   font-weight: 650;
 }
 
 .page-rail-heading small {
-  margin-inline-start: 3px;
+  margin-inline-start: 2px;
+  padding: 2px 5px;
+  border-radius: 6px;
+  background: #f4f2f5;
   font-size: 11px;
   font-weight: 500;
   color: var(--app-muted, #66656b);
@@ -91,7 +94,7 @@
 .page-preview-row {
   position: absolute;
   inline-size: 100%;
-  padding: 8px 8px 0;
+  padding: 8px 10px 0;
 }
 
 .workspace .page-list .page-preview-button {
@@ -105,7 +108,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: 9px;
   background: transparent;
   outline-offset: 1px;
   color: var(--app-muted, #66656b);
@@ -118,11 +121,12 @@
   display: grid;
   place-items: center;
   inline-size: 100%;
-  block-size: 83px;
+  block-size: 80px;
   flex: none;
   overflow: hidden;
   border: 1px solid var(--app-edge, #e6e7ea);
-  border-radius: 3px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px #3223310c;
   background: #fff;
 }
 
@@ -165,7 +169,8 @@
   align-items: center;
   justify-content: space-around;
   gap: 2px;
-  padding: 2px;
+  padding: 5px 2px;
+  background: #ffffffdb;
   border-top: 1px solid var(--app-edge, #e6e7ea);
 }
 
@@ -189,7 +194,7 @@
   min-block-size: var(--app-control-height, 32px);
   padding: 2px 4px;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: 9px;
   background-color: transparent;
   color: var(--app-ink, #2b2c2f);
   font: inherit;
@@ -224,10 +229,11 @@
   overscroll-behavior: contain;
   scrollbar-width: thin;
   border: 1px solid var(--app-edge);
-  border-radius: 14px;
-  background: var(--app-toolbar);
+  border-radius: 16px;
+  background: var(--desk-glass, #fffffff5);
+  backdrop-filter: var(--desk-blur, blur(16px));
   box-shadow: var(--app-flyout-shadow);
-  padding: 8px;
+  padding: 10px;
   color: var(--app-ink);
   font-size: 13px;
   white-space: normal;
@@ -414,5 +420,108 @@
   }
   .page-paper-fields {
     padding-inline: 4px;
+  }
+}
+
+.workspace .page-rail-heading .page-icon-control:enabled,
+.workspace .page-rail-actions button:last-child:enabled:hover {
+  color: var(--nb-brand);
+  background: var(--nb-tint);
+}
+.workspace .page-rail-heading .page-icon-control:enabled:hover,
+.page-preview-button[aria-current] .page-number {
+  color: white;
+  background: var(--nb-brand);
+}
+.page-number {
+  min-width: 24px;
+  line-height: 18px;
+  padding-inline: 5px;
+  border-radius: 6px;
+  font-weight: 650;
+}
+.workspace .page-list .page-preview-button:focus-visible .page-preview-frame {
+  outline: 2px solid var(--nb-ink);
+  outline-offset: 2px;
+}
+.workspace .page-rail-actions .page-icon-control {
+  min-inline-size: 0;
+  flex: 1;
+}
+.workspace .page-navigation select.page-jump {
+  border: 1px solid var(--nb-line);
+  border-radius: 9px;
+  padding-inline: 6px;
+  text-overflow: ellipsis;
+}
+.workspace .page-navigation [data-testid="page-position"] {
+  color: var(--nb-ink);
+  font-weight: 600;
+}
+.workspace .page-icon-control:focus-visible,
+.workspace .page-settings :focus-visible {
+  outline: 2px solid var(--nb-brand);
+  outline-offset: 1px;
+}
+.page-settings-heading {
+  padding: 0 0 8px 5px;
+}
+.page-settings-heading > svg {
+  width: 20px;
+  height: 20px;
+}
+.page-settings-actions {
+  gap: 5px;
+  padding-bottom: 10px;
+}
+.page-settings-actions .page-gap-action {
+  grid-column: 1/-1;
+}
+.workspace .page-settings .page-settings-actions button {
+  border-radius: 9px;
+  background: #f8f6f8;
+  min-width: 0;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.page-settings-actions svg,
+.page-remove svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.workspace .page-settings .page-settings-actions button:enabled:hover {
+  background: var(--nb-tint);
+}
+.workspace .page-settings select {
+  border-radius: 9px;
+  background-color: white;
+  color: var(--nb-ink);
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.page-settings .page-paper-fields label > :is(.paper-choice, select) {
+  width: 64%;
+}
+.page-settings .page-extension input {
+  flex: none;
+}
+.page-settings .page-extension small {
+  text-wrap: pretty;
+}
+@media (max-width: 360px) {
+  .workspace .page-settings {
+    padding: 8px;
+  }
+  .workspace .page-settings .page-settings-actions button {
+    min-height: 42px;
+  }
+  .page-settings .page-extension {
+    padding-inline: 4px;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .workspace .page-settings {
+    background: white;
   }
 }

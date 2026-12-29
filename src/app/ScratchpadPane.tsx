@@ -44,7 +44,7 @@ export function ScratchpadControls({
   if (!layout.open) return null;
   return (
     <nav className="surface-controls" aria-label="Các vùng viết">
-      <>
+      <div className="surface-picker">
         <button
           aria-label="Bảng chính"
           title="Bảng chính"
@@ -52,6 +52,7 @@ export function ScratchpadControls({
           onClick={() => session.activate("main")}
         >
           <Icon name="notebook" />
+          <span>Bảng chính</span>
         </button>
         <button
           aria-label="Bảng nháp"
@@ -60,56 +61,58 @@ export function ScratchpadControls({
           onClick={() => session.activate("scratchpad")}
         >
           <Icon name="scratch" />
+          <span>Bảng nháp</span>
         </button>
-        {!hidden ? (
-          <>
-            <label>
-              Vị trí{" "}
-              <select
-                aria-label="Vị trí bảng nháp"
-                value={layout.dock}
-                onChange={(e) =>
-                  update({ dock: e.target.value as "right" | "bottom" })
-                }
-              >
-                <option value="right">Bên phải</option>
-                <option value="bottom">Bên dưới</option>
-              </select>
-            </label>
-            <label>
-              Kích thước{" "}
-              <input
-                aria-label="Kích thước bảng nháp (%)"
-                type="number"
-                min={20}
-                max={65}
-                step={5}
-                value={Math.round(layout.ratio * 100)}
-                onChange={(e) => {
-                  const n = Number(e.target.value);
-                  if (n >= 20 && n <= 65) update({ ratio: n / 100 });
-                }}
-              />
-              %
-            </label>
-            <button
-              aria-label="Đặt lại chế độ xem bảng nháp"
-              title="Đặt lại chế độ xem bảng nháp"
-              onClick={() => session.engines.get("scratchpad")?.resetView()}
+      </div>
+      {!hidden ? (
+        <>
+          <label>
+            <span>Vị trí</span>
+            <select
+              aria-label="Vị trí bảng nháp"
+              value={layout.dock}
+              onChange={(e) =>
+                update({ dock: e.target.value as "right" | "bottom" })
+              }
             >
-              <Icon name="restart" />
-            </button>
-            <button
-              aria-label="Xóa nội dung bảng nháp"
-              title="Xóa nội dung bảng nháp"
-              disabled={session.workspace.readOnly || state.presentation}
-              onClick={() => setClearing(true)}
-            >
-              <Icon name="trash" />
-            </button>
-          </>
-        ) : null}
-      </>
+              <option value="right">Bên phải</option>
+              <option value="bottom">Bên dưới</option>
+            </select>
+          </label>
+          <label>
+            <span>Kích thước</span>
+            <input
+              aria-label="Kích thước bảng nháp (%)"
+              type="number"
+              min={20}
+              max={65}
+              step={5}
+              value={Math.round(layout.ratio * 100)}
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                if (n >= 20 && n <= 65) update({ ratio: n / 100 });
+              }}
+            />
+            %
+          </label>
+          <button
+            aria-label="Đặt lại chế độ xem bảng nháp"
+            title="Đặt lại chế độ xem bảng nháp"
+            onClick={() => session.engines.get("scratchpad")?.resetView()}
+          >
+            <Icon name="restart" />
+          </button>
+          <button
+            className="surface-clear"
+            aria-label="Xóa nội dung bảng nháp"
+            title="Xóa nội dung bảng nháp"
+            disabled={session.workspace.readOnly || state.presentation}
+            onClick={() => setClearing(true)}
+          >
+            <Icon name="trash" />
+          </button>
+        </>
+      ) : null}
       <dialog
         ref={dialog}
         aria-labelledby="clear-scratchpad-title"

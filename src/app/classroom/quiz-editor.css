@@ -137,8 +137,7 @@
   max-height: 240px;
   overflow: auto;
   font:
-    12px/1.5 system-ui,
-    sans-serif;
+    12px/1.5 var(--nb-font);
 }
 .quiz-editor-footer {
   padding-top: 3px;

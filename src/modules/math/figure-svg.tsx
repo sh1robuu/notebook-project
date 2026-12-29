@@ -641,7 +641,7 @@ export function FigureSvg({
       role="img"
       aria-label={`${figure.kind === "graph" ? "Đồ thị hàm số" : "Bảng biến thiên"}: ${source}`}
       data-math-figure={figure.kind}
-      fontFamily="Arial, sans-serif"
+      fontFamily="Google Sans, sans-serif"
     >
       <title>{source}</title>
       <desc>{svgText(description)}</desc>

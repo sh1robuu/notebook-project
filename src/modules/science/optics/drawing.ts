@@ -125,7 +125,7 @@ export function drawing(root = new T.Group()) {
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const font = "bold 50px Arial, sans-serif";
+    const font = 'bold 50px "Google Sans", sans-serif';
     ctx.font = font;
     canvas.width = Math.ceil(ctx.measureText(text).width) + 22;
     canvas.height = 72;

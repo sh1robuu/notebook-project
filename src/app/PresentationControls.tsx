@@ -47,7 +47,7 @@ export function PresentationControls({ session }: { session: LessonSession }) {
       <FullscreenControl />
       <details data-tool-disclosure className="tool-disclosure view-disclosure">
         <summary className="chrome-control" title="Hiển thị">
-          <Icon name="settings" /> <span className="sr-only">Hiển thị</span>
+          <Icon name="view" /> <span className="sr-only">Hiển thị</span>
         </summary>
         <div className="tool-flyout">
           <button

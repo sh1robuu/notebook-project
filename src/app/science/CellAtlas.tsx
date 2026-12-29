@@ -125,7 +125,7 @@ export function CellAtlas({
             viewBox="0 0 1024 576"
             role="img"
             aria-label={title}
-            fontFamily="Arial, sans-serif"
+            fontFamily="Google Sans, sans-serif"
           >
             <rect width="1024" height="576" fill="white" />
             <CellPlate plant={plant} />
