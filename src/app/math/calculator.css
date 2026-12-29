@@ -5,6 +5,12 @@ dialog.math-dialog.calculator-dialog {
   padding: var(--panel-inset);
   border-radius: 20px;
 }
+@media (min-width: 721px) {
+  dialog.math-dialog.calculator-dialog {
+    inset-block: 6px;
+    margin-block: auto;
+  }
+}
 .calculator-dialog .math-dialog-header {
   margin-bottom: 9px;
   padding: 0 0 6px;
@@ -97,8 +103,7 @@ dialog.math-dialog.calculator-dialog {
   border: none;
   height: 29px;
   min-height: 0;
-  font:
-    22px var(--nb-font);
+  font: 22px var(--nb-font);
   outline: none;
 }
 .calc-display input::placeholder {

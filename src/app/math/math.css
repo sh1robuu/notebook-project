@@ -60,7 +60,7 @@ dialog.math-dialog .dialog-actions {
 }
 .math-graph-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 208px;
+  grid-template-columns: minmax(0, 1fr) 244px;
   align-items: start;
   gap: 10px;
 }
@@ -89,6 +89,7 @@ dialog.math-dialog .dialog-actions {
 .math-empty-preview {
   display: grid;
   place-items: center;
+  max-width: 100%;
   min-height: 180px;
   color: var(--muted);
 }
@@ -128,7 +129,7 @@ dialog.math-dialog .dialog-actions {
   gap: 6px;
 }
 .math-field-grid:has(select) {
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
 }
 .math-field-grid label {
   min-width: 0;

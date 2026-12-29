@@ -65,7 +65,7 @@ export function PeriodicTable({
         <input
           type="search"
           aria-label="Tìm nguyên tố"
-          placeholder="Số hiệu, kí hiệu hoặc tên nguyên tố"
+          placeholder="Tên, kí hiệu hoặc số hiệu"
           value={query}
           onChange={(event) => {
             const q = event.currentTarget.value;

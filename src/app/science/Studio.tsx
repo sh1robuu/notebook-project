@@ -380,7 +380,7 @@ export default function Studio({
                 <input
                   type="search"
                   aria-label="Tìm công cụ"
-                  placeholder="Tìm thí nghiệm, dụng cụ…"
+                  placeholder="Tìm công cụ…"
                   value={search}
                   onChange={(e) => query(e.target.value)}
                 />

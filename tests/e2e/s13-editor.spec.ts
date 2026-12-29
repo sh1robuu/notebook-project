@@ -266,3 +266,85 @@ test("Bảng nháp và tùy chọn giấy không che nút điều khiển của 
         .toBeLessThanOrEqual(1);
   }
 });
+
+test.describe("Vietnamese labels on touch screens", () => {
+  test.use({ hasTouch: true });
+
+  test("landscape menus show the final action without scrolling", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 568, height: 320 });
+    await openBoard(page);
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+    const button = (name: string) =>
+      page.getByRole("button", { name, exact: true });
+    for (const [group, menu, last, role] of [
+      ["Bài giảng và chế độ xem", "Tài liệu", "Xuất", "button"],
+      ["Bút và công cụ giảng dạy", "Hình vẽ", "Mũi tên", "button"],
+      [
+        "Bút và công cụ giảng dạy",
+        "Công cụ toán",
+        "Tự tính trên bảng",
+        "switch",
+      ],
+    ] as const) {
+      await button(group).click();
+      if (group === "Bút và công cụ giảng dạy")
+        await expect(button("Cài đặt vẽ")).toBeInViewport({ ratio: 1 });
+      await button(menu).click();
+      await expect(
+        page.getByRole(role, { name: last, exact: true }),
+      ).toBeInViewport({ ratio: 1 });
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("Escape");
+    }
+  });
+
+  test("graph preview fits a narrow phone with an incomplete expression", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await openBoard(page);
+    const button = (name: string) =>
+      page.getByRole("button", { name, exact: true });
+    await button("Bút và công cụ giảng dạy").click();
+    await button("Công cụ toán").click();
+    await button("Đồ thị hàm số").click();
+    const dialog = page.getByRole("dialog", { name: "Đồ thị hàm số" });
+    await dialog.getByLabel("Nền", { exact: true }).selectOption("transparent");
+    await dialog.locator(".graph-source .math-input").first().fill("x+");
+    await expect(dialog.locator(".math-empty-preview")).toBeVisible();
+    await expect
+      .poll(() => dialog.evaluate((el) => el.scrollWidth - el.clientWidth))
+      .toBe(0);
+  });
+
+  test("calculator stays inside the tablet viewport after rotation", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await openBoard(page);
+    await page.getByRole("button", { name: "Công cụ toán" }).click();
+    await page
+      .getByRole("button", { name: "Máy tính khoa học", exact: true })
+      .click();
+    const dialog = page.getByRole("dialog", { name: "Máy tính khoa học" });
+    for (const [width, height] of [
+      [1024, 768],
+      [768, 1024],
+      [844, 390],
+      [390, 844],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await expect(dialog).toBeInViewport({ ratio: 1 });
+      const insert = dialog.getByRole("button", {
+        name: "Chèn kết quả",
+        exact: true,
+      });
+      await insert.scrollIntoViewIfNeeded();
+      await expect(insert).toBeInViewport({ ratio: 1 });
+    }
+  });
+});

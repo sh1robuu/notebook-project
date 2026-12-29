@@ -530,6 +530,10 @@
   border-top: 1px solid var(--classroom-edge);
 }
 
+.classroom-roster {
+  container-type: inline-size;
+}
+
 .classroom-roster-list,
 .classroom-group-list {
   list-style: none;
@@ -573,7 +577,7 @@
 }
 
 .classroom-person-actions > button {
-  min-width: var(--classroom-target);
+  flex: 0 0 var(--classroom-target);
   padding-inline: 6px;
 }
 
@@ -848,15 +852,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .classroom-roster-list > li {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px 8px;
-  }
-
-  .classroom-person {
-    grid-column: 1 / -1;
-  }
-
   .classroom-join .classroom-form input {
     font-size: 16px;
   }
@@ -871,7 +866,32 @@
   }
 }
 
+@container (max-width: 540px) {
+  .classroom-roster-list > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 8px;
+  }
+
+  .classroom-person {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (max-width: 310px) {
+  .classroom-roster-list > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .classroom-person-actions {
+    justify-self: end;
+  }
+}
+
 @media (max-width: 480px) {
+  .classroom-bar {
+    padding-inline: 8px;
+  }
+
   .classroom:not([data-student]) .wordmark span {
     position: absolute;
     width: 1px;

@@ -195,8 +195,7 @@
   width: 95%;
   isolation: isolate;
   justify-self: center;
-  font:
-    400 16px var(--nb-font);
+  font: 400 16px var(--nb-font);
   color: #242139;
 
   rotate: 2.4deg;
@@ -526,7 +525,6 @@
     gap: 0;
     padding-left: 10px;
   }
-  .landing a.small-button svg,
   .hero-actions svg {
     display: none;
   }
