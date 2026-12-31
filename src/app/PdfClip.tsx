@@ -224,7 +224,8 @@ export function PdfClip({ engine, source, password, busy, lock, done }: Props) {
           {engine.session.state.active === "main"
             ? "trang đang mở"
             : "bảng nháp"}
-          . Bút viết sẽ bật sau khi chèn.
+          . Phần cắt là ảnh, không tìm kiếm hay chọn được chữ. Bút viết sẽ bật
+          sau khi chèn.
         </p>
         {error && (
           <p className="dialog-error" role="alert">

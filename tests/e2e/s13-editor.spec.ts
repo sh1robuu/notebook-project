@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { openBoard } from "./helpers.ts";
+import { openBoard, draw, saved, exported, downloaded } from "./helpers.ts";
 
 test("nested keyboard tools dismiss from the inside and preserve focus", async ({
   page,
@@ -347,4 +347,92 @@ test.describe("Vietnamese labels on touch screens", () => {
       await expect(insert).toBeInViewport({ ratio: 1 });
     }
   });
+});
+
+test("Tách lời giải theo lớp và kiểm tra bản sao", async ({ page: p }) => {
+  await openBoard(p);
+  await draw(p);
+  await saved(p);
+  const file = await downloaded(p);
+  const open = () => p.locator(".workspace-trigger").click();
+  const d = p.locator(".workspace-tools");
+  await open();
+  await d
+    .getByLabel("Kiểm tra tệp", { exact: true })
+    .setInputFiles({
+      name: "test.teachboard",
+      mimeType: "application/octet-stream",
+      buffer: Buffer.from(file),
+    });
+  await expect(p.getByText(/Tệp hợp lệ và khớp/)).toBeVisible();
+  await p.keyboard.press("Escape");
+  for (const label of ["10A", "10B"]) {
+    await open();
+    const item = d.locator("li").filter({ hasText: "Đang mở" });
+    await item.locator("summary").click();
+    await item.getByLabel("Tên lớp").fill(label);
+    await item.getByText("Tạo bản dạy").click();
+    await expect(d).toBeHidden();
+    await saved(p);
+    const lesson = await exported(p);
+    expect(lesson.title).toContain(label);
+    expect(
+      Object.values(lesson.document.store).filter(
+        (x) => x.typeName === "shape",
+      ),
+    ).toHaveLength(1);
+    await draw(p, 70);
+    await saved(p);
+    await p.reload();
+    await saved(p);
+    expect(
+      Object.values((await exported(p)).document.store).filter(
+        (x) => x.typeName === "shape",
+      ),
+    ).toHaveLength(2);
+  }
+  await open();
+  await d.getByRole("searchbox").fill("10A");
+  await d.getByText("Ghim", { exact: true }).click();
+  await expect(d.getByText("Bỏ ghim")).toBeVisible();
+});
+test("Tùy chọn công cụ, tệp khác bài và màn hình hẹp", async ({ page: p }) => {
+  await openBoard(p);
+  await draw(p);
+  await saved(p);
+  const file = await downloaded(p);
+  await draw(p, 70);
+  await saved(p);
+  const open = () => p.locator(".workspace-trigger").click();
+  const d = p.locator(".workspace-tools");
+  await open();
+  await d
+    .getByLabel("Kiểm tra tệp", { exact: true })
+    .setInputFiles({
+      name: "old.teachboard",
+      mimeType: "application/octet-stream",
+      buffer: Buffer.from(file),
+    });
+  await expect(p.getByText(/chưa xác nhận khớp/)).toBeVisible();
+  await expect(p.getByText("Mở bài giảng đã kiểm tra")).toHaveCount(0);
+  await p.keyboard.press("Escape");
+  await open();
+  await d.getByText("Cài đặt", { exact: true }).first().click();
+  await d.getByLabel("Ngưỡng lực bút").selectOption("0.86");
+  await d.locator("fieldset").getByText("Di chuyển", { exact: true }).click();
+  await d.getByText("Lưu tùy chọn").click();
+  await p.reload();
+  await saved(p);
+  await open();
+  for (const width of [768, 360]) {
+    await p.setViewportSize({ width, height: 760 });
+    await expect
+      .poll(() => d.evaluate((el) => el.scrollWidth - el.clientWidth))
+      .toBeLessThanOrEqual(1);
+  }
+  await d.getByText("Cài đặt", { exact: true }).first().click();
+  await expect(d.getByLabel("Ngưỡng lực bút")).toHaveValue("0.86");
+  await expect(
+    d.locator("fieldset").getByLabel("Di chuyển", { exact: true }),
+  ).toBeChecked();
 });

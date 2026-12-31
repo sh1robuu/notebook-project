@@ -8,7 +8,7 @@
   min-block-size: var(--app-control-height, 32px);
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 9px;
+  border-radius: 16px;
   background: transparent;
   color: var(--app-ink, #2b2c2f);
   cursor: pointer;
@@ -43,8 +43,13 @@
   inline-size: var(--app-rail-width, 128px);
   min-block-size: 0;
   overflow: hidden;
-  background: linear-gradient(#fff, #f8f6f8 26%);
-  border-inline-end: 1px solid var(--app-edge, #e6e7ea);
+  background: var(--glass-surface);
+  box-shadow: var(--glass-shadow);
+  border-radius: 21px;
+  border: 1px solid var(--glass-rim);
+  margin-bottom: 6px;
+  -webkit-backdrop-filter: var(--glass-tall);
+  backdrop-filter: var(--glass-tall);
 }
 
 .page-rail-heading {
@@ -53,7 +58,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  padding: 5px 6px 5px 10px;
+  padding: 6px 7px 6px 12px;
   border-bottom: 1px solid var(--app-edge, #e6e7ea);
   font-size: 12px;
   font-weight: 650;
@@ -108,7 +113,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 9px;
+  border-radius: 12px;
   background: transparent;
   outline-offset: 1px;
   color: var(--app-muted, #66656b);
@@ -150,7 +155,9 @@
 
 .page-preview-button[aria-current="page"] .page-preview-frame {
   border-color: var(--app-accent, var(--nb-brand));
-  outline: 1px solid var(--app-accent, var(--nb-brand));
+  box-shadow:
+    0 0 0 3px #c8203a19,
+    0 3px 8px #28213510;
 }
 
 .page-preview-button:focus-visible .page-preview-frame {
@@ -170,7 +177,7 @@
   justify-content: space-around;
   gap: 2px;
   padding: 5px 2px;
-  background: #ffffffdb;
+  background: #ffffff5c;
   border-top: 1px solid var(--app-edge, #e6e7ea);
 }
 
@@ -194,7 +201,7 @@
   min-block-size: var(--app-control-height, 32px);
   padding: 2px 4px;
   border: 1px solid transparent;
-  border-radius: 9px;
+  border-radius: 12px;
   background-color: transparent;
   color: var(--app-ink, #2b2c2f);
   font: inherit;
@@ -229,9 +236,11 @@
   overscroll-behavior: contain;
   scrollbar-width: thin;
   border: 1px solid var(--app-edge);
-  border-radius: 16px;
-  background: var(--desk-glass, #fffffff5);
-  backdrop-filter: var(--desk-blur, blur(16px));
+  border-radius: 21px;
+  background: var(--glass-raised);
+  border-color: var(--glass-rim);
+  -webkit-backdrop-filter: var(--glass-panel);
+  backdrop-filter: var(--glass-panel);
   box-shadow: var(--app-flyout-shadow);
   padding: 10px;
   color: var(--app-ink);
@@ -315,8 +324,9 @@
   .workspace .page-rail {
     position: absolute;
     z-index: 420;
-    inset-block: 0 var(--app-footer-height, 34px);
-    inset-inline-start: 0;
+    inset-block: 6px var(--app-footer-height, 34px);
+    inset-inline-start: 6px;
+    background: var(--glass-raised);
     inline-size: 138px;
     box-shadow: 4px 0 14px #24222815;
   }
@@ -430,8 +440,8 @@
 }
 .workspace .page-rail-heading .page-icon-control:enabled:hover,
 .page-preview-button[aria-current] .page-number {
-  color: white;
-  background: var(--nb-brand);
+  color: var(--nb-brand-hover);
+  background: #fae2e7;
 }
 .page-number {
   min-width: 24px;
@@ -450,8 +460,8 @@
 }
 .workspace .page-navigation select.page-jump {
   border: 1px solid var(--nb-line);
-  border-radius: 9px;
-  padding-inline: 6px;
+  border-radius: 15px;
+  padding-inline: 10px 26px;
   text-overflow: ellipsis;
 }
 .workspace .page-navigation [data-testid="page-position"] {
@@ -478,8 +488,9 @@
   grid-column: 1/-1;
 }
 .workspace .page-settings .page-settings-actions button {
-  border-radius: 9px;
-  background: #f8f6f8;
+  border-radius: 12px;
+  background: #ffffffbd;
+  box-shadow: var(--glass-glint);
   min-width: 0;
   line-height: 1.35;
   text-wrap: balance;
@@ -494,7 +505,7 @@
   background: var(--nb-tint);
 }
 .workspace .page-settings select {
-  border-radius: 9px;
+  border-radius: 12px;
   background-color: white;
   color: var(--nb-ink);
   min-width: 0;

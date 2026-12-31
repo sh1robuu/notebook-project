@@ -52,16 +52,16 @@
     0 2px 9px #7f33451c,
     0 0 0 1px #f5d8d5;
   color: #b12132;
-  font:
-    bold 23px var(--nb-font);
+  font: bold 23px var(--nb-font);
 }
 .lesson-path li:last-child span {
-  background: #c52738;
+  background: var(--glass-press);
+  box-shadow: var(--glass-glint);
   color: white;
 }
 .site .start-section {
   padding-block: clamp(44px, 5vw, 78px);
-  background: linear-gradient(115deg, #fff0e7, #fff7f7 46%, #f1edff);
+  background: var(--glass-wash);
 }
 .lesson-choices {
   display: grid;
@@ -75,16 +75,16 @@
   align-items: center;
   gap: 8px;
   padding: clamp(20px, 2.3vw, 34px);
-  background: #ffffffc9;
-  border: 1px solid white;
-  border-radius: 23px;
-  box-shadow:
-    0 8px 24px #5120370b,
-    0 1px 3px #51203708;
-  transition: box-shadow 0.22s;
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-rim);
+  border-radius: 24px;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 .lesson-choices a:hover {
-  box-shadow: 0 12px 30px #51203719;
+  background: var(--glass-raised);
+  border-color: #d98998;
 }
 .lesson-choices strong {
   font-size: 22px;
@@ -107,6 +107,7 @@
   height: 54px;
   color: #b12132;
   background: #ffe8eb;
+  box-shadow: var(--glass-glint);
   transform: rotate(-5deg);
   margin-bottom: 10px;
 }
@@ -167,8 +168,11 @@
   padding: clamp(32px, 5vw, 72px);
   border-radius: 28px;
   background:
-    repeating-linear-gradient(transparent 0 31px, #b298b320 31px 32px),
-    linear-gradient(120deg, #fff2ec, #fff8f7 55%, #efe9ff);
+    repeating-linear-gradient(transparent 0 31px, #65576c16 31px 32px),
+    radial-gradient(ellipse 35% 120% at 0 100%, #ff23431c, transparent),
+    radial-gradient(ellipse 34% 110% at 100% 0, #ff52002d, transparent), white;
+  border: 1px solid var(--glass-rim);
+  box-shadow: var(--glass-shadow);
   margin-bottom: 56px;
 }
 .lesson-invite em {

@@ -262,6 +262,31 @@ export function PptxImport({ engine }: { engine: BoardEngine }) {
                   sources={candidate.result.sources}
                 />
               </div>
+              {deck.diagnostics.length > 0 && (
+                <div>
+                  <p>
+                    Kiểm tra các trang có cảnh báo trước khi dạy. Nếu cần giữ
+                    nguyên bố cục, hãy xuất PDF từ PowerPoint rồi nhập PDF vào
+                    bảng.
+                  </p>
+                  {deck.slides.map((item, i) =>
+                    deck.diagnostics.some((d) => d.slideId === item.id) ? (
+                      <button
+                        key={item.id}
+                        aria-pressed={preview === i}
+                        onClick={() => setPreview(i)}
+                      >
+                        Trang {i + 1}
+                      </button>
+                    ) : null,
+                  )}
+                  {deck.diagnostics
+                    .filter((d) => d.slideId === slide.id)
+                    .map((d, i) => (
+                      <p key={i}>{d.message}</p>
+                    ))}
+                </div>
+              )}
               <SlideWarnings
                 diagnostics={deck.diagnostics}
                 missingFonts={fonts}

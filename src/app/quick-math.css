@@ -7,10 +7,12 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  background: var(--paper);
+  background: var(--glass-raised);
+  border: 1px solid var(--glass-rim);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-panel);
+  backdrop-filter: var(--glass-panel);
   color: var(--ink);
-  box-shadow: var(--app-flyout-shadow);
-  border: 1px solid var(--edge);
   padding: 5px 5px 5px 14px;
   border-radius: 14px;
   width: max-content;
@@ -42,16 +44,18 @@
   margin-left: 6px;
   padding-inline: 14px;
   font-weight: 650;
-  background: var(--accent);
+  background: var(--glass-press);
+  box-shadow: var(--glass-glint);
   color: white;
   font-size: 14px;
 }
 .workspace .quick-math button:hover {
-  filter: brightness(0.9);
-  background-color: var(--app-hover);
+  background: var(--nb-tint);
+  color: var(--nb-brand-hover);
 }
 .workspace .quick-math button:first-of-type:hover {
-  background-color: var(--accent);
+  background: var(--nb-brand-hover);
+  color: white;
 }
 .workspace .math-tool-list button[role="switch"] {
   border-top: 1px solid var(--edge);
@@ -71,4 +75,10 @@
 }
 .equation-answer strong {
   overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+  .workspace .quick-math button {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }

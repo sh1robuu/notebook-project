@@ -35,7 +35,10 @@ dialog.interactive-dialog[data-docked="true"] {
   position: sticky;
   top: calc(-1 * var(--panel-inset));
   z-index: 2;
-  background: var(--paper);
+  background: var(--glass-raised);
+  background-color: var(--nb-paper);
+  padding-top: var(--panel-inset);
+  margin-top: calc(-1 * var(--panel-inset));
 }
 
 .interactive-heading h2 {
@@ -86,7 +89,7 @@ dialog.interactive-dialog[data-docked="true"] {
   background: var(--selected);
   color: var(--accent);
   font-size: 0.875rem;
-  border-radius: 5px;
+  border-radius: 12px;
   padding: 4px 8px;
 }
 
@@ -101,8 +104,8 @@ dialog.interactive-dialog[data-docked="true"] {
   gap: 4px 12px;
   padding: 8px;
   margin-block: 10px;
-  background: var(--frame);
-  border-radius: 5px;
+  background: var(--glass-raised);
+  border-radius: 12px;
 }
 
 .interactive-summary dt {
@@ -128,7 +131,7 @@ dialog.interactive-dialog[data-docked="true"] {
   width: 100%;
   height: clamp(170px, 30dvh, 520px);
   border: 1px solid var(--edge);
-  border-radius: 5px;
+  border-radius: 12px;
   background-color: var(--nb-paper);
 }
 
@@ -137,8 +140,8 @@ dialog.interactive-dialog[data-docked="true"] {
 }
 
 .interactive-slider {
-  background: var(--frame);
-  border-radius: 5px;
+  background: var(--glass-raised);
+  border-radius: 12px;
   border: 1px solid var(--edge);
   margin-top: 10px;
   padding: 12px;

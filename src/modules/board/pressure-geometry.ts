@@ -17,6 +17,10 @@ function distance(a: Point, b: Point) {
 
 // Weight by travel, so lingering on a corner or one pressure spike cannot trigger a conversion.
 export class PenStroke {
+  readonly threshold: number;
+  constructor(threshold = 0.72) {
+    this.threshold = threshold;
+  }
   points: Point[] = [];
   length = 0;
   private firmLength = 0;
@@ -38,7 +42,7 @@ export class PenStroke {
       const gap = distance(point, last);
       if (gap < 0.5) return;
       this.length += gap;
-      if (Math.min(pressure, this.previousPressure) >= 0.72) {
+      if (Math.min(pressure, this.previousPressure) >= this.threshold) {
         this.firmLength += gap;
         this.firmSamples++;
       }

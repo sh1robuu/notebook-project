@@ -1,5 +1,5 @@
 .classroom {
-  --classroom-ground: var(--nb-canvas);
+  --classroom-ground: var(--site-glow);
   --classroom-paper: var(--nb-paper);
   --classroom-ink: var(--nb-ink);
   --classroom-muted: var(--nb-muted);
@@ -56,7 +56,7 @@
   padding: 5px 10px;
   border: 1px solid var(--classroom-control);
   border-radius: var(--classroom-radius);
-  background-color: var(--classroom-paper);
+  background: var(--glass-raised);
   text-decoration: none;
   line-height: 1.35;
   cursor: pointer;
@@ -75,7 +75,8 @@
 }
 
 .classroom .classroom-primary {
-  background: var(--classroom-accent);
+  background: var(--glass-press);
+  box-shadow: var(--glass-glint);
   border-color: var(--classroom-accent);
   color: var(--nb-paper);
   font-weight: 600;
@@ -323,6 +324,7 @@
 
 .classroom-room-menu button[aria-pressed="true"] {
   background: var(--classroom-active);
+  box-shadow: var(--glass-glint);
   border-inline-start: 2px solid var(--classroom-accent);
 }
 
@@ -442,7 +444,10 @@
 
 .classroom-room-heading {
   border-bottom: 1px solid var(--classroom-edge);
-  border-radius: var(--nb-radius) 10px 0 0;
+  border-radius: inherit;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  background: var(--glass-surface);
   padding-block: 13px 8px;
 }
 
@@ -476,6 +481,10 @@
   gap: 6px;
   color: var(--classroom-muted);
   font-size: 12px;
+  padding: 4px 9px;
+  border-radius: 22px;
+  background: var(--glass-raised);
+  box-shadow: var(--glass-glint);
 }
 
 .classroom-connection > span {
@@ -487,6 +496,7 @@
 
 .classroom-connection [data-live="true"] {
   background: #277455;
+  box-shadow: 0 0 0 3px #2774551a;
 }
 
 .classroom-settings {
@@ -943,8 +953,13 @@
   text-underline-offset: 0.2em;
 }
 .classroom-bar {
-  background: var(--nb-paper);
-  border-bottom: 1px solid var(--nb-line);
+  position: relative;
+  z-index: 11;
+  background: var(--glass-surface);
+  border-bottom: 1px solid var(--glass-rim);
+  box-shadow: var(--glass-glint);
+  -webkit-backdrop-filter: var(--glass-wide);
+  backdrop-filter: var(--glass-wide);
 }
 .classroom-brand h1 {
   color: var(--nb-brand-hover);
@@ -954,8 +969,12 @@
 .classroom-join > .classroom-panel,
 .classroom dialog:not(.quiz-projection) {
   padding: clamp(18px, 4vw, 30px);
-  border-radius: 16px;
-  box-shadow: var(--nb-shadow);
+  border-radius: 24px;
+  border-color: var(--glass-rim);
+  background: var(--glass-surface);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 }
 .classroom-auth > .classroom-button,
 .classroom-join-panel > .classroom-form > button {
@@ -1017,4 +1036,29 @@
     animation: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+.classroom-empty,
+.classroom-room {
+  background: var(--glass-raised);
+  border-color: var(--glass-rim);
+  border-radius: 18px;
+  box-shadow: var(--glass-shadow);
+}
+.classroom-account > div,
+.classroom-person-actions .classroom-form,
+.classroom dialog:not(.quiz-projection) {
+  background: var(--glass-raised);
+  border-color: var(--glass-rim);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+.classroom-auth > .classroom-button,
+.classroom-join-panel > .classroom-form > button {
+  border-radius: 32px;
+}
+.classroom-join-panel > .classroom-form input {
+  box-shadow: inset 0 2px 5px #3824470a;
+  border-radius: 13px;
 }

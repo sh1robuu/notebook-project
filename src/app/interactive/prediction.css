@@ -59,7 +59,8 @@
   min-width: 0;
   padding: 10px 12px;
   border: 1px solid var(--edge, var(--nb-line));
-  border-radius: 8px;
+  background: var(--glass-raised);
+  border-radius: 12px;
 }
 .prediction-panel legend,
 .prediction-form label {
@@ -72,7 +73,7 @@
   min-height: 42px;
   padding: 8px;
   border: 1px solid var(--control, #7d8a90);
-  border-radius: 6px;
+  border-radius: var(--nb-radius);
   background-color: var(--nb-paper);
   color: var(--ink, var(--nb-ink));
   font: inherit;
@@ -110,7 +111,7 @@
   gap: 6px;
   padding: 8px;
   border: 1px solid var(--edge, var(--nb-line));
-  border-radius: 6px;
+  border-radius: var(--nb-radius);
 }
 .prediction-result-line {
   display: flex;

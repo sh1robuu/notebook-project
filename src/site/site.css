@@ -1,7 +1,8 @@
 .site,
 .route-notice {
   --gutter: clamp(21px, 5.8vw, 100px);
-  background: #fffcf7;
+  background: var(--site-glow);
+  padding-top: 20px;
   color: var(--nb-ink);
   font-size: 16px;
   line-height: 1.68;
@@ -49,7 +50,7 @@
   position: fixed;
   top: -100px;
   left: 15px;
-  z-index: 5;
+  z-index: 20;
   background: white;
   padding: 12px;
 }
@@ -68,7 +69,14 @@
 .site-header {
   position: relative;
   z-index: 4;
-  min-height: 88px;
+  min-height: 70px;
+  padding: 8px 12px 8px 24px;
+  border-radius: 50px;
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-rim);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-wide);
+  backdrop-filter: var(--glass-wide);
   justify-content: space-between;
   gap: 28px;
 }
@@ -99,11 +107,13 @@
 .site-nav a {
   position: relative;
   padding-block: 12px;
+  font-weight: 500;
 }
 .site-nav a:after {
   content: "";
   position: absolute;
-  inset: auto 0 6px;
+  inset: auto 24% 6px;
+  border-radius: 2px;
   background: currentColor;
   height: 2px;
   transform: scaleX(0);
@@ -132,23 +142,21 @@
 .site a.site-button,
 .route-notice a.site-button {
   color: white;
-  background: var(--nb-brand);
+  background: var(--glass-press);
   box-shadow:
-    0 3px 0 #941b28,
-    0 7px 12px #b51a2312;
+    var(--glass-glint),
+    0 6px 15px #a1123429;
   padding: 16px 29px;
-  border-radius: 12px;
+  border-radius: 40px;
 }
 .site a.small-button {
   font-size: 15px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 10px 19px;
-  border-radius: 10px;
-  box-shadow: none;
 }
 .site a.site-button:hover,
 .route-notice a.site-button:hover {
-  background: var(--nb-brand-hover);
+  filter: brightness(0.93);
   transform: translateY(-2px);
 }
 .site a.site-button:active {
@@ -196,7 +204,7 @@
 }
 .showcase-panel figure[data-image="pdf"],
 .showcase-panel figure[data-image="overview"] {
-  background: #faebc6;
+  background: #fff1ee;
 }
 .site .expand-sample {
   display: block;
@@ -225,19 +233,22 @@ html:has(.sample-dialog[open]) {
   overflow: hidden;
 }
 .sample-dialog {
-  border: 0;
-  border-radius: 16px;
+  border: 1px solid var(--glass-rim);
+  border-radius: 24px;
+  box-shadow: var(--glass-shadow);
   padding: 0;
   width: min(96vw, 1440px);
   max-width: none;
   max-height: none;
   color: var(--nb-ink);
-  background: white;
+  background: var(--glass-raised);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   margin: auto;
   overflow: hidden;
 }
 .sample-dialog::backdrop {
-  background: #181926cc;
+  background: #18192699;
 }
 .sample-controls {
   display: flex;
@@ -250,9 +261,10 @@ html:has(.sample-dialog[open]) {
   font-size: 15px;
 }
 .site .sample-controls button {
-  background: #f3f3f6;
+  background: var(--glass-raised);
+  box-shadow: var(--glass-glint);
   color: inherit;
-  border-radius: 10px;
+  border-radius: 24px;
   padding: 0 10px;
   min-height: 44px;
   font-weight: 600;
@@ -364,13 +376,11 @@ html:has(.sample-dialog[open]) {
   margin-block: 8px;
 }
 .info-note {
-  background: #f7efe8;
   padding: 22px 26px;
   font-size: 14px;
   color: var(--nb-muted);
 }
 .info-callout {
-  background: var(--nb-tint);
   padding: 38px;
   margin-top: 56px;
 }
@@ -390,7 +400,6 @@ html:has(.sample-dialog[open]) {
   display: grid;
   gap: 12px;
   padding: 20px 22px;
-  background: #f7efe8;
   font-size: 14px;
 }
 .help-index a {
@@ -471,7 +480,12 @@ html:has(.sample-dialog[open]) {
 .info-callout,
 .info-note,
 .help-index {
-  border-radius: 16px;
+  border-radius: 22px;
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-rim);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 }
 .help-index a:hover,
 .site .info-main .text-link,
@@ -513,10 +527,12 @@ html:has(.sample-dialog[open]) {
 @media (max-width: 900px) {
   .site {
     --gutter: 6vw;
+    padding-top: 12px;
   }
   .site-header {
-    min-height: 74px;
-    gap: 14px;
+    min-height: 62px;
+    padding: 6px 8px 6px 16px;
+    gap: 6px;
   }
   .site .menu-toggle {
     display: grid;
@@ -524,24 +540,28 @@ html:has(.sample-dialog[open]) {
     width: 44px;
     height: 44px;
     order: 3;
-    border-radius: 10px;
+    border-radius: 50%;
+    background: var(--glass-raised);
+    box-shadow: var(--glass-glint);
   }
-  .menu-toggle[aria-expanded="true"] {
+  .site .menu-toggle[aria-expanded="true"] {
     background: var(--nb-tint);
     color: var(--nb-brand);
   }
   .site-nav {
     display: none;
     position: absolute;
-    top: calc(100% - 5px);
+    top: calc(100% + 7px);
     right: 0;
-    background: white;
-    border: 1px solid var(--nb-line);
-    border-radius: 14px;
-    box-shadow: var(--nb-shadow);
+    background: var(--glass-raised);
+    border: 1px solid var(--glass-rim);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border-radius: 22px;
     padding: 8px;
     width: min(310px, 100%);
-    max-height: calc(100dvh - 84px);
+    max-height: calc(100dvh - 92px);
     overflow-y: auto;
     gap: 0;
   }
@@ -607,8 +627,9 @@ html:has(.sample-dialog[open]) {
     gap: 6px;
   }
   .site-header {
-    min-height: 64px;
-    gap: 6px;
+    min-height: 56px;
+    padding: 5px 5px 5px 12px;
+    gap: 3px;
   }
   .site a.small-button {
     padding: 10px 12px;
@@ -642,7 +663,8 @@ html:has(.sample-dialog[open]) {
     gap: 0;
   }
   .site a.small-button {
-    padding: 9px 10px;
+    padding: 8px;
+    font-size: 12px;
   }
   .site .wordmark {
     font-size: 18px;
@@ -707,5 +729,13 @@ html:has(.sample-dialog[open]) {
   .site *::before {
     transition: none !important;
     animation: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .site [aria-selected="true"],
+  .site .trial-tools button[aria-pressed="true"],
+  .site a.site-button {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
   }
 }

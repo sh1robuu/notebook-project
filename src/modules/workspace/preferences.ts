@@ -10,6 +10,14 @@ export const preferenceColors = [
   "yellow",
 ] as const;
 export const preferenceSizes = ["s", "m", "l", "xl"] as const;
+export const toolLabels = {
+  select: "Chọn",
+  draw: "Bút viết",
+  highlight: "Đánh dấu",
+  eraser: "Tẩy nét",
+  partial_eraser: "Tẩy vùng",
+  hand: "Di chuyển",
+};
 export type WorkspacePreferences = {
   version: 1;
   penColor: (typeof preferenceColors)[number];
@@ -20,6 +28,8 @@ export type WorkspacePreferences = {
   paperColor: "white" | "dark" | "green";
   scratchDock: "right" | "bottom";
   pressureShapes: boolean;
+  pressureThreshold: number;
+  favorites: readonly string[];
   reduceMotion: boolean;
 };
 export const defaultPreferences: Readonly<WorkspacePreferences> = Object.freeze(
@@ -33,6 +43,8 @@ export const defaultPreferences: Readonly<WorkspacePreferences> = Object.freeze(
     paperColor: "white",
     scratchDock: "right",
     pressureShapes: true,
+    pressureThreshold: 0.72,
+    favorites: [],
     reduceMotion: false,
   },
 );
@@ -41,10 +53,17 @@ export function validatePreferences(value: unknown): WorkspacePreferences {
   if (!object(value) || value.version !== 1)
     throw new Error("Phiên bản tùy chọn trên thiết bị chưa được hỗ trợ.");
   if (
-    (!Object.hasOwn(value, "pressureShapes")
-      ? Object.keys(value).length !== Object.keys(defaultPreferences).length - 1
-      : typeof value.pressureShapes !== "boolean" ||
-        Object.keys(value).length !== Object.keys(defaultPreferences).length) ||
+    (Object.hasOwn(value, "favorites") &&
+      (!Array.isArray(value.favorites) ||
+        value.favorites.length > 3 ||
+        new Set(value.favorites).size !== value.favorites.length ||
+        value.favorites.some(
+          (v) => typeof v !== "string" || !Object.hasOwn(toolLabels, v),
+        ))) ||
+    (Object.hasOwn(value, "pressureThreshold") &&
+      ![0.58, 0.72, 0.86].includes(value.pressureThreshold as number)) ||
+    (Object.hasOwn(value, "pressureShapes") &&
+      typeof value.pressureShapes !== "boolean") ||
     Object.keys(value).some((key) => !Object.hasOwn(defaultPreferences, key)) ||
     !preferenceColors.includes(
       value.penColor as WorkspacePreferences["penColor"],
@@ -64,7 +83,7 @@ export function validatePreferences(value: unknown): WorkspacePreferences {
     typeof value.reduceMotion !== "boolean"
   )
     throw new Error("Tùy chọn trên thiết bị có dữ liệu không hợp lệ.");
-  return { pressureShapes: true, ...value } as WorkspacePreferences;
+  return { ...defaultPreferences, ...value } as WorkspacePreferences;
 }
 
 type PreferenceStorage = Pick<Storage, "getItem" | "setItem">;

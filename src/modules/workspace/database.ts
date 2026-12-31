@@ -38,7 +38,14 @@ export class WorkspaceDatabase extends Dexie {
   lessons!: Table<StoredLesson, string>;
   checkpoints!: Table<Checkpoint, [string, number]>;
   meta!: Table<
-    { key: string; lessonId: string; insertion?: BoardInsertionReceipt },
+    {
+      key: string;
+      lessonId: string;
+      insertion?: BoardInsertionReceipt;
+      className?: string;
+      snapshot?: string;
+      original?: StoredLesson;
+    },
     string
   >;
   leases!: Table<Lease, string>;

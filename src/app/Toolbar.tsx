@@ -1,3 +1,4 @@
+import { devicePreferences } from "../modules/workspace/preferences.ts";
 import { objectLabel } from "./objectLabel.ts";
 import { useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, ComponentProps } from "react";
@@ -61,6 +62,12 @@ type InkColor = (typeof primaryColors)[number] | (typeof extraColors)[number];
 type IconName = ComponentProps<typeof Icon>["name"];
 
 export function Toolbar({ engine }: { engine: BoardEngine }) {
+  const { favorites } = useSyncExternalStore(
+    devicePreferences.subscribe,
+    devicePreferences.getSnapshot,
+  ).value;
+  const rank = (id: string) =>
+    favorites.includes(id) ? favorites.indexOf(id) : 4;
   const tool = useSyncExternalStore(
     engine.subscribe,
     () => engine.getSnapshot().tool,
@@ -86,21 +93,23 @@ export function Toolbar({ engine }: { engine: BoardEngine }) {
         role="group"
         aria-label="Công cụ vẽ"
       >
-        {drawingTools.map(([id, icon, label, key]) => (
-          <button
-            key={id}
-            type="button"
-            aria-label={label}
-            title={label + " (" + key + ")"}
-            aria-keyshortcuts={key}
-            aria-pressed={tool === id}
-            disabled={readOnly && id !== "hand" && id !== "select"}
-            onClick={() => engine.setTool(id)}
-          >
-            <Icon name={icon} />
-            <span className="dock-caption">{shortLabel[id]}</span>
-          </button>
-        ))}
+        {[...drawingTools]
+          .sort((a, b) => rank(a[0]) - rank(b[0]))
+          .map(([id, icon, label, key]) => (
+            <button
+              key={id}
+              type="button"
+              aria-label={label}
+              title={label + " (" + key + ")"}
+              aria-keyshortcuts={key}
+              aria-pressed={tool === id}
+              disabled={readOnly && id !== "hand" && id !== "select"}
+              onClick={() => engine.setTool(id)}
+            >
+              <Icon name={icon} />
+              <span className="dock-caption">{shortLabel[id]}</span>
+            </button>
+          ))}
       </div>
       <AdaptiveTools
         label="Bút và công cụ giảng dạy"

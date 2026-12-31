@@ -21,7 +21,7 @@ dialog.context-panel.pdf-clip-panel {
   padding: 10px;
   box-sizing: border-box;
   border: 1px solid var(--edge);
-  border-radius: 6px;
+  border-radius: 12px;
 }
 .pdf-clip-page {
   position: relative;
@@ -109,7 +109,8 @@ dialog.context-panel.pdf-clip-panel {
   padding: 9px 12px;
   border-radius: 9px;
   color: var(--ink);
-  background: var(--selected);
+  background: var(--glass-raised);
+  box-shadow: var(--glass-glint);
   font-weight: 600;
 }
 .pdf-choose-file span + span {

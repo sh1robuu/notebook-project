@@ -79,3 +79,109 @@ body select:disabled {
       transform 0.2s var(--nb-ease);
   }
 }
+
+/* Keep the opaque version as the baseline for unsupported browsers. */
+:root {
+  --site-glow:
+    radial-gradient(
+      circle clamp(130px, 22vw, 320px) at 9% 16px,
+      #ff244027,
+      #ff41380b 57%,
+      transparent
+    ),
+    radial-gradient(
+      circle clamp(145px, 23vw, 345px) at 85% 2px,
+      #ff661936,
+      #ff60200f 60%,
+      transparent
+    ),
+    white;
+  --glass-rim: #ffffffdb;
+  --glass-backed: white;
+  --glass-surface: white;
+  --glass-raised: white;
+  --glass-blur: none;
+  --glass-wash: #f9f9fb;
+  --glass-press:
+    radial-gradient(ellipse 88% 84% at 24% -36%, #ff7836, transparent),
+    linear-gradient(154deg, #e52530, #b30d2e 85%);
+  --glass-glint:
+    inset 0 1px 1px white, inset 0 -1px 1px #30283917, 0 1px 3px #28213512,
+    0 4px 9px #2c14240a;
+  --glass-shadow:
+    inset 0 1px 1px white, inset 1px 0 2px #fffd, inset -1px -1px 2px #fff9,
+    0 0 0 1px #3526370c, 0 3px 7px #2815250c, 0 14px 32px -12px #311a3830;
+}
+@supports (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  :root {
+    --glass-wash:
+      radial-gradient(circle 153px at top left, #ff673415, transparent),
+      radial-gradient(circle 153px at bottom right, #ff204210, transparent),
+      #fafbfe;
+    /* Match the two corner radii to the diagonal, with a cap for wide panels. */
+    --glass-flare:
+      radial-gradient(
+        circle at top left,
+        #ffb43008,
+        transparent min(14%, 46px)
+      ),
+      radial-gradient(
+        circle at top left,
+        #ff702e1b,
+        #ff5b1b09 min(15%, 52px),
+        transparent min(35%, 118px)
+      ),
+      radial-gradient(
+        circle at bottom right,
+        #ff253617,
+        #ff394408 min(15%, 52px),
+        transparent min(35%, 118px)
+      ),
+      radial-gradient(circle at center, #ffffff29, #ffffff65);
+    /* Keep the corner light above the backing on menus without blur. */
+    --glass-backed: var(--glass-flare), #fffffffa;
+    --glass-surface: var(--glass-flare), #ffffff14;
+    --glass-raised: var(--glass-flare), #ffffffaf;
+    --glass-blur: blur(13px) saturate(135%);
+  }
+}
+:root {
+  --glass-wide: var(--glass-blur);
+  --glass-tall: var(--glass-blur);
+  --glass-pill: var(--glass-blur);
+  --glass-panel: var(--glass-blur);
+}
+/* Only light behind the control is refracted. Keep labels sharp. */
+:root.has-lenses {
+  --glass-wide: saturate(145%) blur(2px) url(#nb-lens-wide);
+  --glass-pill: saturate(145%) blur(2px) url(#nb-lens-pill);
+  --glass-tall: saturate(145%) blur(2px) url(#nb-lens-tall);
+  --glass-panel: saturate(130%) blur(9px) url(#nb-lens-panel);
+}
+@media (max-width: 600px) {
+  :root.has-lenses {
+    --glass-wide: var(--glass-pill);
+  }
+}
+@media (prefers-reduced-transparency: reduce),
+  (prefers-contrast: more),
+  (forced-colors: active) {
+  :root,
+  :root.has-lenses {
+    --glass-wide: none;
+    --glass-pill: none;
+    --glass-tall: none;
+    --glass-panel: none;
+    --glass-blur: none;
+    --glass-backed: white;
+    --glass-wash: #f5f5f9;
+    --glass-surface: white;
+    --glass-raised: white;
+    --glass-rim: #948995;
+    --glass-press: var(--nb-brand);
+    --glass-shadow: 0 0 0 1px #b0a9b4;
+    --glass-glint: none;
+  }
+}

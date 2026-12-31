@@ -1,3 +1,4 @@
+import { quickMath } from "../modules/math/quickMath.ts";
 import { useEffect, useState } from "react";
 import { createShapeId, toRichText } from "tldraw";
 import type { BoardEngine } from "../modules/board/engine.ts";
@@ -15,6 +16,8 @@ export function QuickMath({ engine }: { engine: BoardEngine }) {
     set(null);
     if (enabled) return watchArithmetic(engine, set);
   }, [engine, enabled]);
+  const [draft, edit] = useState<string | null>(null);
+  useEffect(() => edit(null), [suggestion]);
   const editor = engine.pages.editor;
   if (
     !suggestion ||
@@ -23,9 +26,16 @@ export function QuickMath({ engine }: { engine: BoardEngine }) {
     editor.getIsReadonly()
   )
     return null;
-  const { math, ids } = suggestion;
+  const { ids } = suggestion;
+  const corrected = draft === null ? suggestion.math : quickMath(draft);
+  const math = corrected ?? suggestion.math;
   function insert() {
-    if (editor.getIsReadonly() || engine.scope() !== suggestion?.scope) return;
+    if (
+      !corrected ||
+      editor.getIsReadonly() ||
+      engine.scope() !== suggestion?.scope
+    )
+      return;
     const boxes = ids.map((id) => editor.getShapePageBounds(id));
     if (boxes.some((b) => !b)) return;
     const x = Math.max(...boxes.map((b) => b!.maxX)) + 8,
@@ -46,7 +56,11 @@ export function QuickMath({ engine }: { engine: BoardEngine }) {
           props: {
             font: "sans",
             autoSize: true,
-            richText: toRichText(math.suffix),
+            richText: toRichText(
+              draft === null
+                ? math.suffix
+                : math.expression + " = " + math.display,
+            ),
           },
         });
         if (!editor.getShape(id)) throw Error("Không thể chèn kết quả.");
@@ -59,12 +73,37 @@ export function QuickMath({ engine }: { engine: BoardEngine }) {
       className="quick-math"
       aria-label="Tính nhanh"
       role="group"
-      onPointerDown={(e) => e.preventDefault()}
+      onPointerDown={(e) => {
+        if (!(e.target instanceof HTMLInputElement)) e.preventDefault();
+      }}
+      style={{ flexWrap: "wrap" }}
     >
-      <output>
-        {math.expression} = <strong>{math.display}</strong>
-      </output>
-      <button type="button" onClick={insert} aria-label="Chèn kết quả vào bảng">
+      {draft !== null ? (
+        <label>
+          <input
+            autoFocus
+            aria-label="Sửa phép tính"
+            style={{ width: 100 }}
+            value={draft}
+            maxLength={80}
+            onChange={(e) => edit(e.target.value)}
+          />{" "}
+          = {corrected?.display ?? "…"}
+        </label>
+      ) : (
+        <output>
+          {math.expression} = <strong>{math.display}</strong>
+        </output>
+      )}
+      <button onClick={() => edit(draft === null ? math.expression : null)}>
+        {draft === null ? "Sửa" : "Hủy"}
+      </button>
+      <button
+        type="button"
+        disabled={!corrected}
+        onClick={insert}
+        aria-label="Chèn kết quả vào bảng"
+      >
         Chèn
       </button>
       <button type="button" onClick={() => set(null)} aria-label="Ẩn kết quả">

@@ -44,9 +44,11 @@ dialog.page-gap::backdrop {
   overflow: auto;
   padding: 16px;
   border-radius: 14px;
-  background: var(--app-toolbar);
-  border: 1px solid var(--app-edge);
-  box-shadow: var(--app-flyout-shadow);
+  background: var(--glass-raised);
+  border: 1px solid var(--glass-rim);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-panel);
+  backdrop-filter: var(--glass-panel);
 }
 .page-gap strong {
   font-size: 16px;
@@ -73,18 +75,39 @@ dialog.page-gap::backdrop {
   font: inherit;
   font-variant-numeric: tabular-nums;
   min-height: 38px;
+  padding: 6px 9px;
+  border: 1px solid var(--control);
+  border-radius: var(--nb-radius);
 }
 .page-gap .dialog-actions {
   margin-top: 12px;
 }
 .page-gap button {
+  border-radius: var(--nb-radius);
+  background: var(--glass-raised);
+  box-shadow: var(--glass-glint);
+  border: 1px solid var(--glass-rim);
   min-width: 76px;
   min-height: 40px;
 }
 .page-gap button[type="submit"] {
-  background: var(--app-accent);
+  background: var(--glass-press);
+  border-color: transparent;
   color: white;
 }
 .page-gap button:disabled {
   opacity: 0.5;
+}
+.page-gap button:enabled:hover {
+  background: var(--nb-tint);
+  color: var(--nb-brand-hover);
+}
+.page-gap button[type="submit"]:enabled:hover {
+  background: var(--nb-brand-hover);
+  color: white;
+}
+@media (pointer: coarse) {
+  .page-gap :is(button, input) {
+    min-height: 44px;
+  }
 }

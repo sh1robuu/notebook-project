@@ -579,8 +579,10 @@ export function WordTerminal({ engine }: { engine: BoardEngine }) {
               <h3>Tài liệu đã kiểm tra</h3>
               <p>
                 {candidate.document.blocks.length} khối ·{" "}
-                {candidate.document.diagnostics.length} thông báo. Tệp DOCX gốc
-                sẽ được giữ lại.
+                {candidate.document.diagnostics.length} thông báo. Đối chiếu với
+                Word trước khi dạy. Nếu cần giữ đúng ngắt trang, hãy xuất từ
+                Word sang PDF rồi nhập PDF vào bảng. Tệp DOCX gốc sẽ được giữ
+                lại.
               </p>
               <button
                 onClick={() =>

@@ -568,10 +568,10 @@ export class LessonSession {
       throw new Error("Hãy hoàn tất hoặc hủy thao tác đang thực hiện.");
     this.#apply(await this.workspace.activatePrevious());
   }
-  applyWorkspaceLesson(lesson: Lesson) {
+  applyWorkspaceLesson(lesson: Lesson, passwords: Record<string, string> = {}) {
     this.#generation++;
     for (const engine of this.engines.values()) engine.cancel();
-    this.#apply(validateLesson(lesson));
+    this.#apply(validateLesson(lesson), passwords);
   }
   #apply(lesson: Lesson, pdfPasswords: Readonly<Record<string, string>> = {}) {
     this.#suspended = true;

@@ -1,3 +1,4 @@
+import { blankDrawing as emptySheet } from "./model.ts";
 import {
   createTLSchema,
   DocumentRecordType,
@@ -558,9 +559,51 @@ export class LocalWorkspace {
       throw storageError(error);
     }
   }
+  async pinLesson(id: string, pin: boolean) {
+    const key = "pin:" + id;
+    if (pin) await this.#db.meta.put({ key, lessonId: id });
+    else await this.#db.meta.delete(key);
+  }
+  teachingInfo(id = this.lesson.id) {
+    return this.#db.meta.get("teaching:" + id);
+  }
+  async #originalRow(id: string) {
+    const info = await this.teachingInfo(id);
+    const row = info
+      ? (await this.#db.meta.get("template:" + info.snapshot))?.original
+      : await this.#db.lessons.get(id);
+    if (
+      !row ||
+      (info && (row.sha256 !== info.snapshot || row.id !== info.lessonId))
+    )
+      throw new Error("Không đọc được đề gốc trên thiết bị này.");
+    return row;
+  }
+  async teachingOriginal() {
+    if (!(await this.teachingInfo()))
+      throw new Error("Bài này chưa có đề gốc.");
+    return unpack(await this.#originalRow(this.lesson.id), this.#db);
+  }
+  async startTeaching(id: string, label: string) {
+    const className = label.trim().replace(/\s+/g, " ").normalize("NFC");
+    if (!className || className.length > 40)
+      throw new Error("Nhập tên lớp từ 1 đến 40 ký tự.");
+    const source = await this.#originalRow(id),
+      lesson = await unpack(source, this.#db);
+    lesson.title =
+      (lesson.title || "Bài giảng").slice(0, 75) + " · " + className;
+    lesson.scratchpad.document = emptySheet(lesson.scratchpad.pageId);
+    lesson.view.layout.open = false;
+    return this.#commitCopy(validateLesson(lesson), undefined, {
+      source,
+      className,
+      id,
+    });
+  }
   async #commitCopy(
     candidate: Lesson,
     recoveryRow?: StoredLesson | null,
+    teaching?: { source: StoredLesson; className: string; id: string },
   ): Promise<Lesson> {
     const id = this.#ownership.id;
     const base = recoveryRow === undefined ? this.#durableRow : recoveryRow;
@@ -603,6 +646,36 @@ export class LocalWorkspace {
           await storeSources(this.#db, next);
           row.updatedAt = Date.now();
           await this.#db.lessons.add(row);
+          if (teaching) {
+            const { source, className, id: from } = teaching;
+            if (
+              from === source.id &&
+              !sameRevision(await this.#db.lessons.get(from), source)
+            )
+              throw new WorkspaceError(
+                "conflict",
+                "Đề vừa thay đổi. Hãy mở lại bài và thử lại.",
+              );
+            const key = "class:" + source.id + ":" + className.toLowerCase();
+            if (await this.#db.meta.get(key))
+              throw new Error(
+                "Lớp này đã có bản dạy. Mở lại bản đó hoặc thêm ngày dạy vào tên lớp.",
+              );
+            await this.#db.meta.bulkPut([
+              { key, lessonId: next.id },
+              {
+                key: "template:" + source.sha256,
+                lessonId: source.id,
+                original: source,
+              },
+              {
+                key: "teaching:" + next.id,
+                lessonId: source.id,
+                snapshot: source.sha256,
+                className,
+              },
+            ]);
+          }
           if (id && recoveryRow === undefined)
             await this.#db.meta.put({
               key: "previous:" + next.id,
@@ -798,6 +871,10 @@ export class LocalWorkspace {
 }
 
 export type LessonListEntry = {
+  pinned?: boolean;
+  className?: string;
+  pageNumber?: number;
+  pageCount?: number;
   id: string;
   title: string;
   revision: number;
@@ -815,17 +892,28 @@ async function inspectLessons(
   for (const id of keys) {
     const row = await db.lessons.get(id);
     if (!row) continue;
+    const [pin, info] = await db.meta.bulkGet(["pin:" + id, "teaching:" + id]);
+    let pageNumber, pageCount;
     let title = "Không mở được bài",
       valid = false,
       error: string | undefined;
     try {
       const lesson = await unpack(row, db);
       title = lesson.title;
+      const pages = Object.values(lesson.document.store)
+        .filter((r) => r.typeName === "page")
+        .sort((a, b) => (a.index < b.index ? -1 : 1));
+      pageCount = pages.length;
+      pageNumber = pages.findIndex((p) => p.id === lesson.pageId) + 1;
       valid = true;
     } catch (failure) {
       error = storageError(failure).message;
     }
     entries.push({
+      pinned: !!pin,
+      className: info?.className,
+      pageCount,
+      pageNumber,
       id,
       title,
       revision: row.revision,
@@ -835,5 +923,7 @@ async function inspectLessons(
       error,
     });
   }
-  return entries.sort((a, b) => b.updatedAt - a.updatedAt);
+  return entries.sort(
+    (a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt,
+  );
 }

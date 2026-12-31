@@ -68,7 +68,7 @@ dialog.caller-panel input[hidden] {
   padding: 10px;
   border: 1px solid var(--edge);
   border-radius: var(--nb-radius);
-  background: var(--frame);
+  background: var(--glass-raised);
 }
 
 .caller-draw-actions label {
@@ -148,6 +148,8 @@ dialog.caller-panel input[hidden] {
 }
 
 .caller-roster ol {
+  padding: 0;
+  list-style: none;
   max-height: 220px;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -229,7 +231,17 @@ dialog.caller-panel input[hidden] {
   .caller-panel summary {
     line-height: 44px;
   }
+  .caller-learner {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .caller-learner form {
+    flex: 1 1 70%;
+  }
+  .caller-row-actions {
+    margin-left: auto;
+  }
   .caller-learner button {
-    min-width: 34px;
+    min-width: 44px;
   }
 }

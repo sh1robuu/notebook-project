@@ -15,13 +15,13 @@ export default function ColorField() {
         animate="on"
         grain="off"
         brightness={1.25}
-        color1="#ff7196"
-        color2="#ffd9c8"
-        color3="#9671ee"
+        color1="#ff4930"
+        color2="#ffad78"
+        color3="#f32543"
         uTime={1.8}
         uSpeed={0.14}
-        uStrength={3.1}
-        uFrequency={4.4}
+        uStrength={1.2}
+        uFrequency={2.2}
       />
     </ShaderGradientCanvas>
   );

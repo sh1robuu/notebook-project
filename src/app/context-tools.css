@@ -1,4 +1,4 @@
-/* Panels share the workspace's paper, type and selection colors. */
+/* Blur only the outer panel. Controls share the light without filtering content. */
 dialog.context-panel {
   --panel-inset: 14px;
   --panel-gap: 8px;
@@ -8,14 +8,75 @@ dialog.context-panel {
   padding: var(--panel-inset);
   overflow: auto;
   overscroll-behavior: contain;
-  border-radius: 8px;
-  background: var(--paper);
+  border-radius: 18px;
   font-size: 13px;
-  box-shadow: 0 8px 28px #24222825;
 }
 
-dialog.context-panel::backdrop {
-  background: #2422282b;
+dialog.context-panel {
+  background: var(--glass-raised);
+  border: 1px solid var(--glass-rim);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-panel);
+  backdrop-filter: var(--glass-panel);
+}
+
+/* Calculator keys and embedded editors keep their own materials. */
+dialog.context-panel
+  button:not(:where(.calc-case *, .tl-container *, .workspace-tabs *)) {
+  background: var(--glass-raised);
+  border: 1px solid var(--glass-rim);
+  box-shadow: var(--glass-glint);
+  border-radius: var(--nb-radius);
+  color: var(--nb-ink);
+  &:enabled:hover {
+    background: var(--nb-tint);
+    color: var(--nb-brand-hover);
+  }
+  &:is(.primary, [aria-pressed="true"]):enabled {
+    background: var(--glass-press);
+    border-color: transparent;
+    color: white;
+  }
+  &:is(.primary, [aria-pressed="true"]):enabled:hover {
+    background: var(--nb-brand-hover);
+  }
+  &:disabled {
+    background: var(--nb-canvas);
+    border-color: var(--nb-line);
+    color: var(--nb-muted);
+    box-shadow: none;
+    cursor: default;
+  }
+}
+dialog.context-panel
+  :is(
+    select,
+    textarea,
+    input:where(
+      :not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="color"],
+        [type="range"],
+        [type="file"]
+      )
+    )
+  ):not(:where(.calc-case *, .tl-container *)) {
+  border: 1px solid var(--control, #aea7ae);
+  border-radius: var(--nb-radius);
+  background-color: var(--nb-paper);
+  color: var(--nb-ink);
+  &:disabled {
+    background-color: var(--nb-canvas);
+    color: var(--nb-muted);
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--nb-brand);
+  }
+}
+dialog.context-panel input[type="file"]:enabled::file-selector-button:hover {
+  background: var(--nb-tint);
+  color: var(--nb-brand-hover);
 }
 
 dialog.context-panel.context-panel-edge::backdrop {
@@ -53,16 +114,11 @@ dialog.context-panel button {
 dialog.context-panel button.context-panel-close {
   display: inline-grid;
   place-items: center;
-  width: 32px;
+  min-width: 34px;
+  min-height: 34px;
+  flex: none;
   padding: 0;
-  border-color: transparent;
-  background: transparent;
 }
-
-dialog.context-panel button.context-panel-close:hover {
-  background: var(--frame);
-}
-
 .context-panel-close svg {
   width: 17px;
   height: 17px;
@@ -89,9 +145,10 @@ dialog.context-panel input[type="file"]::file-selector-button {
   min-height: 32px;
   margin-inline-end: 8px;
   padding: 4px 9px;
-  border: 1px solid var(--control);
-  border-radius: 5px;
-  background: var(--paper);
+  border: 1px solid var(--glass-rim);
+  border-radius: 10px;
+  background: var(--glass-raised);
+  box-shadow: var(--glass-glint);
   color: var(--ink);
   font: inherit;
   cursor: pointer;
@@ -114,7 +171,7 @@ dialog.context-panel input[type="file"]::file-selector-button {
     max-height: calc(100dvh - 48px);
     margin: 0 auto;
     padding-bottom: max(var(--panel-inset), env(safe-area-inset-bottom));
-    border-radius: 10px 10px 0 0;
+    border-radius: 18px 18px 0 0;
   }
 }
 
@@ -125,7 +182,8 @@ dialog.context-panel input[type="file"]::file-selector-button {
   }
 
   dialog.context-panel button.context-panel-close {
-    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
   }
 }
 
@@ -233,9 +291,9 @@ dialog.context-panel.word-dialog {
 
 .word-dialog .word-import-review {
   align-items: center;
-  background: var(--frame);
+  background: var(--glass-raised);
   border-color: var(--edge);
-  border-radius: 5px;
+  border-radius: 12px;
 }
 
 .word-dialog .word-import-review h3 {
@@ -347,10 +405,6 @@ dialog.context-panel.word-dialog {
   width: max-content;
   min-width: 150px;
   padding: 4px;
-  border: 1px solid var(--edge);
-  border-radius: 6px;
-  background: var(--paper);
-  box-shadow: 0 5px 16px #24222821;
 }
 
 .workspace .math-tool-list button {
@@ -409,9 +463,7 @@ dialog.context-panel.word-dialog {
 }
 
 .workspace dialog:where(:not(.tl-container *)) {
-  border: 1px solid var(--nb-line);
   border-radius: 18px;
-  box-shadow: var(--nb-shadow);
   color: var(--nb-ink);
 }
 .workspace dialog::backdrop {
@@ -431,27 +483,7 @@ dialog.context-panel.word-dialog {
   border-radius: 3px;
   background: var(--nb-brand);
 }
-.workspace
-  :is(
-    .workspace-dialog-header > button,
-    .context-panel-heading .context-panel-close
-  ) {
-  min-width: 34px;
-  width: 34px;
-  min-height: 34px;
-  padding: 0;
-  background: var(--nb-canvas);
-  border: 0;
-  border-radius: 10px;
-}
-.workspace
-  :is(
-    .workspace-dialog-header > button,
-    .context-panel-heading .context-panel-close
-  ):hover {
-  background: var(--nb-tint);
-  color: var(--nb-brand-hover);
-}
+
 .workspace
   :is(
     .document-context,
@@ -468,16 +500,7 @@ dialog.context-panel.word-dialog {
   max-width: 100%;
   white-space: normal;
 }
-.workspace :is(.dialog-actions, .workspace-actions, .workspace-row) .primary {
-  color: white;
-  border-color: transparent;
-  background: var(--nb-brand);
-}
-.workspace
-  :is(.dialog-actions, .workspace-actions, .workspace-row)
-  .primary:hover:enabled {
-  background: var(--nb-brand-hover);
-}
+
 .workspace .dialog-actions {
   flex-wrap: wrap;
   gap: 8px;

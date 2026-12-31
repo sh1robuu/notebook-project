@@ -1,3 +1,4 @@
+import { serializedLesson } from "../modules/pdf/sources.ts";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import type { BoardEngine } from "../modules/board/engine.ts";
@@ -24,7 +25,8 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
   const [passwordQuestion, setPasswordQuestion] = useState(""),
     [password, setPassword] = useState("");
   const [candidate, setCandidate] = useState<{
-      kind: "archive" | "previous";
+      kind: "archive" | "previous" | "check";
+      matched?: boolean;
       lesson: Lesson;
       scope: string;
       passwords?: Record<string, string>;
@@ -139,8 +141,15 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
       setBusy(false);
     }
   }
-  async function choose(file: File) {
-    if (fileOperation.current || candidate || state.readOnly) return;
+  useEffect(() => {
+    const check = (event: Event) =>
+      void choose((event as CustomEvent<File>).detail, true);
+    window.addEventListener("lessonboard:check-file", check);
+    return () => window.removeEventListener("lessonboard:check-file", check);
+  });
+  async function choose(file: File, verify = false) {
+    if (fileOperation.current || candidate || (!verify && state.readOnly))
+      return;
     fileOperation.current = true;
     const job = new AbortController();
     checking.current = job;
@@ -178,7 +187,39 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
       );
       if (job.signal.aborted || scope !== engine.session.scope())
         throw abortError();
-      setCandidate({ kind: "archive", lesson, scope, passwords, info });
+      if (verify) {
+        const content = (value: Lesson) =>
+          JSON.stringify(
+            {
+              ...serializedLesson(value),
+              pageId: null,
+              view: null,
+              updatedAt: null,
+            },
+            (_, v) =>
+              v && typeof v === "object" && !Array.isArray(v)
+                ? Object.fromEntries(
+                    Object.keys(v)
+                      .sort()
+                      .map((k) => [k, v[k]]),
+                  )
+                : v,
+          );
+        const matched =
+          engine.saving.getSnapshot().phase === "saved" &&
+          content(lesson) === content(engine.session.getLesson());
+        if (matched)
+          window.dispatchEvent(
+            new CustomEvent("lessonboard:verified", {
+              detail: {
+                id: lesson.id,
+                revision: lesson.revision,
+                time: Date.now(),
+              },
+            }),
+          );
+        setCandidate({ kind: "check", lesson, scope, matched, info });
+      } else setCandidate({ kind: "archive", lesson, scope, passwords, info });
       setMessage("");
     } catch (e) {
       if (!job.signal.aborted)
@@ -245,6 +286,11 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
       else {
         await engine.restore(candidate.lesson, candidate.passwords);
       }
+      history.replaceState(
+        null,
+        "",
+        "/app?lesson=" + encodeURIComponent(engine.session.workspace.lesson.id),
+      );
       cancel();
       setMessage("Đã mở bài giảng. Chọn Bài giảng trước để quay lại.");
     } catch (e) {
@@ -370,7 +416,11 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
                 if (!busy) cancel();
               }}
             >
-              <h2 id="open-title">Mở bài giảng này?</h2>
+              <h2 id="open-title">
+                {candidate.kind === "check"
+                  ? "Kết quả kiểm tra"
+                  : "Mở bài giảng này?"}
+              </h2>
               <p className="dialog-title">
                 {candidate.lesson.title || "Bài giảng chưa đặt tên"}
               </p>
@@ -388,10 +438,20 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
                   ).length}{" "}
                 trang trên bảng chính
               </p>
-              <p>
-                Bài hiện tại sẽ được lưu trước. Chọn Bài giảng trước để quay
-                lại.
-              </p>
+              {candidate.kind !== "check" && (
+                <p>
+                  Bài hiện tại sẽ được lưu trước. Chọn Bài giảng trước để quay
+                  lại.
+                </p>
+              )}
+              {candidate.kind === "check" ? (
+                <p role="status">
+                  {candidate.matched
+                    ? "Tệp hợp lệ và khớp với bản đã lưu."
+                    : "Tệp đọc được nhưng chưa xác nhận khớp với bài hiện tại."}{" "}
+                  Bài đang mở vẫn được giữ nguyên.
+                </p>
+              ) : null}
               {candidate.kind === "archive" ? (
                 <>
                   <p>
@@ -454,15 +514,17 @@ export function LessonFiles({ engine }: { engine: BoardEngine }) {
               ) : null}
               <div className="dialog-actions">
                 <button onClick={cancel} disabled={busy}>
-                  Hủy
+                  {candidate.kind === "check" ? "Đóng" : "Hủy"}
                 </button>
-                <button
-                  className="primary"
-                  onClick={() => void restore()}
-                  disabled={busy}
-                >
-                  {busy ? "Đang mở…" : "Mở bài giảng đã kiểm tra"}
-                </button>
+                {candidate.kind !== "check" && (
+                  <button
+                    className="primary"
+                    onClick={() => void restore()}
+                    disabled={busy}
+                  >
+                    {busy ? "Đang mở…" : "Mở bài giảng đã kiểm tra"}
+                  </button>
+                )}
               </div>
             </dialog>
           ) : null}

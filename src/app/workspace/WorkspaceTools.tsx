@@ -1,3 +1,4 @@
+import { offlineWorkspace } from "../../modules/pwa/client.ts";
 import {
   useEffect,
   useId,
@@ -45,9 +46,13 @@ const timeLabel = (value?: number) =>
   Math.abs(value) <= 8.64e15
     ? dateFormat.format(value)
     : "Chưa có";
-function readBackup(): Backup | undefined {
+function readBackup(id: string): Backup | undefined {
   try {
-    const value = JSON.parse(localStorage.getItem(backupKey) ?? "null");
+    const value = JSON.parse(
+      localStorage.getItem(backupKey + id) ??
+        localStorage.getItem(backupKey) ??
+        "null",
+    );
     if (
       value &&
       typeof value.lessonId === "string" &&
@@ -80,7 +85,38 @@ export function WorkspaceTools({ engine }: { engine: BoardEngine }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [confirmOwner, setConfirmOwner] = useState(false);
-  const [backup, setBackup] = useState(readBackup);
+  const [backup, setBackup] = useState(() => readBackup(workspace.lesson.id));
+  const offline = useSyncExternalStore(
+    offlineWorkspace.subscribe,
+    offlineWorkspace.getSnapshot,
+  );
+  const [verified, mark] = useState<{
+    id: string;
+    revision: number;
+    time: number;
+  }>();
+  const id = workspace.lesson.id;
+  useEffect(() => {
+    const key = "lessonboard.verified." + id;
+    setBackup(readBackup(id));
+    try {
+      mark(JSON.parse(localStorage.getItem(key) ?? "null"));
+    } catch {
+      mark(undefined);
+    }
+    function check(e: Event) {
+      const v = (e as CustomEvent).detail;
+      if (v.id !== id) return;
+      mark(v);
+      try {
+        localStorage.setItem(key, JSON.stringify(v));
+      } catch {
+        /*session only*/
+      }
+    }
+    window.addEventListener("lessonboard:verified", check);
+    return () => window.removeEventListener("lessonboard:verified", check);
+  }, [id]);
   const [storage, setStorage] = useState<{
     usage?: number;
     quota?: number;
@@ -97,7 +133,7 @@ export function WorkspaceTools({ engine }: { engine: BoardEngine }) {
       if (!next) return;
       setBackup(next);
       try {
-        localStorage.setItem(backupKey, JSON.stringify(next));
+        localStorage.setItem(backupKey + next.lessonId, JSON.stringify(next));
       } catch {
         /* Current-session status still works. */
       }
@@ -168,6 +204,33 @@ export function WorkspaceTools({ engine }: { engine: BoardEngine }) {
       );
     } finally {
       setBusy(false);
+    }
+  }
+  const [query, search] = useState("");
+  const fold = (v: string) =>
+    v
+      .normalize("NFD")
+      .replace(/\p{M}/gu, "")
+      .toLowerCase()
+      .replaceAll("đ", "d");
+  async function teach(id: string, label: string) {
+    const release = await prepareWorkspaceForNavigation(session, {
+      ignoreDialog: dialog.current ?? undefined,
+    });
+    try {
+      const next = await workspace.startTeaching(id, label);
+      const passwords: Record<string, string> = {};
+      for (const key of Object.keys(next.pdfSources)) {
+        const p = session.pdf.password(key);
+        if (p !== undefined) passwords[key] = p;
+      }
+      session.applyWorkspaceLesson(next, passwords);
+      history.replaceState(null, "", lessonAddress(next.id));
+      search("");
+      dialog.current?.close();
+      setOpen(false);
+    } finally {
+      release();
     }
   }
   async function createLesson() {
@@ -316,6 +379,65 @@ export function WorkspaceTools({ engine }: { engine: BoardEngine }) {
               <WorkspaceOffline session={session} dialog={dialog.current} />
             ) : (
               <>
+                {panel === "lessons" && (
+                  <section>
+                    <h3>Kiểm tra trước giờ dạy</h3>
+                    <p>
+                      {state.readOnly
+                        ? "Chỉ đọc"
+                        : save.phase === "saved"
+                          ? "Đã lưu trên máy"
+                          : "Chưa lưu xong"}{" "}
+                      ·{" "}
+                      {offline.coreReady
+                        ? "Bảng đã sẵn sàng ngoại tuyến"
+                        : "Bảng cần mạng"}{" "}
+                      ·{" "}
+                      {offline.pdfReady
+                        ? "PDF dùng được ngoại tuyến"
+                        : "PDF cần mạng"}
+                    </p>
+                    <p>
+                      {verified?.id === id &&
+                      verified.revision === workspace.lesson.revision &&
+                      save.phase === "saved"
+                        ? "Đã kiểm tra tệp khớp với bài lúc " +
+                          timeLabel(verified.time)
+                        : verified?.id === id
+                          ? "Bài đã thay đổi sau lần kiểm tra."
+                          : currentBackup
+                            ? "Đã yêu cầu tải, chưa kiểm tra tệp."
+                            : "Chưa kiểm tra bản sao."}
+                    </p>
+                    <div className="workspace-row">
+                      <button onClick={download}>Tải bản sao</button>
+                      <button onClick={() => show("offline")}>
+                        Ngoại tuyến và PDF
+                      </button>
+                    </div>
+                    <label>
+                      Kiểm tra tệp mà không mở bài
+                      <input
+                        aria-label="Kiểm tra tệp"
+                        style={{ width: "100%" }}
+                        type="file"
+                        accept=".teachboard"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = "";
+                          if (file) {
+                            close();
+                            window.dispatchEvent(
+                              new CustomEvent("lessonboard:check-file", {
+                                detail: file,
+                              }),
+                            );
+                          }
+                        }}
+                      />
+                    </label>
+                  </section>
+                )}
                 {panel === "recovery" ? (
                   <section aria-label="Lưu trữ và phục hồi">
                     <h3>Lưu trữ và phục hồi</h3>
@@ -408,38 +530,118 @@ export function WorkspaceTools({ engine }: { engine: BoardEngine }) {
                       </button>
                     ) : null}
                   </div>
+                  <input
+                    type="search"
+                    aria-label="Tìm bài hoặc lớp"
+                    style={{ width: "100%", padding: 8 }}
+                    placeholder="Tìm bài hoặc lớp"
+                    value={query}
+                    onChange={(e) => search(e.target.value)}
+                  />
                   {lessons === null ? (
                     <p role="status">Đang đọc bài giảng…</p>
                   ) : (
                     <ul className="workspace-lesson-list">
-                      {lessons.map((lesson) => (
-                        <li key={lesson.id}>
-                          <div>
-                            <strong>
-                              {lesson.title || "Bài giảng chưa đặt tên"}
-                            </strong>
-                            <small>
-                              {timeLabel(lesson.updatedAt)} · Bản lưu{" "}
-                              {lesson.revision}
-                              {lesson.error ? " · Cần kiểm tra" : ""}
-                            </small>
-                          </div>
-                          {lesson.active ? (
-                            <span className="workspace-current">Đang mở</span>
-                          ) : (
-                            <button
-                              type="button"
-                              disabled={busy}
-                              aria-label={"Mở " + lesson.title}
-                              onClick={() =>
-                                void run(() => switchLesson(lesson.id))
-                              }
-                            >
-                              Mở
-                            </button>
-                          )}
-                        </li>
-                      ))}
+                      {lessons
+                        .filter((l) =>
+                          fold(l.title + " " + (l.className ?? "")).includes(
+                            fold(query.trim()),
+                          ),
+                        )
+                        .map((lesson) => (
+                          <li key={lesson.id}>
+                            <div>
+                              <strong>
+                                {lesson.title || "Bài giảng chưa đặt tên"}
+                              </strong>
+                              <small>
+                                {lesson.className &&
+                                  "Lớp " + lesson.className + " · "}
+                                {lesson.pageNumber
+                                  ? "Trang " +
+                                    lesson.pageNumber +
+                                    "/" +
+                                    lesson.pageCount +
+                                    " · "
+                                  : ""}
+                                {timeLabel(lesson.updatedAt)} · Bản lưu{" "}
+                                {lesson.revision}
+                                {lesson.error ? " · Cần kiểm tra" : ""}
+                              </small>
+                              <button
+                                disabled={busy}
+                                type="button"
+                                aria-pressed={!!lesson.pinned}
+                                onClick={() =>
+                                  void run(async () => {
+                                    await workspace.pinLesson(
+                                      lesson.id,
+                                      !lesson.pinned,
+                                    );
+                                    setLessons(await workspace.listLessons());
+                                  })
+                                }
+                              >
+                                {lesson.pinned ? "Bỏ ghim" : "Ghim"}
+                              </button>
+                              {lesson.valid &&
+                                !state.readOnly &&
+                                panel === "lessons" && (
+                                  <details>
+                                    <summary style={{ cursor: "pointer" }}>
+                                      {lesson.className
+                                        ? "Dạy lớp khác"
+                                        : "Dạy theo lớp"}
+                                    </summary>
+                                    <p>
+                                      {lesson.className
+                                        ? "Dùng lại đề lúc tạo lớp, bỏ qua lời giải sau đó."
+                                        : "Toàn bộ bảng chính hiện tại sẽ là đề gốc. Hãy kiểm tra lời giải trước khi tạo lớp."}{" "}
+                                      Đề gốc chỉ lưu riêng trên máy này. Bảng
+                                      nháp mới sẽ để trống.
+                                    </p>
+                                    <form
+                                      onSubmit={(e) => {
+                                        e.preventDefault();
+                                        const label = String(
+                                          new FormData(e.currentTarget).get(
+                                            "label",
+                                          ),
+                                        );
+                                        void run(() => teach(lesson.id, label));
+                                      }}
+                                    >
+                                      <input
+                                        aria-label="Tên lớp"
+                                        name="label"
+                                        placeholder="Ví dụ 10A1"
+                                        required
+                                        maxLength={40}
+                                        style={{ width: "100%", padding: 8 }}
+                                      />
+                                      <button disabled={busy}>
+                                        Tạo bản dạy
+                                      </button>
+                                    </form>
+                                  </details>
+                                )}
+                            </div>
+                            {lesson.active ? (
+                              <span className="workspace-current">Đang mở</span>
+                            ) : (
+                              <button
+                                type="button"
+                                disabled={busy}
+                                aria-label={"Mở " + lesson.title}
+                                onClick={() =>
+                                  void run(() => switchLesson(lesson.id))
+                                }
+                              >
+                                Mở
+                              </button>
+                            )}
+                          </li>
+                        ))}
                     </ul>
                   )}
                 </section>

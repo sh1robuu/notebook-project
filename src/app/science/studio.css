@@ -1,18 +1,20 @@
-.science-room {
+dialog.science-room {
+  background: var(--glass-raised);
+  border: 1px solid var(--glass-rim);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-panel);
+  backdrop-filter: var(--glass-panel);
   --sc-accent: var(--nb-brand);
   --edge: var(--nb-line);
   box-sizing: border-box;
   color: var(--nb-ink);
-  background-color: var(--nb-paper);
   max-width: 98vw;
   width: 1180px;
   height: min(90dvh, 900px);
   max-height: 98dvh;
-  border: 1px solid var(--edge);
-  border-radius: 16px;
+  border-radius: 18px;
   padding: 0;
   margin: auto;
-  box-shadow: var(--nb-shadow);
   font: 14px/1.5 var(--nb-font);
 }
 .science-room[open] {
@@ -31,7 +33,7 @@
   font: inherit;
   border: 1px solid var(--nb-line);
   background-color: var(--nb-paper);
-  border-radius: 8px;
+  border-radius: var(--nb-radius);
   min-height: 38px;
   padding: 6px 10px;
   accent-color: var(--sc-accent);
@@ -46,8 +48,29 @@
 .science-room button {
   cursor: pointer;
   font-weight: 600;
+  border-color: var(--glass-rim);
+  background: var(--glass-raised);
+  box-shadow: var(--glass-glint);
+  border-radius: 11px;
 }
-.science-room button:hover {
+.science-room > header > button {
+  flex: none;
+  min-width: 38px;
+  padding: 0;
+  font-size: 21px;
+}
+.science-room
+  button:where(
+    :not(
+      .pt-cell,
+      .pt-insert,
+      .sc-star,
+      .sc-item,
+      .sc-primary,
+      [aria-pressed="true"]
+    )
+  ):enabled:hover {
+  color: var(--nb-brand-hover);
   background: var(--nb-tint);
 }
 .science-room button:disabled {
@@ -55,9 +78,12 @@
   cursor: default;
 }
 .science-room :is(.sc-primary, button[aria-pressed="true"]) {
-  background: var(--sc-accent);
+  background: var(--glass-press);
   color: white;
-  border-color: var(--sc-accent);
+  border-color: transparent;
+}
+.science-room button.sc-primary:hover:enabled {
+  background: var(--nb-brand-hover);
 }
 .science-room :focus-visible {
   outline: 3px solid var(--nb-brand);
@@ -145,11 +171,8 @@
   padding: 15px 16px;
   white-space: normal;
   overflow-wrap: anywhere;
-  border-radius: 12px;
+  border-radius: 16px;
   font-weight: 400;
-  transition:
-    border-color 0.18s,
-    box-shadow 0.18s;
 }
 .sc-item strong {
   font-size: 16px;
@@ -218,6 +241,7 @@
   padding: 6px;
   color: var(--nb-muted);
   border: none;
+  box-shadow: none;
   background: transparent;
 }
 .science-room button.sc-star:hover,
@@ -248,6 +272,9 @@
     padding: 13px;
     column-gap: 9px;
   }
+}
+.sc-body {
+  background: var(--nb-paper);
 }
 .sc-model {
   display: grid;
@@ -350,7 +377,7 @@
     padding: 12px 0;
     border: 0;
   }
-  .science-room {
+  dialog.science-room {
     height: 98dvh;
   }
   .sc-library,
@@ -438,4 +465,18 @@
 }
 .sc-table button {
   min-width: 38px;
+}
+@media (pointer: coarse) {
+  dialog.science-room
+    :is(
+      button:not(.pt-cell),
+      select,
+      input:not([type="checkbox"], [type="range"])
+    ) {
+    min-height: 44px;
+  }
+  .science-room > header > button,
+  .science-room button.sc-star {
+    min-width: 44px;
+  }
 }

@@ -1,6 +1,7 @@
 import { useState, useSyncExternalStore } from "react";
 import {
   devicePreferences,
+  toolLabels,
   preferenceColors,
   preferenceSizes,
 } from "../../modules/workspace/preferences.ts";
@@ -16,6 +17,33 @@ const colorNames = {
 };
 const sizeNames = { s: "Mảnh", m: "Vừa", l: "Đậm", xl: "Rộng" };
 
+function PenTest({ threshold }: { threshold: number }) {
+  const [peak, setPeak] = useState(0);
+  return (
+    <div
+      style={{
+        touchAction: "none",
+        padding: 12,
+        border: "1px dashed currentColor",
+        borderRadius: 12,
+      }}
+      onPointerDown={(e) => {
+        if (e.pointerType === "pen") {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          setPeak(e.pressure);
+        }
+      }}
+      onPointerMove={(e) => {
+        if (e.pointerType === "pen" && e.buttons)
+          setPeak((p) => Math.max(e.pressure, p));
+      }}
+    >
+      Thử bút tại đây · Lực cao nhất {Math.round(peak * 100)}%{" "}
+      {peak >= threshold ? "· Đã qua ngưỡng" : ""}
+      <progress style={{ width: "100%" }} max={1} value={peak} />
+    </div>
+  );
+}
 export function WorkspaceSettings({
   apply,
 }: {
@@ -207,11 +235,54 @@ export function WorkspaceSettings({
         />
         Tự nắn hình khi ấn mạnh bút
       </label>
+      {draft.pressureShapes && (
+        <>
+          <label>
+            Ngưỡng lực bút
+            <select
+              value={draft.pressureThreshold}
+              onChange={(e) =>
+                update("pressureThreshold", Number(e.target.value))
+              }
+            >
+              <option value="0.58">Nhẹ · 58%</option>
+              <option value="0.72">Vừa · 72%</option>
+              <option value="0.86">Mạnh · 86%</option>
+            </select>
+          </label>
+          <PenTest threshold={draft.pressureThreshold} />
+        </>
+      )}
       <p>
         Dùng bút cảm ứng có nhận lực, vẽ liền một nét để tạo đường thẳng, hình
         vuông, chữ nhật, tròn hoặc tam giác. Viết nhẹ để giữ nét tay. Hoàn tác
         một lần để lấy lại nét gốc.
       </p>
+      <fieldset
+        style={{ minWidth: 0, border: "1px solid #8884", borderRadius: 12 }}
+      >
+        <legend>Ghim tối đa 3 công cụ lên đầu thanh bút</legend>
+        {Object.entries(toolLabels).map(([key, label]) => (
+          <label className="workspace-check" key={key}>
+            <input
+              type="checkbox"
+              checked={draft.favorites.includes(key)}
+              disabled={
+                draft.favorites.length >= 3 && !draft.favorites.includes(key)
+              }
+              onChange={(e) =>
+                update(
+                  "favorites",
+                  e.target.checked
+                    ? [...draft.favorites, key]
+                    : draft.favorites.filter((v) => v !== key),
+                )
+              }
+            />
+            {label}
+          </label>
+        ))}
+      </fieldset>
       {current.error ? (
         <p className="dialog-error" role="alert">
           {current.error}

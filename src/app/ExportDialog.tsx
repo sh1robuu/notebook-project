@@ -42,6 +42,25 @@ export function ExportDialog({ engine }: { engine: BoardEngine }) {
     else dialog.current?.close();
   }, [open]);
   useEffect(() => () => abort.current?.abort(), []);
+  const [original, setOriginal] = useState(false),
+    [classLabel, setClassLabel] = useState("");
+  useEffect(() => {
+    let active = true;
+    setOriginal(false);
+    setClassLabel("");
+    if (open)
+      void session.workspace.teachingInfo().then(
+        (info) => {
+          if (active) setClassLabel(info?.className ?? "");
+        },
+        () => {
+          if (active) setError("Chưa đọc được thông tin lớp.");
+        },
+      );
+    return () => {
+      active = false;
+    };
+  }, [open, session]);
   function cancel() {
     abort.current?.abort();
     setBusy(false);
@@ -58,7 +77,9 @@ export function ExportDialog({ engine }: { engine: BoardEngine }) {
     setProgress("Đang ghi lại nội dung bài giảng…");
     try {
       for (const e of session.engines.values()) e.cancel();
-      const lesson = session.getLesson();
+      const lesson = original
+        ? await session.workspace.teachingOriginal()
+        : session.getLesson();
       const snapshot = {
         ...lesson,
         document: structuredClone(lesson.document),
@@ -86,7 +107,14 @@ export function ExportDialog({ engine }: { engine: BoardEngine }) {
       checkAbort(job.signal);
       const result = await createExport(
         snapshot,
-        { ...options, selected, slideFrame, allowInteractivePlaceholders },
+        original
+          ? {
+              ...defaults,
+              format: "pdf",
+              scope: "all",
+              allowInteractivePlaceholders,
+            }
+          : { ...options, selected, slideFrame, allowInteractivePlaceholders },
         passwords,
         job.signal,
         setProgress,
@@ -104,6 +132,7 @@ export function ExportDialog({ engine }: { engine: BoardEngine }) {
           (lesson.title.trim() || "Bài giảng")
             .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_")
             .slice(0, 100) +
+          (original ? " - Đề gốc" : "") +
           "." +
           result.extension;
         a.click();
@@ -162,170 +191,200 @@ export function ExportDialog({ engine }: { engine: BoardEngine }) {
           <header className="context-panel-heading">
             <h2 id="export-title">Xuất bảng</h2>
           </header>
-          <div className="export-fields">
+          {classLabel && (
             <label>
-              Định dạng
+              Bản xuất
               <select
-                aria-label="Định dạng xuất"
-                value={options.format}
                 disabled={busy}
-                onChange={(ev) =>
-                  update({
-                    format: ev.target.value as "png" | "pdf",
-                    scope: "current",
-                  })
-                }
+                value={original ? "original" : "current"}
+                onChange={(e) => {
+                  setOriginal(e.target.value === "original");
+                  setMissingPreviews([]);
+                  setError("");
+                }}
               >
-                <option value="png">Ảnh PNG</option>
-                <option value="pdf">Tài liệu PDF</option>
+                <option value="current">Bảng lớp {classLabel}</option>
+                <option value="original">Đề gốc lúc tạo lớp</option>
               </select>
             </label>
-            <label>
-              Phạm vi
-              <select
-                aria-label="Phạm vi xuất"
-                value={options.scope}
-                disabled={busy}
-                onChange={(ev) =>
-                  update({ scope: ev.target.value as ExportOptions["scope"] })
-                }
-              >
-                <option value="current">
-                  Toàn bộ trang hiện tại trên bảng chính
-                </option>
-                {options.format === "pdf" ? (
-                  <>
-                    <option value="range">Một số trang trên bảng chính</option>
-                    <option value="all">
-                      Tất cả các trang trên bảng chính
-                    </option>
-                  </>
-                ) : (
-                  <>
-                    <option value="selection">
-                      Đối tượng đã chọn trên bảng chính
-                    </option>
-                    <option value="region">
-                      Vùng theo tọa độ trên bảng chính
-                    </option>
-                  </>
-                )}
-                <option value="scratchpad">Chỉ bảng nháp</option>
-              </select>
-            </label>
-            {options.scope === "range" ? (
+          )}
+          {original ? (
+            <p>
+              PDF gồm toàn bộ bảng chính lúc tạo lớp, kể cả chữ viết khi đó.
+              Bảng nháp và các thay đổi sau này được bỏ qua.
+            </p>
+          ) : (
+            <div className="export-fields">
               <label>
-                Các trang cần xuất
-                <input
-                  aria-label="Các trang cần xuất"
-                  value={options.range}
+                Định dạng
+                <select
+                  aria-label="Định dạng xuất"
+                  value={options.format}
                   disabled={busy}
-                  onChange={(ev) => update({ range: ev.target.value })}
-                />
+                  onChange={(ev) =>
+                    update({
+                      format: ev.target.value as "png" | "pdf",
+                      scope: "current",
+                    })
+                  }
+                >
+                  <option value="png">Ảnh PNG</option>
+                  <option value="pdf">Tài liệu PDF</option>
+                </select>
               </label>
-            ) : null}
-            {options.scope === "region" ? (
-              <fieldset>
-                <legend>Tọa độ trên bảng</legend>
-                {(["x", "y", "w", "h"] as const).map((key) => (
-                  <label key={key}>
-                    {
+              <label>
+                Phạm vi
+                <select
+                  aria-label="Phạm vi xuất"
+                  value={options.scope}
+                  disabled={busy}
+                  onChange={(ev) =>
+                    update({ scope: ev.target.value as ExportOptions["scope"] })
+                  }
+                >
+                  <option value="current">
+                    Toàn bộ trang hiện tại trên bảng chính
+                  </option>
+                  {options.format === "pdf" ? (
+                    <>
+                      <option value="range">
+                        Một số trang trên bảng chính
+                      </option>
+                      <option value="all">
+                        Tất cả các trang trên bảng chính
+                      </option>
+                    </>
+                  ) : (
+                    <>
+                      <option value="selection">
+                        Đối tượng đã chọn trên bảng chính
+                      </option>
+                      <option value="region">
+                        Vùng theo tọa độ trên bảng chính
+                      </option>
+                    </>
+                  )}
+                  <option value="scratchpad">Chỉ bảng nháp</option>
+                </select>
+              </label>
+              {options.scope === "range" ? (
+                <label>
+                  Các trang cần xuất
+                  <input
+                    aria-label="Các trang cần xuất"
+                    value={options.range}
+                    disabled={busy}
+                    onChange={(ev) => update({ range: ev.target.value })}
+                  />
+                </label>
+              ) : null}
+              {options.scope === "region" ? (
+                <fieldset>
+                  <legend>Tọa độ trên bảng</legend>
+                  {(["x", "y", "w", "h"] as const).map((key) => (
+                    <label key={key}>
                       {
-                        x: "Tọa độ X",
-                        y: "Tọa độ Y",
-                        w: "Chiều rộng",
-                        h: "Chiều cao",
-                      }[key]
+                        {
+                          x: "Tọa độ X",
+                          y: "Tọa độ Y",
+                          w: "Chiều rộng",
+                          h: "Chiều cao",
+                        }[key]
+                      }
+                      <input
+                        type="number"
+                        value={
+                          Number.isFinite(options.region[key])
+                            ? options.region[key]
+                            : ""
+                        }
+                        disabled={busy}
+                        onChange={(ev) =>
+                          update({
+                            region: {
+                              ...options.region,
+                              [key]: ev.target.valueAsNumber,
+                            },
+                          })
+                        }
+                      />
+                    </label>
+                  ))}
+                </fieldset>
+              ) : null}
+              {options.format === "pdf" && options.scope !== "scratchpad" ? (
+                <label>
+                  <input
+                    type="checkbox"
+                    disabled={busy}
+                    checked={options.includeScratch}
+                    onChange={(ev) =>
+                      update({ includeScratch: ev.target.checked })
                     }
-                    <input
-                      type="number"
-                      value={
-                        Number.isFinite(options.region[key])
-                          ? options.region[key]
-                          : ""
-                      }
-                      disabled={busy}
-                      onChange={(ev) =>
-                        update({
-                          region: {
-                            ...options.region,
-                            [key]: ev.target.valueAsNumber,
-                          },
-                        })
-                      }
-                    />
-                  </label>
-                ))}
-              </fieldset>
-            ) : null}
-            {options.format === "pdf" && options.scope !== "scratchpad" ? (
+                  />
+                  Thêm bảng nháp vào cuối
+                </label>
+              ) : null}
               <label>
                 <input
                   type="checkbox"
                   disabled={busy}
-                  checked={options.includeScratch}
-                  onChange={(ev) =>
-                    update({ includeScratch: ev.target.checked })
-                  }
+                  checked={options.background}
+                  onChange={(ev) => update({ background: ev.target.checked })}
                 />
-                Thêm bảng nháp vào cuối
+                {paper.kind === "pptx"
+                  ? "Giữ nền trang chiếu hoặc màu giấy"
+                  : "Giữ nền PDF hoặc màu giấy"}
               </label>
-            ) : null}
-            <label>
-              <input
-                type="checkbox"
-                disabled={busy}
-                checked={options.background}
-                onChange={(ev) => update({ background: ev.target.checked })}
-              />
-              {paper.kind === "pptx"
-                ? "Giữ nền trang chiếu hoặc màu giấy"
-                : "Giữ nền PDF hoặc màu giấy"}
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                disabled={busy}
-                checked={options.annotations}
-                onChange={(ev) => update({ annotations: ev.target.checked })}
-              />
-              Kèm các ghi chú đã thêm
-            </label>
-            {options.format === "png" ? (
               <label>
-                Độ phân giải
-                <select
-                  aria-label="Độ phân giải khi xuất"
-                  value={options.scale}
+                <input
+                  type="checkbox"
                   disabled={busy}
-                  onChange={(ev) => update({ scale: Number(ev.target.value) })}
-                >
-                  <option value={1}>1 điểm ảnh mỗi đơn vị</option>
-                  <option value={2}>2 điểm ảnh mỗi đơn vị</option>
-                  <option value={3}>3 điểm ảnh mỗi đơn vị</option>
-                </select>
+                  checked={options.annotations}
+                  onChange={(ev) => update({ annotations: ev.target.checked })}
+                />
+                Kèm các ghi chú đã thêm
               </label>
-            ) : null}
-            {paper.kind === "pptx" &&
-            options.background &&
-            options.scope !== "scratchpad" ? (
-              <label>
-                Hiệu ứng PowerPoint
-                <select
-                  disabled={busy}
-                  value={currentBuild ? "current" : "all"}
-                  onChange={(event) =>
-                    setCurrentBuild(event.target.value === "current")
-                  }
-                >
-                  <option value="all">Hiện tất cả nội dung được hỗ trợ</option>
-                  <option value="current">
-                    Giữ bước hiện tại trên trang chiếu đang mở
-                  </option>
-                </select>
-              </label>
-            ) : null}
-          </div>
+              {options.format === "png" ? (
+                <label>
+                  Độ phân giải
+                  <select
+                    aria-label="Độ phân giải khi xuất"
+                    value={options.scale}
+                    disabled={busy}
+                    onChange={(ev) =>
+                      update({ scale: Number(ev.target.value) })
+                    }
+                  >
+                    <option value={1}>1 điểm ảnh mỗi đơn vị</option>
+                    <option value={2}>2 điểm ảnh mỗi đơn vị</option>
+                    <option value={3}>3 điểm ảnh mỗi đơn vị</option>
+                  </select>
+                </label>
+              ) : null}
+              {paper.kind === "pptx" &&
+              options.background &&
+              options.scope !== "scratchpad" ? (
+                <label>
+                  Hiệu ứng PowerPoint
+                  <select
+                    disabled={busy}
+                    value={currentBuild ? "current" : "all"}
+                    onChange={(event) =>
+                      setCurrentBuild(event.target.value === "current")
+                    }
+                  >
+                    <option value="all">
+                      Hiện tất cả nội dung được hỗ trợ
+                    </option>
+                    <option value="current">
+                      Giữ bước hiện tại trên trang chiếu đang mở
+                    </option>
+                  </select>
+                </label>
+              ) : null}
+            </div>
+          )}
           <p>
             Tệp ghi lại nội dung khi bạn chọn Chuẩn bị xuất, bỏ qua các nút điều
             khiển và dấu laser. Ảnh PNG có nền đặc. Tệp xuất không được mã hóa

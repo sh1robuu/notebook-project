@@ -10,28 +10,26 @@
   --nb-brand-hover: #a71830;
   --nb-shadow: 0 12px 42px #3320381c, 0 2px 7px #3525350d;
   --desk-text: var(--nb-ink);
-  --app-hover: #f1edf2;
-  --desk-radius: 10px;
+  --app-hover: #ffffffce;
+  --desk-radius: 16px;
   --control: #d4ced8;
   --app-rail: #faf8fb;
   --app-footer-height: 40px;
-  --desk-selected: linear-gradient(155deg, #d82743, #bb1733);
-  --desk-light: linear-gradient(
-    145deg,
-    #ffe6e7,
-    #f5f6fc 33%,
-    #dbe6f7 63%,
-    #fff2ee
-  );
-  --desk-glass: linear-gradient(120deg, #ffffffed, #ffffffad 55%, #ffffffdf);
-  --desk-blur: blur(16px) saturate(135%);
-  --desk-hover: #fff0f1;
-  --desk-divider: #383c551f;
+  --desk-selected: var(--glass-press);
+  --desk-well: linear-gradient(#4134560b, #41345606);
+  /* Paint the same light behind the lenses as the landing header. */
+  background: var(--site-glow);
+  --desk-hover: #ffffffdc;
+  --desk-divider: #49395221;
+  --app-flyout-shadow: var(--glass-shadow);
+  --desk-pressed:
+    inset 0 1px 2px #ffffffb5, inset 0 -2px 2px #7808255e, 0 3px 8px #a9193630;
 }
-@media (prefers-reduced-transparency: reduce) {
+@media (prefers-reduced-transparency: reduce),
+  (prefers-contrast: more),
+  (forced-colors: active) {
   .workspace {
-    --desk-glass: white;
-    --desk-blur: none;
+    background: var(--glass-wash);
   }
 }
 .editing-desk {
@@ -61,41 +59,45 @@
   }
   .workspace .page-rail {
     order: 2;
-    border-left: 1px solid #dedee5;
-    border-right: 0;
+    margin: 0 6px 0 7px;
   }
 }
 @media (min-width: 901px) and (min-height: 590px) {
   .editing-desk {
     --dock-width: 80px;
-    --dock-pad: clamp(6px, 1.3dvh, 12px);
+    --dock-pad: clamp(9px, 1.5dvh, 14px);
     --dock-gap: clamp(2px, 0.5dvh, 5px);
     --dock-height: clamp(44px, calc((100dvh - 168px) / 10), 60px);
   }
   .workspace:not([data-presenting="true"])
     .editing-desk:has(> .drawing-bar:not(.drawing-status)) {
     padding-left: var(--dock-width);
-    background: var(--desk-light) left top / var(--dock-width) 100% no-repeat;
   }
   .workspace:not([data-presenting="true"])
     .editing-desk:has(> .drawing-bar:not(.drawing-status))::before {
     content: "";
     position: absolute;
-    inset: 0 auto 0 0;
+    inset: 2px auto auto 5px;
+    height: min(
+      calc(100% - 10px),
+      calc(
+        2 * var(--dock-pad) + 10 * var(--dock-height) + 9 * var(--dock-gap) +
+          5px
+      )
+    );
     z-index: 1;
-    width: var(--dock-width);
+    width: calc(var(--dock-width) - 10px);
     pointer-events: none;
-    background: var(--desk-glass);
-    -webkit-backdrop-filter: var(--desk-blur);
-    backdrop-filter: var(--desk-blur);
-    border-right: 1px solid var(--desk-divider);
-    box-shadow:
-      inset 0 0 0 1px white,
-      3px 0 14px #21283f0a;
+    background: var(--glass-surface);
+    border: 1px solid var(--glass-rim);
+    border-radius: 26px;
+    -webkit-backdrop-filter: var(--glass-tall);
+    backdrop-filter: var(--glass-tall);
+    box-shadow: var(--glass-shadow);
   }
   .workspace .editing-desk > .drawing-bar:not(.drawing-status) {
     position: static;
-    padding-inline: 16px;
+    padding-inline: 14px;
   }
   .workspace .editing-desk .drawing-bar :is(.pen-group, .insert-tools) {
     position: absolute;
@@ -138,9 +140,9 @@
   .workspace .editing-desk .insert-tools .shapes-disclosure > summary {
     flex-direction: column;
     height: var(--dock-height);
-    width: 66px;
+    width: 60px;
     gap: 4px;
-    border-radius: 14px;
+    border-radius: 18px;
     border: none;
     padding: 2px;
     background: transparent;
@@ -178,9 +180,7 @@
     > summary[aria-pressed="true"] {
     background: var(--desk-selected);
     color: white;
-    box-shadow:
-      inset 0 1px 0 #ffffff52,
-      0 3px 8px #b6192e28;
+    box-shadow: var(--desk-pressed);
   }
   .workspace
     .editing-desk
@@ -267,21 +267,21 @@
     justify-content: center;
     gap: 0;
     padding: 5px 4px calc(5px + env(safe-area-inset-bottom));
-    background: var(--desk-light);
     border: 0;
     box-shadow: 0 -3px 16px #21283f0b;
   }
   .workspace .editing-desk > .drawing-bar:not(.drawing-status)::before {
     content: "";
     position: absolute;
-    inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: var(--desk-glass);
-    -webkit-backdrop-filter: var(--desk-blur);
-    backdrop-filter: var(--desk-blur);
-    border-top: 1px solid var(--desk-divider);
-    box-shadow: inset 0 1px white;
+    inset: 2px 3px calc(2px + env(safe-area-inset-bottom));
+    border-radius: 20px;
+    -webkit-backdrop-filter: var(--glass-pill);
+    backdrop-filter: var(--glass-pill);
+    border: 1px solid var(--glass-rim);
+    background: var(--glass-surface);
+    box-shadow: var(--glass-shadow);
   }
   .workspace
     .editing-desk
@@ -292,7 +292,7 @@
     width: clamp(36px, 12vw, 54px);
     height: 44px;
     border: 0;
-    border-radius: 9px;
+    border-radius: 16px;
   }
   .workspace
     .editing-desk
@@ -314,9 +314,7 @@
     ) {
     background: var(--desk-selected);
     color: white;
-    box-shadow:
-      inset 0 1px 0 #ffffff52,
-      0 3px 8px #b6192e28;
+    box-shadow: var(--desk-pressed);
   }
   .workspace
     .editing-desk
@@ -388,7 +386,7 @@
     .drawing-extra
     .adaptive-content
     :is(.tool-flyout, .math-tool-list) {
-    background: #fff;
+    background: var(--glass-raised);
   }
   .workspace
     .drawing-bar
@@ -460,8 +458,47 @@
   }
 }
 .workspace .command-bar {
-  background: linear-gradient(110deg, #fff3f3, white 30%, #faf8ff 73%, #fff6f1);
-  box-shadow: 0 2px 8px #35253505;
+  background: transparent;
+  border: 0;
+}
+/* Refract on a separate layer to keep fixed submenus anchored to the viewport. */
+.workspace .command-bar::before,
+.workspace .editing-desk > .drawing-bar::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: 4px 6px 2px;
+  border-radius: 19px;
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-rim);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-wide);
+  backdrop-filter: var(--glass-wide);
+}
+.workspace .editing-desk > .drawing-bar {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.workspace .editing-desk > .drawing-bar::before {
+  inset: 2px 6px auto var(--dock-width, 6px);
+  height: calc(var(--app-tools-height) - 8px);
+}
+.workspace .drawing-bar.drawing-status::before {
+  left: 6px;
+}
+@media (max-width: 755px) {
+  .workspace .command-bar::before {
+    inset-inline: 3px;
+  }
+  .workspace .editing-desk > .drawing-bar:not(.drawing-status)::before {
+    height: auto;
+  }
+}
+.workspace .command-bar > .command-group,
+.workspace .command-bar .command-start {
+  border-color: var(--desk-divider);
 }
 .workspace .command-identity input {
   field-sizing: content;
@@ -492,7 +529,7 @@
 }
 .workspace .command-bar .presentation-commands > button:has(.action-label) {
   background: var(--desk-selected);
-  box-shadow: 0 2px 6px #af162b24;
+  box-shadow: var(--desk-pressed);
 }
 .workspace .command-bar .classroom-entry {
   border: 1px solid var(--app-edge);
@@ -599,7 +636,7 @@
   }
 }
 .workspace .surface-controls {
-  background: linear-gradient(100deg, #fff7f7, #faf8fc);
+  background: var(--glass-surface);
   gap: 8px;
   padding: 5px 12px;
 }
@@ -607,7 +644,7 @@
   display: flex;
   gap: 2px;
   padding: 3px;
-  background: #ebe7ee;
+  background: #5044670e;
   border-radius: 13px;
   margin-inline-end: 8px;
 }
@@ -686,24 +723,36 @@
   border-color: var(--nb-brand);
   background: var(--nb-tint);
 }
+/* The page picker needs to overlap the adjacent scratchpad. Keep its
+   parent out of a separate stacking context. */
 .workspace .board-footer {
-  background: linear-gradient(115deg, white, #faf9fb);
+  background: var(--glass-surface);
+  box-shadow:
+    inset 0 1px var(--glass-rim),
+    0 -1px 0 var(--desk-divider);
+  border: none;
+  padding-inline: 5px;
   container: footer / inline-size;
 }
 .workspace .zoom-controls {
-  border-radius: 11px;
-  background: #f2eff4;
+  border-radius: 18px;
+  background: var(--desk-well);
+  box-shadow: inset 0 1px 2px #2924350d;
 }
 .workspace .zoom-controls button {
   min-height: 32px;
-  border-radius: 10px;
+  border-radius: 16px;
   font-weight: 550;
 }
 .workspace .notebook-tab {
   font-weight: 600;
   border: 0;
+  align-self: center;
+  min-height: 30px;
+  border-radius: 15px;
+  color: var(--nb-brand-hover);
   background: var(--nb-tint);
-  box-shadow: inset 0 2px var(--app-accent);
+  box-shadow: inset 0 0 0 1px #be123419;
 }
 .surface-workspace[data-active="scratchpad"] .main-surface .notebook-tab,
 .surface-workspace[data-active="main"] .scratch-surface .notebook-tab {
@@ -971,5 +1020,115 @@
   }
   .workspace .command-bar .command-start {
     padding-right: 2px;
+  }
+}
+
+/* Use recessed groups for tools, a raised surface for the current choice. */
+.workspace .drawing-bar :is(.ink-palette, .ink-sizes) {
+  border-radius: 22px;
+  border-color: transparent;
+  background: var(--desk-well);
+  box-shadow:
+    inset 0 1px 2px #2924350e,
+    0 1px white;
+}
+.workspace .drawing-bar .ink-sizes button[aria-pressed="true"] {
+  border-radius: 16px;
+  box-shadow: var(--glass-glint);
+}
+.workspace .drawing-bar .scratch-command > button:not([aria-pressed="true"]),
+.workspace .command-bar .classroom-entry:not(:hover) {
+  background: var(--desk-well);
+  border-color: transparent;
+}
+.workspace .drawing-bar .scratch-command,
+.workspace .drawing-bar .subject-tools,
+.workspace .command-bar .presentation-commands {
+  border: 0;
+  padding-inline-start: 0;
+}
+.workspace .command-bar .file-actions {
+  gap: 3px;
+}
+.workspace .drawing-bar .scratch-command button:hover:enabled,
+.workspace .command-bar .classroom-entry:hover {
+  background: var(--nb-tint);
+  color: var(--nb-brand-hover);
+}
+.workspace .command-identity .save-status {
+  box-shadow: var(--glass-glint);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workspace
+    :is(.command-bar, .drawing-bar, .board-footer)
+    :is(button:enabled, summary):active:not(dialog *) {
+    scale: 0.96;
+  }
+}
+
+/* The compact menu can contain viewport-positioned tools. Keep its backing
+   solid enough to mask the footer without creating a containing block. */
+@media (max-width: 900px) {
+  .workspace .command-bar .adaptive-trigger[aria-expanded="true"] {
+    color: var(--nb-brand-hover);
+    background: var(--nb-tint);
+  }
+}
+@media (max-width: 900px) and (min-height: 460px) {
+  .workspace .command-extra[data-open="true"] .adaptive-content {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(392px, calc(100vw - 12px));
+    padding: 8px;
+    gap: 3px;
+    right: 6px;
+  }
+  .workspace
+    .command-extra
+    .adaptive-content
+    :is(.command-group, .file-actions) {
+    display: contents;
+  }
+  .workspace
+    .command-extra
+    .adaptive-content
+    :is(
+      .command-group > button,
+      .file-actions > button,
+      .tool-disclosure > summary
+    ) {
+    width: 100%;
+    min-height: 46px;
+    justify-content: flex-start;
+    gap: 8px;
+    line-height: 1.25;
+    white-space: normal;
+    text-align: left;
+    padding: 5px 8px;
+    border-radius: 13px;
+  }
+  .workspace
+    .command-extra
+    :is(
+      .command-group > button,
+      .file-actions > button,
+      .documents-disclosure > summary
+    )::after {
+    content: attr(aria-label);
+  }
+  .workspace .command-extra .view-disclosure > summary > .sr-only {
+    position: static;
+    clip: auto;
+    clip-path: none;
+    width: auto;
+    height: auto;
+    margin: 0;
+  }
+  .workspace .command-extra .documents-disclosure > summary svg:last-child {
+    display: none;
+  }
+  .workspace .command-extra .tool-disclosure > .tool-flyout {
+    top: 0;
+    right: 0;
   }
 }

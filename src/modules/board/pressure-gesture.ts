@@ -12,7 +12,9 @@ export function pressureGesture(editor: Editor, event: PointerEvent) {
     !devicePreferences.getSnapshot().value.pressureShapes
   )
     return;
-  const stroke = new PenStroke();
+  const stroke = new PenStroke(
+    devicePreferences.getSnapshot().value.pressureThreshold,
+  );
   const ids: TLShapeId[] = [];
   const stop = editor.sideEffects.registerAfterCreateHandler(
     "shape",
