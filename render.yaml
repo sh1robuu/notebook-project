@@ -5,9 +5,9 @@ services:
     runtime: node
     plan: free
     region: singapore
-    branch: codex/s09-classroom-foundation
+    branch: main
     rootDir: .
-    autoDeployTrigger: off
+    autoDeployTrigger: commit
     buildCommand: npm ci --include=dev && npm run classroom:build
     startCommand: npm run classroom:start
     healthCheckPath: /api/classroom/ready
